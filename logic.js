@@ -1,0 +1,90 @@
+// Pure logic shared by the app and the tests. No DOM here.
+export const TOPICS = ['basics', 'nodes', 'keyframes', 'masks', 'tracking', 'expressions'];
+export const REVIEW_DAYS = [1, 3, 7]; // wait before each later-day review
+export const REVIEW_GAP = 3; // a wrong card comes back this many cards later
+
+export const today = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const addDays = (day, n) => {
+  const d = new Date(day + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return today(d);
+};
+
+// answers: { questionId: choiceIndex | 'unsure' }. A topic is "known" only if every question on it was right.
+export function scoreSkillCheck(questions, answers) {
+  const out = {};
+  for (const q of questions) {
+    const t = (out[q.topic] ??= { right: 0, total: 0 });
+    t.total++;
+    if (answers[q.id] === q.answer) t.right++;
+  }
+  for (const t of Object.values(out)) t.known = t.right === t.total;
+  return out;
+}
+
+// Units in path order, skipping known topics. Basics only appears if basics is weak.
+export function planUnits(units, scores) {
+  const weak = (topic) => !scores?.[topic]?.known;
+  const plan = units.filter((u) => weak(u.topic));
+  // Everything known: keep the furthest unit so the feed is never empty.
+  return plan.length ? plan : units.filter((u) => u.topic !== 'basics').slice(-1);
+}
+
+const textOf = (c) => [c.title, c.text, c.q, ...(c.choices ?? []), c.why, ...(c.steps ?? []), ...(c.slots ?? [])]
+  .filter((s) => typeof s === 'string');
+export const wordCount = (card) => textOf(card).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+// Reorder so no type appears 3 times in a row, starting at index `from`. Keeps order otherwise.
+export function fixRuns(queue, from = 0) {
+  const q = queue.slice();
+  for (let i = Math.max(from, 2); i < q.length; i++) {
+    if (q[i].type === q[i - 1].type && q[i].type === q[i - 2].type) {
+      const j = q.findIndex((c, k) => k > i && c.type !== q[i].type);
+      if (j === -1) break; // shortcut: nothing left to swap with; only happens at the very tail
+      q.splice(i, 0, q.splice(j, 1)[0]);
+    }
+  }
+  return q;
+}
+
+// Reviews due today first, then unseen cards of the planned units.
+export function buildQueue(plannedUnits, state, day) {
+  const all = new Map(plannedUnits.flatMap((u) => u.cards.map((c) => [c.id, c])));
+  const due = Object.entries(state.mistakes ?? {})
+    .filter(([id, m]) => m.due <= day && all.has(id))
+    .map(([id]) => ({ ...all.get(id), review: true }));
+  const fresh = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
+  return fixRuns([...due, ...fresh]);
+}
+
+// Put a wrong card back REVIEW_GAP cards after `pos`. Cards before `rendered` are already on screen and stay put.
+export function insertReview(queue, pos, card, rendered = pos + 1) {
+  const q = queue.slice();
+  q.splice(Math.min(Math.max(pos + REVIEW_GAP, rendered), q.length), 0, { ...card, review: true });
+  return fixRuns(q, rendered);
+}
+
+// Returns a new state. Wrong: schedule tomorrow. Right on a scheduled card: next interval, then done.
+export function recordAnswer(state, cardId, correct, day) {
+  const s = structuredClone(state);
+  s.seen = { ...s.seen, [cardId]: true };
+  s.mistakes ??= {};
+  s.right ??= {};
+  const m = s.mistakes[cardId];
+  if (!correct) s.mistakes[cardId] = { step: 0, due: addDays(day, REVIEW_DAYS[0]) };
+  else if (m && m.due <= day) {
+    const step = m.step + 1;
+    if (step >= REVIEW_DAYS.length) delete s.mistakes[cardId];
+    else s.mistakes[cardId] = { step, due: addDays(day, REVIEW_DAYS[step]) };
+  }
+  if (correct && !s.mistakes[cardId]) s.right[cardId] = true;
+  return s;
+}
+
+export function touchStreak(state, day) {
+  const st = state.streak ?? { last: null, count: 0 };
+  if (st.last === day) return state;
+  const count = st.last === addDays(day, -1) ? st.count + 1 : 1;
+  return { ...state, streak: { last: day, count } };
+}

@@ -1,0 +1,19 @@
+{
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": "Same manual sections as the units; masks: Merge Effect Mask input; tracking: Tracker and PlanarTracker nodes; expressions: right-click a parameter label, choose Expression",
+  "questions": [
+    { "id": "q1", "topic": "basics", "q": "Skimming a clip, which key sets an Out point?", "choices": ["I", "O", "X"], "answer": 1 },
+    { "id": "q2", "topic": "basics", "q": "Where do you change a clip's Zoom on the Edit page?", "choices": ["Inspector", "Media Pool", "Fairlight page"], "answer": 0 },
+    { "id": "q3", "topic": "nodes", "q": "Which graph puts a blur in your edit?", "choices": ["MediaIn → Blur → MediaOut", "MediaIn → MediaOut → Blur", "Blur → MediaIn → MediaOut"], "answer": 0 },
+    { "id": "q4", "topic": "nodes", "q": "On a Merge node, which input ends up on top?", "choices": ["Background", "Foreground", "Effect Mask"], "answer": 1 },
+    { "id": "q5", "topic": "nodes", "q": "This result: title over clip. Which wiring makes it?",
+      "anim": { "kind": "result", "show": "title-over-clip" },
+      "choices": ["Clip → Background, Title → Foreground", "Title → Background, Clip → Foreground", "Clip → Effect Mask"], "answer": 0 },
+    { "id": "q6", "topic": "keyframes", "q": "This curve starts slow and ends slow. Which interpolation?", "anim": { "kind": "curve", "shape": "smooth", "static": true },
+      "choices": ["Smooth", "Linear", "Step In"], "answer": 0 },
+    { "id": "q7", "topic": "keyframes", "q": "A control's Keyframe button is orange. What does that mean?", "choices": ["A keyframe sits at this frame", "The control is locked", "Animation is off"], "answer": 0 },
+    { "id": "q8", "topic": "masks", "q": "Which Merge input limits the merge to a shape?", "anim": { "kind": "merge", "mask": true, "static": true }, "choices": ["Blue Effect Mask", "Orange Background", "Green Foreground"], "answer": 0 },
+    { "id": "q9", "topic": "tracking", "q": "Text must stick to a moving car. Which node family helps most?", "choices": ["Tracker", "Blur", "Background"], "answer": 0 },
+    { "id": "q10", "topic": "expressions", "q": "How do you add an expression to a control in Fusion?", "choices": ["Right-click its label, choose Expression", "Double-click the node", "Hold Shift and drag the slider"], "answer": 0 }
+  ]
+}

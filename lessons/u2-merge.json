@@ -1,0 +1,279 @@
+{
+  "id": "u2",
+  "title": "Nodes vs layers, and the Merge node",
+  "topic": "nodes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion: Connecting Merge Nodes",
+      "facts": "Merge combines two inputs; Background (orange) defines output resolution; Foreground (green) on top; Effect Mask (blue) limits the effect; dropped connections fill Background, then Foreground, then Effect Mask"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion: Always Connect the Background Input First",
+      "facts": "Background inputs orange, foreground green; multi-input nodes expect the background connected first"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Merge [Mrg] node reference",
+      "facts": "Center X/Y default 0.5, 0.5; Size scales the foreground; Apply Mode Normal uses foreground alpha; Screen mode exists"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion: Background node",
+      "facts": "A Background node is a lightweight solid image"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u2-01",
+      "type": "concept",
+      "title": "Layers vs nodes",
+      "text": "On the Edit page the top track wins. In Fusion, each node does one job, and the lines show where images flow. You read the graph, not a stack.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "MediaIn1",
+          "Blur1",
+          "Merge1",
+          "MediaOut1"
+        ]
+      }
+    },
+    {
+      "id": "u2-02",
+      "type": "concept",
+      "title": "Meet Merge",
+      "text": "Merge combines two images. Background, the orange input, is the bottom image and sets the output size. Foreground, the green input, sits on top.",
+      "anim": {
+        "kind": "merge"
+      }
+    },
+    {
+      "id": "u2-03",
+      "type": "quiz",
+      "q": "Which Merge input decides the output resolution?",
+      "choices": [
+        "Background",
+        "Foreground",
+        "Effect Mask"
+      ],
+      "answer": 0,
+      "why": "Whatever feeds Background sets the Merge's output resolution."
+    },
+    {
+      "id": "u2-04",
+      "type": "puzzle",
+      "title": "Title over clip",
+      "text": "Put your title on top of the clip. Fill Background first, then Foreground.",
+      "slots": [
+        "Background",
+        "Foreground"
+      ],
+      "nodes": [
+        "Text+",
+        "MediaIn"
+      ],
+      "answer": [
+        "MediaIn",
+        "Text+"
+      ],
+      "preview": "merge"
+    },
+    {
+      "id": "u2-05",
+      "type": "concept",
+      "title": "The blue input",
+      "text": "Merge has a third input: the blue Effect Mask. Plug a mask shape into it, and the merge only happens inside that shape.",
+      "anim": {
+        "kind": "merge",
+        "mask": true
+      }
+    },
+    {
+      "id": "u2-06",
+      "type": "spot",
+      "title": "Title hiding",
+      "text": "Your title vanished behind the clip. Tap the connection that's wrong.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 40
+          },
+          {
+            "id": "txt",
+            "label": "Text1",
+            "x": 10,
+            "y": 140
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 190,
+            "y": 90
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "mrg",
+            "port": "fg"
+          },
+          {
+            "from": "txt",
+            "to": "mrg",
+            "port": "bg"
+          }
+        ]
+      },
+      "answer": "l:0",
+      "why": "The clip is in Foreground, so it covers the title. Swap the inputs."
+    },
+    {
+      "id": "u2-07",
+      "type": "concept",
+      "title": "Drop order",
+      "text": "Drop lines straight onto a Merge's body: the first lands in Background, the second in Foreground, the third in Effect Mask. So connect your bottom image first.",
+      "anim": {
+        "kind": "merge",
+        "order": true
+      }
+    },
+    {
+      "id": "u2-08",
+      "type": "tweak",
+      "title": "Merge Size",
+      "text": "Merge has its own Size control for the foreground. Shrink the title to match the target.",
+      "param": "size",
+      "min": 0.2,
+      "max": 1.5,
+      "step": 0.05,
+      "start": 1,
+      "target": 0.6,
+      "tol": 0.08,
+      "subject": "title"
+    },
+    {
+      "id": "u2-09",
+      "type": "quiz",
+      "q": "You drop two lines onto a fresh Merge. Where does the second one go?",
+      "choices": [
+        "Foreground",
+        "Background",
+        "Effect Mask"
+      ],
+      "answer": 0,
+      "why": "First Background, then Foreground, then Effect Mask."
+    },
+    {
+      "id": "u2-10",
+      "type": "tweak",
+      "title": "Merge Center X",
+      "text": "Center X slides the foreground left or right. 0.5 is dead centre. Move the title to match.",
+      "param": "centerx",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "start": 0.5,
+      "target": 0.25,
+      "tol": 0.05,
+      "subject": "title"
+    },
+    {
+      "id": "u2-11",
+      "type": "concept",
+      "title": "Apply Mode",
+      "text": "Apply Mode changes the blend maths. Normal uses the foreground's alpha as a mask. Screen combines colour values instead. Try both on a light-leak clip.",
+      "anim": {
+        "kind": "merge",
+        "apply": true
+      }
+    },
+    {
+      "id": "u2-12",
+      "type": "spot",
+      "title": "Unpredictable merge",
+      "text": "This Merge acts strangely. Tap what's missing.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "txt",
+            "label": "Text1",
+            "x": 10,
+            "y": 60
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 120,
+            "y": 110
+          },
+          {
+            "id": "out",
+            "label": "MediaOut1",
+            "x": 220,
+            "y": 160
+          }
+        ],
+        "links": [
+          {
+            "from": "txt",
+            "to": "mrg",
+            "port": "fg"
+          },
+          {
+            "from": "mrg",
+            "to": "out"
+          }
+        ],
+        "ports": [
+          {
+            "node": "mrg",
+            "port": "bg",
+            "id": "bgport"
+          }
+        ]
+      },
+      "answer": "p:bgport",
+      "why": "Background is empty. Merge expects Background connected first."
+    },
+    {
+      "id": "u2-13",
+      "type": "puzzle",
+      "title": "Lower third",
+      "text": "Build a lower third: a solid bar under your title, over the clip. Fill the slots.",
+      "slots": [
+        "Merge1 Background",
+        "Merge1 Foreground",
+        "Merge2 Foreground"
+      ],
+      "nodes": [
+        "Text+",
+        "Background",
+        "MediaIn"
+      ],
+      "answer": [
+        "MediaIn",
+        "Background",
+        "Text+"
+      ],
+      "preview": "merge"
+    },
+    {
+      "id": "u2-14",
+      "type": "home",
+      "title": "Lower third at home",
+      "text": "Build it for real on the Fusion page.",
+      "steps": [
+        "Merge a Background node over your clip",
+        "Shrink it with Merge Size",
+        "Merge a Text+ on top",
+        "Swap one Merge's inputs, see what breaks"
+      ]
+    }
+  ]
+}

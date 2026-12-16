@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP } from '../logic.js';
+
+const read = (f) => JSON.parse(readFileSync(new URL('../lessons/' + f, import.meta.url)));
+const units = read('units.json').units.map(read);
+const { questions } = read('skillcheck.json');
+const noTriple = (q) => q.every((c, i) => i < 2 || !(c.type === q[i - 1].type && c.type === q[i - 2].type));
+
+test('scoring is per topic; Not sure counts as not known', () => {
+  const all = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
+  const s = scoreSkillCheck(questions, { ...all, q4: 'unsure' });
+  assert.equal(s.nodes.known, false);
+  assert.equal(s.nodes.right, s.nodes.total - 1);
+  assert.equal(s.basics.known, true);
+});
+
+test('beginner and advanced get different starting points', () => {
+  const unsure = Object.fromEntries(questions.map((q) => [q.id, 'unsure']));
+  const right = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
+  const beginner = planUnits(units, scoreSkillCheck(questions, unsure));
+  const advanced = planUnits(units, scoreSkillCheck(questions, right));
+  assert.equal(beginner[0].id, 'u0');
+  assert.notEqual(advanced[0].id, beginner[0].id);
+  assert.ok(!advanced.some((u) => u.id === 'u0'), 'basics hidden when basics known');
+});
+
+test('weak only on keyframes skips straight to unit 3', () => {
+  const ans = Object.fromEntries(questions.map((q) => [q.id, q.topic === 'keyframes' ? 'unsure' : q.answer]));
+  assert.deepEqual(planUnits(units, scoreSkillCheck(questions, ans)).map((u) => u.id), ['u3']);
+});
+
+test('card order never repeats a type 3 times in a row', () => {
+  const q = buildQueue(units, {}, '2026-01-01');
+  assert.equal(q.length, units.reduce((n, u) => n + u.cards.length, 0));
+  assert.ok(noTriple(q));
+  const forced = fixRuns(['a', 'a', 'a', 'b', 'a', 'a', 'a', 'c'].map((type, i) => ({ type, id: i })));
+  assert.ok(noTriple(forced));
+  assert.equal(forced.length, 8);
+});
+
+test('wrong answer comes back a few cards later, without moving rendered cards', () => {
+  const q = buildQueue(units, {}, '2026-01-01');
+  const rendered = 3;
+  const out = insertReview(q, 0, q[0], rendered);
+  assert.deepEqual(out.slice(0, rendered), q.slice(0, rendered));
+  const at = out.findIndex((c, i) => i > 0 && c.id === q[0].id);
+  assert.ok(at >= REVIEW_GAP && at <= REVIEW_GAP + 2, `reinserted at ${at}`);
+  assert.ok(out[at].review);
+  assert.ok(noTriple(out));
+});
+
+test('wrong answers return on later days, then retire after spaced reviews', () => {
+  const d = '2026-03-10', id = 'u1-03';
+  let s = recordAnswer({}, id, false, d);
+  assert.equal(s.mistakes[id].due, addDays(d, 1));
+  assert.ok(!buildQueue(units, s, d).some((c) => c.id === id), 'not shown again from scratch today');
+  s = recordAnswer(s, id, true, d); // right in the same session: still due tomorrow
+  assert.equal(s.mistakes[id].due, addDays(d, 1));
+  const tomorrow = buildQueue(units, s, addDays(d, 1));
+  assert.equal(tomorrow[0].id, id);
+  assert.ok(tomorrow[0].review);
+  let day = addDays(d, 1);
+  for (let i = 0; i < 3; i++) { s = recordAnswer(s, id, true, day); day = s.mistakes[id]?.due ?? day; }
+  assert.equal(s.mistakes[id], undefined);
+});
+
+test('streak counts consecutive days and resets after a gap', () => {
+  let s = touchStreak({}, '2026-03-01');
+  s = touchStreak(s, '2026-03-01');
+  s = touchStreak(s, '2026-03-02');
+  assert.equal(s.streak.count, 2);
+  assert.equal(touchStreak(s, '2026-03-05').streak.count, 1);
+});
+
+test('every unit has 12+ cards (except basics), unique ids, a source and a Resolve version', () => {
+  const ids = new Set();
+  for (const u of units) {
+    if (u.id !== 'u0') assert.ok(u.cards.length >= 12, u.id);
+    assert.ok(u.sources.length && u.resolveVersion);
+    for (const c of u.cards) { assert.ok(!ids.has(c.id), c.id); ids.add(c.id); }
+  }
+  const types = new Set(units.flatMap((u) => u.cards.map((c) => c.type)));
+  assert.deepEqual([...types].sort(), ['concept', 'home', 'puzzle', 'quiz', 'spot', 'tweak']);
+});
