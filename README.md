@@ -2,6 +2,9 @@
 
 Bite-sized DaVinci Resolve Fusion lessons for your phone. Plain HTML, CSS and JavaScript. No build step, no dependencies.
 
+## Try it on your phone
+Open https://jedwxrds.github.io/fusefeed/ (GitHub Pages, built from `main`). Add it to your home screen to use it offline.
+
 ## Try it on a computer
     cd fusefeed
     python3 -m http.server 8080

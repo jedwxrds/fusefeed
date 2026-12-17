@@ -2,7 +2,7 @@
 
 Read this first in any new session. **Update it before every push** (see CLAUDE.md).
 
-Last updated: 2026-12-17, by the dead-space fix (to-do #1). Branch `main`, remote `jedwxrds/fusefeed` (private).
+Last updated: 2026-12-17, by the README live-link commit. Branch `main`, remote `jedwxrds/fusefeed` (private).
 
 ## What it is
 A phone-first offline PWA that teaches DaVinci Resolve Fusion with swipeable cards. Plain HTML/CSS/JS, lessons in JSON, no build step, no dependencies. 6 card types: concept, node puzzle, tweak slider, spot the mistake, quick quiz, try it at home. Skill check (10 questions, each with "Not sure") picks the starting unit. Resolve basics (u0) shows only if the check finds gaps.
@@ -47,7 +47,7 @@ Last run: 14/14 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console 
 - Course: u0 basics plus units 1–11, 159 cards. All units have manual sources.
 - Tester ratings (Beginner / Easily bored / Designer), target 8.5 for all three in one round:
   R1 6.8/6.4/6.4 · R2 7.0/6.8/6.8 · R3 7.0/5.5/6.5 · R4 7.5/6.0/7.0 · R5 7.5/6.0/6.5. Not reached.
-- GitHub Pages: not on. The owner must enable it under Settings → Pages. A private repo needs a paid plan, and the site would be public.
+- GitHub Pages: on, the repo is public. Live at https://jedwxrds.github.io/fusefeed/, built from `main`, so a change shows there only after it is merged. Repo description can't be edited from a cloud session (proxy blocks settings writes); the owner sets it under About.
 
 ## To do, in order (with suggested approach)
 1. **"To practise" counts disagree** (Beginner's #3). The unit-done card and Progress count differently.
@@ -76,5 +76,6 @@ Last run: 14/14 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console 
 9. **Tester round 6.** Run all three from `docs/tester-prompts.md` (Sonnet). Fix the top 3 from each, then repeat until all three rate 8.5+.
 
 ## Handover log (newest first)
+- 2026-12-17 · README links the live site; handover notes Pages is on and serves `main`.
 - 2026-12-17 · To-do #1 dead space: quizzes without a picture borrow a topic picture by unit (`TOPIC_ANIM` in app.js), link-less spot cards (u0-05, u3-12, u7-12, u9-12) draw inside a labelled panel (`graph.panel`), spot visuals are centred. sw.js v8.
 - 2026-12-17 · Phase 2 (units 4–11) and round 5 fixes pushed (04e1011). Added this handover, CLAUDE.md, tour tool, tester prompts, unit-format brief.
