@@ -538,3 +538,30 @@ svg .link path.hit.miss { stroke: #fff3; }
 .intro .art .flowbox { height: 100%; justify-content: center; }
 .intro .art .flowbox > svg { flex: none; max-height: 64px; }
 .intro .art .flowbox .scene { width: auto; height: calc(100% - 72px); max-width: 100%; margin-inline: auto; aspect-ratio: 16/9; }
+
+/* ---------- Round 4 fixes ---------- */
+.unitdone.partial .trophy { font-size: 4rem; color: var(--soft); text-shadow: none; }
+.unitdone.partial .trophy::before { content: none; }
+/* A small burst on every right answer. */
+.card.won::before { content: ""; position: absolute; left: 50%; top: 45%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; pointer-events: none; z-index: 3;
+  box-shadow: 0 -90px 0 var(--lime), 64px -64px 0 var(--cyan), 90px 0 0 var(--sun), 64px 64px 0 var(--pink), 0 90px 0 var(--lime), -64px 64px 0 var(--cyan), -90px 0 0 var(--sun), -64px -64px 0 var(--pink);
+  animation: burst 700ms var(--ease) forwards; }
+@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card.won::before { display: none; } }
+/* The mask label always fits inside its circle. */
+.fgfill { font-size: .62rem; letter-spacing: .02em; padding-top: 10%; }
+@keyframes maskgrow { from { clip-path: circle(20% at 50% 55%); } to { clip-path: circle(28% at 50% 55%); } }
+.pages span.empty { background: none; border: 2px dashed var(--line); min-height: 52px; }
+/* Skill-check result: the whole screen scrolls, the start button stays in reach. */
+.check.result { overflow-y: auto; }
+.result .scroll { flex: none; overflow: visible; }
+.check.result .choices { position: sticky; bottom: 0; padding-top: var(--s3); background: linear-gradient(transparent, var(--ink) 30%); }
+/* Content sits right under the card text instead of floating mid-card. */
+.card .visual { justify-content: flex-start; padding-top: var(--s3); }
+.card.t-stop .visual, .unitdone .visual { justify-content: center; }
+.fb.hero { margin: var(--s3) 0 0; flex: none; }
+.learned li { padding-left: 1.3em; text-indent: -1.3em; }
+.choices + .next, .bottom .next { margin-top: var(--s2); }
+.fb.hero { padding: var(--s3) var(--s4); font-size: var(--t-sm); }
+.fb.hero b { display: inline; font-size: var(--t-md); margin: 0 4px 0 0; }
+@container (max-height: 150px) { .fb.hero { font-size: .78rem; padding: var(--s2) var(--s3); } .fb.hero b { font-size: var(--t-sm); } }

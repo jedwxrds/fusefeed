@@ -36,7 +36,7 @@ async function skillCheck(page, pick) {
   for (const q of qs) {
     const k = pick(q);
     await page.locator(`.check [data-k="${k}"]`).tap();
-    await page.waitForTimeout(260); // the app shows the pick briefly before moving on
+    await page.waitForTimeout(760); // the app shows right/wrong briefly before moving on
   }
   return page.locator('.check h2').innerText();
 }

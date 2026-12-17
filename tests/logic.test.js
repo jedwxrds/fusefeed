@@ -69,7 +69,7 @@ test('wrong answers return on later days, then retire after spaced reviews', () 
   assert.equal(s.mistakes[id].due, addDays(d, 1));
   const tomorrow = buildQueue(units, s, addDays(d, 1));
   const at = tomorrow.findIndex((c) => c.id === id);
-  assert.ok(at === 3, `review spread in after three new cards, got ${at}`);
+  assert.ok(at === 0, `a due practice card opens the day, got ${at}`);
   assert.ok(tomorrow[at].review);
   let day = addDays(d, 1);
   for (let i = 0; i < 3; i++) { s = recordAnswer(s, id, true, day); day = s.mistakes[id]?.due ?? day; }
@@ -105,7 +105,7 @@ test('an old Phase 1 save loads with nothing lost', () => {
   for (const [k, v] of Object.entries(old)) assert.deepEqual(m[k], v, k);
   assert.deepEqual(migrate(null).seen, {});
   const q = buildQueue(units.filter((u) => u.topic === 'nodes'), m, '2026-12-17');
-  assert.equal(q[3].id, 'u1-03', 'due review still comes early');
+  assert.equal(q[0].id, 'u1-03', 'due review opens the day');
   assert.ok(!q.some((c) => c.id === 'u1-01'), 'seen card stays seen');
 });
 
@@ -123,9 +123,14 @@ test('feed continues into skipped units after the weak ones', () => {
   assert.deepEqual([...order].sort(), units.map((u) => u.id).sort());
 });
 
-test('several due reviews never come back to back', () => {
+test('several due reviews: one opens the day, never two back to back', () => {
   const s = { mistakes: Object.fromEntries(units[1].cards.slice(0, 4).map((c) => [c.id, { step: 0, due: '2026-01-01' }])) };
   const q = buildQueue(units, s, '2026-01-02');
-  assert.ok(!q[0].review, 'opens on something new');
+  assert.ok(q[0].review && !q[1].review, 'opens on one practice card, then something new');
   assert.ok(q.every((c, i) => !(c.review && q[i + 1]?.review)), 'no two reviews in a row');
+  const u3 = units.find((u) => u.id === 'u3'), home = u3.cards.find((c) => c.type === 'home');
+  const seen = Object.fromEntries(u3.cards.filter((c) => c !== home).map((c) => [c.id, true]));
+  const day2 = buildQueue([u3, units[0]], { seen }, '2026-01-02');
+  assert.notEqual(day2[0].type, 'home', 'never opens on a homework card');
+  assert.ok(day2.some((c) => c.id === home.id), 'the homework card is still in the feed');
 });

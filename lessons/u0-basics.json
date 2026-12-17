@@ -131,14 +131,14 @@
     {
       "id": "u0-06",
       "type": "quiz",
-      "q": "Playhead on the cut point. Which shortcuts split the clip there?",
+      "q": "Playhead on the cut point. Cmd/Ctrl + B (Razor) splits the clip. Which other shortcut splits it?",
       "choices": [
-        "Cmd/Ctrl + \\ or Cmd/Ctrl + B",
+        "Cmd/Ctrl + \\",
         "Shift + S",
         "I"
       ],
       "answer": 0,
-      "why": "Both split: Command-\\ is Split Clip, Command-B is Razor. Use Control on Windows.",
+      "why": "Command-\\ is Split Clip, Command-B is Razor. Both split at the playhead. Use Control on Windows.",
       "anim": {
         "kind": "split"
       }

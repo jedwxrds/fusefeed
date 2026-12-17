@@ -63,8 +63,10 @@ export function buildQueue(orderedUnits, state, day) {
   const unseen = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
   // Cards scrolled past without answering go to the back, so a reload opens on something new.
   const fresh = [...unseen.filter((c) => !state.shown?.[c.id]), ...unseen.filter((c) => state.shown?.[c.id])];
-  const out = [];
-  let d = 0;
+  // Open on a quick win: one card due for practice if there is one, else never a homework card first.
+  const out = due.length ? [due[0]] : [];
+  let d = due.length ? 1 : 0;
+  if (!d && fresh[0]?.type === 'home') { const k = fresh.findIndex((c) => c.type !== 'home'); if (k > 0) fresh.unshift(...fresh.splice(k, 1)); }
   fresh.forEach((c, i) => { out.push(c); if (d < due.length && i % 3 === 2) out.push(due[d++]); });
   return fixRuns([...out, ...due.slice(d)]);
 }
