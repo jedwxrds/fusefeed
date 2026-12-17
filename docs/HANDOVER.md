@@ -2,7 +2,7 @@
 
 Read this first in any new session. **Update it before every push** (see CLAUDE.md).
 
-Last updated: 2026-12-17, by the README live-link commit. Branch `main`, remote `jedwxrds/fusefeed` (private).
+Last updated: 2026-12-17, by the push-to-main commit. Branch `main`, remote `jedwxrds/fusefeed` (private).
 
 ## What it is
 A phone-first offline PWA that teaches DaVinci Resolve Fusion with swipeable cards. Plain HTML/CSS/JS, lessons in JSON, no build step, no dependencies. 6 card types: concept, node puzzle, tweak slider, spot the mistake, quick quiz, try it at home. Skill check (10 questions, each with "Not sure") picks the starting unit. Resolve basics (u0) shows only if the check finds gaps.
@@ -76,6 +76,7 @@ Last run: 14/14 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console 
 9. **Tester round 6.** Run all three from `docs/tester-prompts.md` (Sonnet). Fix the top 3 from each, then repeat until all three rate 8.5+.
 
 ## Handover log (newest first)
+- 2026-12-17 · Owner asked for pushes straight to `main` (rule added to CLAUDE.md). Dead-space fix and README link now on `main`, so they are live (PR #1 closes as merged).
 - 2026-12-17 · README links the live site; handover notes Pages is on and serves `main`.
 - 2026-12-17 · To-do #1 dead space: quizzes without a picture borrow a topic picture by unit (`TOPIC_ANIM` in app.js), link-less spot cards (u0-05, u3-12, u7-12, u9-12) draw inside a labelled panel (`graph.panel`), spot visuals are centred. sw.js v8.
 - 2026-12-17 · Phase 2 (units 4–11) and round 5 fixes pushed (04e1011). Added this handover, CLAUDE.md, tour tool, tester prompts, unit-format brief.
