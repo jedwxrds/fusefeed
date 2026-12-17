@@ -1,4 +1,4 @@
-import { scoreSkillCheck, planUnits, feedUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, TOPICS, DAILY_GOAL } from './logic.js';
+import { scoreSkillCheck, planUnits, feedUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, addDays, TOPICS, DAILY_GOAL } from './logic.js';
 
 const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
@@ -8,7 +8,7 @@ const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
 const CHEERS = ['Nailed it.', 'Yes!', 'Spot on.', 'Clean.', 'Exactly.'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const variant = (id = '') => [...id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 3; // which stand-in footage a card shows
+const variant = (id = '') => [...id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 6; // which stand-in footage a card shows
 
 let state = migrate(load());
 let units = [], skill = null, unitOf = new Map(), focus = null;
@@ -53,9 +53,23 @@ function toast(html) {
   t.className = 'toast';
   t.setAttribute('role', 'status');
   t.innerHTML = html;
+  t.classList.add('fresh');
   document.body.append(t);
+  setTimeout(() => t.classList.remove('fresh'), 600);
   setTimeout(() => t.remove(), 2600);
 }
+
+// Small diagrams grow to fill their card instead of floating in empty space.
+function fit(root = document) {
+  root.querySelectorAll('.visual > .anim').forEach((a) => {
+    const vis = a.parentElement;
+    a.style.zoom = 1;
+    const others = [...vis.children].filter((x) => x !== a).reduce((h, x) => h + x.offsetHeight + 8, 0);
+    const z = Math.min((vis.clientWidth - 4) / a.offsetWidth, (vis.clientHeight - others - 4) / a.offsetHeight, 2.2);
+    if (z > 1.05) a.style.zoom = z.toFixed(2);
+  });
+}
+addEventListener('resize', () => fit());
 
 // One count per card the learner actually finished (answered, or tapped "Got it").
 function tally(el) {
@@ -117,15 +131,17 @@ function curveSVG(shape, ease = 0.6, moving = true) {
     : `M10,90 C${10 + 220 * ease},90 ${230 - 220 * ease},20 230,20`;
   const fn = shape === 'smooth' ? `cubic-bezier(${(0.9 * ease).toFixed(2)},0,${(1 - 0.9 * ease).toFixed(2)},1)` : EASE[shape];
   return `<div class="curvebox"><svg class="curve" viewBox="0 0 240 118" role="img" aria-label="Animation curve: ${shape}"><path class="grid" d="M10,100 H230 M10,10 V100"/><text class="ax" x="226" y="114">time</text><path class="spline" d="${d}"/><rect class="kf" x="4" y="84" width="12" height="12" transform="rotate(45 10 90)"/><rect class="kf" x="224" y="14" width="12" height="12" transform="rotate(45 230 20)"/>${moving ? '<line class="now" x1="10" x2="10" y1="10" y2="100"/>' : ''}</svg>
-    <div class="strip" aria-hidden="true"><i style="animation-timing-function:${fn}"></i></div></div>`;
+    <div class="strip" aria-hidden="true"><small>Object moving with this curve</small><i style="animation-timing-function:${fn}"></i></div></div>`;
 }
 
+// A viewer above timeline-style diagrams, so the card shows a picture, not a thin strip.
+const mon = (v, label, rest) => `<div class="mon" style="--rest:${rest}px">${scene({ v, badge: `<span class="badge on">${label}</span>` })}</div>`;
 function anim(a, v = 0) {
   if (!a) return '';
   const st = a.static ? ' static' : '';
   switch (a.kind) {
-    case 'pages': return `<div class="anim pages" role="img" aria-label="Page bar: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p, i) => `<span style="--i:${i}" class="${/Edit|Fusion/.test(p) ? 'hot' : ''}"><i></i>${p}</span>`).join('')}</div>`;
-    case 'keys': return `<div class="anim keys${a.film ? ' jkl' : ''}"><div class="keyrow">${a.keys.map((k, i) => `<div class="key" style="--i:${i};--n:${a.keys.length}"><kbd>${esc(k)}</kbd>${a.labels ? `<small>${esc(a.labels[i])}</small>` : ''}</div>`).join('')}</div>
+    case 'pages': return `<div class="anim">${mon(v, 'Viewer', 110)}<div class="pages" role="img" aria-label="Page bar: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p, i) => `<span style="--i:${i}" class="${/Edit|Fusion/.test(p) ? 'hot' : ''}"><i></i>${p}</span>`).join('')}</div></div>`;
+    case 'keys': return `<div class="anim keys${a.film ? ' jkl' : ''}">${a.film ? mon(v, 'Playing', 190) : ''}<div class="keyrow">${a.keys.map((k, i) => `<div class="key" style="--i:${i};--n:${a.keys.length}"><kbd>${esc(k)}</kbd>${a.labels ? `<small>${esc(a.labels[i])}</small>` : ''}</div>`).join('')}</div>
       ${a.film ? `<div class="film">${'<i></i>'.repeat(8)}<b class="ph"></b></div>` : ''}</div>`;
     case 'flow': {
       const n = a.nodes.length, w = n > 3 ? 66 : 84, gap = (300 - w * n) / (n + 1);
@@ -148,15 +164,15 @@ function anim(a, v = 0) {
         ${a.apply ? '<div class="modes"><span>Normal</span><span>Screen</span></div>' : ''}</div>`;
     }
     case 'transform': return `<div class="anim"><div class="frame">${scene({ v, cls: a.pivot ? 'xf pivot' : 'xf', extra: a.pivot ? '<i class="pv"></i>' : '' })}<span class="flab">Frame</span></div>
-      ${a.pivot ? '<div class="modes"><span>Pivot 0.5, 0.5 (centre)</span><span>Pivot moved</span></div>' : ''}</div>`;
+      ${a.pivot ? '<p class="modes">Spins around the centre, then around a moved pivot</p>' : ''}</div>`;
     case 'keyframe': return `<div class="anim kfrow${st}"><div class="insp"><span>Size</span><span class="val"></span><span class="kbtn" aria-label="Keyframe button"></span></div>
       <p class="kfcap"><span>↑ Keyframe button</span></p>
       <div class="kftrack"><i class="d d1"></i><i class="d d2"></i><b class="ph"></b></div><p class="kfcap"><span><b class="lp"></b> Playhead</span><span><b class="ld"></b> Keyframe</span></p></div>`;
     case 'curve': return `<div class="anim${st}">${curveSVG(a.shape, 0.6, !a.static)}</div>`;
     case 'result': return `<div class="anim">${scene({ v, title: true })}</div>`;
     case 'scene': return `<div class="anim"><figure class="cap">${scene({ v, blur: a.blur, scale: a.scale })}<figcaption>${esc(a.caption ?? '')}</figcaption></figure></div>`;
-    case 'skim': return `<div class="anim${st}"><div class="film ${a.end ? 'end' : ''}">${'<i></i>'.repeat(8)}<b class="ph"></b><span class="mark"></span></div></div>`;
-    case 'split': return `<div class="anim"><div class="splitclip"><i></i><i></i><b class="ph"></b></div></div>`;
+    case 'skim': return `<div class="anim${st}">${mon(v, a.end ? 'Out point' : 'In point', 90)}<div class="film ${a.end ? 'end' : ''}">${'<i></i>'.repeat(8)}<b class="ph"></b><span class="mark"></span></div></div>`;
+    case 'split': return `<div class="anim">${mon(v, 'Split at playhead', 90)}<div class="splitclip"><i></i><i></i><b class="ph"></b></div></div>`;
     case 'viewers': return `<div class="anim viewers${st}"><div class="vw"><span>Left viewer</span></div><div class="vw on"><span>Right viewer</span><em>Blur1</em></div></div>`;
     case 'track': return `<div class="anim"><div class="scene trackscene"><div class="clip v2"></div><div class="car"></div><div class="tag">SALE</div></div></div>`;
     case 'slider': return `<div class="anim"><div class="insp big"><span>Size</span><i class="fake"><b></b></i><span class="kbtn"></span></div></div>`;
@@ -249,13 +265,23 @@ function drawFeed() {
   io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     const el = e.target;
+    if (+el.dataset.qi > 0) document.querySelector('.toast:not(.fresh)')?.remove();
     if (el.dataset.passive && !el.dataset.done) { el.dataset.done = 1; done(el, true); }
+    if (el.dataset.id && !state.shown?.[el.dataset.id]) { state.shown = { ...state.shown, [el.dataset.id]: true }; save(); }
     const qi = +(el.dataset.qi ?? -1);
     while (rendered < queue.length && rendered <= qi + 2) appendCard();
     if (rendered >= queue.length && !document.querySelector('.card.end') && el.classList.contains('last')) appendEnd();
   }), { threshold: 0.6 });
   const n = Math.min(3, queue.length);
   for (let k = 0; k < n; k++) appendCard();
+  // Coming back on a new day: say so, once per day.
+  const st = state.streak;
+  if (!focus && st?.last && st.last !== today() && state.greeted !== today()) {
+    state.greeted = today(); save();
+    toast(st.last === addDays(today(), -1)
+      ? `<div><b>Welcome back!</b><br>Finish a card to make it a ${st.count + 1}-day streak.</div>`
+      : `<div><b>Welcome back!</b><br>Fresh cards first. Finish one to start a new streak.</div>`);
+  }
   if (!queue.length) appendEnd();
 }
 
@@ -287,9 +313,31 @@ function appendCard() {
   feed.querySelector('.last')?.classList.remove('last');
   el.classList.add('last');
   feed.append(el);
+  fit(el);
   io.observe(el);
   batch.push(c);
-  if (batch.length === 10) appendStop();
+  const where = unitOf.get(c.id);
+  if (!c.review && where.ci === where.u.cards.length - 1) appendUnitDone(where.u);
+  else if (batch.length === 10) appendStop();
+}
+
+// A clear "unit finished" moment when the last card of a unit has gone by.
+function appendUnitDone(u) {
+  const el = document.createElement('section');
+  el.className = 'card t-stop unitdone';
+  const next = queue[rendered] && unitOf.get(queue[rendered].id).u;
+  el.innerHTML = `<div class="top"><p class="kicker"><span>Unit complete</span><span class="where">${esc(unitName(u))}</span></p><h2 class="big">${esc(unitName(u))} done!</h2>
+    <p class="text">${esc(u.title)}</p></div>
+    <div class="visual"><div class="trophy" aria-hidden="true">★</div><p class="donecount"></p></div><div class="bottom"></div>`;
+  el.querySelector('.bottom').append(nextButton(el, next && next !== u ? `Start ${unitName(next)}` : 'Keep going'));
+  unlock(el);
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    const seen = u.cards.filter((c) => state.seen?.[c.id]).length, prac = u.cards.filter((c) => state.mistakes?.[c.id]).length;
+    el.querySelector('.donecount').innerHTML = `<b>${seen}/${u.cards.length}</b> cards done${prac ? ` · <b>${prac}</b> to practise later` : ''}`;
+  }, { threshold: 0.6 }).observe(el);
+  document.getElementById('feed').append(el);
 }
 
 function nextButton(el, label) {
@@ -326,11 +374,11 @@ function appendStop() {
     o.disconnect();
     const learned = cards.filter((c) => state.seen?.[c.id] && !state.mistakes?.[c.id]);
     const practise = cards.filter((c) => state.mistakes?.[c.id]);
-    const line = (c) => esc(c.type === 'quiz' ? c.why : c.title);
+    const line = (c) => esc(c.title ?? c.q);
     el.querySelector('h2').textContent = learned.length ? `You learned ${learned.length} thing${learned.length > 1 ? 's' : ''}` : 'Quick breather';
     const t = todayCount();
     el.querySelector('.stopvis').innerHTML = `${learned.length ? `<ul class="learned">${[...new Set(learned.map(line))].map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
-      ${practise.length ? `<p class="practise"><b>${practise.length} to practise</b> they'll come back in your feed.</p>` : ''}
+      ${practise.length ? `<p class="practise"><b>${practise.length} from this set to practise</b> on a later day.</p>` : ''}
       <div class="goal"><span class="ring big" style="--p:${Math.min(t, DAILY_GOAL) / DAILY_GOAL}"></span><p>${t >= DAILY_GOAL ? `<b>Daily goal done.</b> ${state.streak?.count ?? 1}-day streak.` : `<b>${t}/${DAILY_GOAL}</b> cards today. ${DAILY_GOAL - t} more for your daily goal.`}</p></div>`;
   }, { threshold: 0.6 }).observe(el);
   document.getElementById('feed').append(el);
@@ -363,13 +411,17 @@ function done(el, ok) {
 // Feedback floats above the controls, so answering never shifts the card.
 function feedback(el, kind, title, why, { final = true } = {}) {
   const bot = el.querySelector('.bottom');
-  bot.querySelector('.fb')?.remove();
+  el.querySelectorAll('.fb').forEach((x) => x.remove());
   const f = document.createElement('div');
   f.className = 'fb ' + kind;
   f.setAttribute('role', 'status');
   f.innerHTML = `<b>${esc(title)}</b> ${esc(why ?? '')}`;
-  bot.prepend(f);
-  if (!final) { setTimeout(() => f.classList.add('fade'), 2200); return; }
+  if (!final) { bot.prepend(f); setTimeout(() => f.classList.add('fade'), 2200); return; }
+  // Final feedback never covers content: a quiz shows it in place of its picture (the choices stay marked);
+  // other cards swap their finished controls for it.
+  if (el.classList.contains('t-quiz')) { f.classList.add('hero'); const v = el.querySelector('.visual'); v.querySelector('.anim')?.remove(); v.append(f); }
+  else { el.querySelector('.controls').hidden = true; f.classList.add('inline'); bot.prepend(f); }
+  fit(el);
   el.classList.remove('won', 'lost'); void el.offsetWidth;
   el.classList.add(kind === 'no' ? 'lost' : 'won');
   unlock(el);
@@ -394,7 +446,7 @@ const RENDER = {
         else if (x !== b) x.classList.add('faded');
       });
       if (!ok) b.classList.add('wrong');
-      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite.', ok ? c.why : `${c.why} It comes back in a few cards.`);
+      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite.', ok ? c.why : `Answer: ${c.choices[c.answer]}. ${c.why}`);
       done(el, ok);
     });
   },
@@ -408,7 +460,7 @@ const RENDER = {
       const ok = h.dataset.hit === c.answer;
       h.classList.add(ok ? 'right' : 'wrong');
       vis.querySelector(`[data-hit="${c.answer}"]`).classList.add('right');
-      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The green one is the problem.', ok ? c.why : `${c.why} It comes back in a few cards.`);
+      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The problem is marked.', c.why);
       done(el, ok);
     });
   },
@@ -442,7 +494,7 @@ const RENDER = {
         if (picks.length === c.answer.length) {
           el.dataset.done = 1;
           const what = c.preview === 'chain' || c.preview === 'merge' ? 'Connected in the right order.' : 'All in the right order.';
-          feedback(el, missed ? 'meh' : 'ok', missed ? 'Solved!' : cheer(el), missed ? `${what} You had a slip, so it comes back for practice.` : what);
+          feedback(el, missed ? 'meh' : 'ok', missed ? 'Solved!' : cheer(el), missed ? `${what} One slip, so you'll practise it again tomorrow.` : what);
           done(el, !missed);
         }
       };
@@ -472,7 +524,7 @@ const RENDER = {
       if (el.dataset.done) return;
       if (close()) {
         el.dataset.done = 1;
-        check.disabled = true;
+        check.hidden = true;
         input.disabled = true;
         feedback(el, 'ok', cheer(el), `Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
         done(el, !missed);
@@ -538,7 +590,7 @@ function drawProgress() {
     const cs = cardsOf(t);
     const pct = cs.length ? Math.round(100 * cs.filter((c) => state.seen?.[c.id] && !state.mistakes?.[c.id]).length / cs.length) : 0;
     const known = state.skill?.[t]?.known && cs.length;
-    const tag = !cs.length ? 'Coming soon' : known ? `Tested out · ${pct}% done` : `${pct}%`;
+    const tag = !cs.length ? 'Coming soon' : known ? `Tested out · ${pct}% mastered` : `${pct}% mastered`;
     return `<li class="${cs.length ? '' : 'soon'}"><span>${TOPIC_LABEL[t]}</span><i class="meter"><b style="width:${pct}%"></b></i><em>${tag}</em></li>`;
   }).join('');
   const order = feedUnits(units, state.skill);

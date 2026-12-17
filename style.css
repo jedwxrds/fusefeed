@@ -440,3 +440,49 @@ kbd { white-space: nowrap; }
 .units li button.ghostbtn { background: transparent; color: var(--txt); border: 2px solid var(--line); }
 .chip { font-size: .65rem; padding: 2px 6px; border-radius: 6px; background: var(--lime); color: #120e1c; font-weight: 900; vertical-align: middle; text-transform: uppercase; letter-spacing: .05em; }
 .chip.dim { background: var(--line); color: var(--soft); }
+
+/* ---------- Round 2 fixes ---------- */
+/* Toasts sit over the header, never over card content. */
+.toast { top: var(--s2); }
+/* One colour rule: green right, coral wrong, sun "solved with a slip", Next always lime. */
+.go.next { background: var(--lime); }
+.fb.meh { background: color-mix(in srgb, var(--sun) 14%, var(--ink)); border-color: color-mix(in srgb, var(--sun) 50%, transparent); }
+.fb.inline { position: static; box-shadow: none; }
+.fb.hero { position: static; margin: auto 0; padding: var(--s4) var(--s5); font-size: var(--t-md); line-height: 1.4; box-shadow: none; }
+.fb.hero b { display: block; font-size: var(--t-lg); margin-bottom: var(--s1); }
+.faded { opacity: .65; }
+.chip, .units small.chip { color: #120e1c; }
+.chip.dim, .units small.chip.dim { color: var(--soft); }
+.skillmap li.soon, .topics li.soon { opacity: 1; color: var(--soft); }
+/* Tweak: both previews always fully visible and labelled; they share the height. */
+.t-tweak .visual { justify-content: flex-start; }
+.pair { flex: 1; min-height: 0; grid-template-rows: 1fr 1fr; }
+.pair figure { display: flex; flex-direction: column; min-height: 0; }
+.pair figure > .scene, .pair .mine { flex: 1; min-height: 0; }
+.pair .mine { display: flex; }
+.pair .scene { aspect-ratio: auto; height: 100%; width: 100%; }
+.pair .mine > * { flex: 1; min-height: 0; }
+.mon { margin-bottom: var(--s3); }
+.visual .mon .scene { width: min(100%, calc((100cqh - var(--rest)) * 16 / 9)); }
+.jkl .mon .clip { animation: jklpan 3.6s linear infinite; }
+@keyframes jklpan { 0% { transform: translateX(0); } 33% { transform: translateX(8%) scale(1.1); } 66% { transform: translateX(8%) scale(1.1); } 100% { transform: translateX(-8%) scale(1.1); } }
+/* More stand-in footage: desert, snowy peaks, night sky */
+.clip.v3 { background: radial-gradient(circle at 30% 40%, #fff1a8 0 10%, transparent 11%), radial-gradient(ellipse at 20% 110%, #c9773a 0 45%, transparent 46%), radial-gradient(ellipse at 85% 115%, #a85a2a 0 50%, transparent 51%), linear-gradient(#ff9a5a, #ffd17a 70%); }
+.clip.v3::after { content: ""; position: absolute; left: 66%; bottom: 22%; width: 4%; height: 30%; border-radius: 6px; background: #2e5d34; box-shadow: -10px 8px 0 -2px #2e5d34, 10px 4px 0 -2px #2e5d34; }
+.clip.v4 { background: linear-gradient(#0d2b3e, #3a7ca5 70%); }
+.clip.v4::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#f4fbff, #cfe6f5); clip-path: polygon(0 100%, 0 70%, 18% 40%, 30% 58%, 48% 22%, 66% 55%, 78% 42%, 100% 72%, 100% 100%); }
+.clip.v5 { background: radial-gradient(circle at 70% 40%, #ffb86b 0 14%, #ff7a59 15% 16%, transparent 17%), radial-gradient(circle, #fff 0 1px, transparent 1.5px) 0 0 / 23px 19px, radial-gradient(circle, #fff8 0 1px, transparent 1.5px) 9px 7px / 31px 27px, linear-gradient(#05030f, #2a1458); }
+.clip.v5::after { content: ""; position: absolute; left: 61%; top: 37%; width: 26%; height: 6%; border-radius: 50%; border: 2px solid #ffd9a8; transform: rotate(-14deg); }
+[hidden] { display: none !important; }
+rect.hit.right { stroke: var(--fg-in); stroke-width: 3; } rect.hit.wrong { stroke: var(--coral); stroke-width: 3; }
+/* Diagrams that only show things must not look like buttons or sliders. */
+p.modes { display: block; margin: var(--s4) 0 0; text-align: center; font-size: var(--t-xs); color: var(--mute); font-weight: 700; }
+.strip { background: none; border-bottom: 2px dashed var(--line); border-radius: 0; height: 34px; }
+.strip i { border-radius: 50%; top: 8px; }
+.strip small { position: absolute; left: 0; top: -14px; font-size: .65rem; color: var(--mute); font-weight: 700; }
+.unitdone .visual { align-items: center; }
+.trophy { font-size: 7rem; line-height: 1; color: var(--lime); text-shadow: 0 0 40px color-mix(in srgb, var(--lime) 50%, transparent); animation: pop var(--med) var(--ease); }
+.donecount { text-align: center; color: var(--soft); font-size: var(--t-md); }
+.donecount b { color: var(--txt); }
+/* On short phones the viewer steps aside so the diagram itself stays readable. */
+@container (max-height: 250px) { .mon { display: none; } }

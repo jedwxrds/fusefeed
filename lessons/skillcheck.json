@@ -52,13 +52,13 @@
     {
       "id": "q4",
       "topic": "nodes",
-      "q": "On a Merge node, which input ends up on top?",
+      "q": "On a Merge node, which input sets the output resolution?",
       "choices": [
         "Background",
         "Foreground",
         "Effect Mask"
       ],
-      "answer": 1,
+      "answer": 0,
       "anim": {
         "kind": "merge",
         "static": true
@@ -67,15 +67,15 @@
     {
       "id": "q5",
       "topic": "nodes",
-      "q": "This result: title over clip. Which wiring makes it?",
+      "q": "In Fusion, what colour is a Merge node's Foreground input?",
       "anim": {
         "kind": "result",
         "show": "title-over-clip"
       },
       "choices": [
-        "Clip → Background, Title → Foreground",
-        "Title → Background, Clip → Foreground",
-        "Clip → Effect Mask"
+        "Green",
+        "Orange",
+        "Blue"
       ],
       "answer": 0
     },

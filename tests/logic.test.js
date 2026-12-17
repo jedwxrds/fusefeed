@@ -49,6 +49,15 @@ test('wrong answer comes back a few cards later, without moving rendered cards',
   assert.ok(at >= REVIEW_GAP && at <= REVIEW_GAP + 2, `reinserted at ${at}`);
   assert.ok(out[at].review);
   assert.ok(noTriple(out));
+  assert.equal(insertReview(out, at, out[at], at + 1), out, 'a practice card is not put back twice in one session');
+});
+
+test('cards scrolled past without answering go to the back on reload', () => {
+  const q0 = buildQueue(units, {}, '2026-01-01');
+  const q = buildQueue(units, { shown: { [q0[0].id]: true, [q0[1].id]: true } }, '2026-01-01');
+  assert.notEqual(q[0].id, q0[0].id);
+  assert.ok(q.slice(-4).some((c) => c.id === q0[0].id));
+  assert.equal(q.length, q0.length);
 });
 
 test('wrong answers return on later days, then retire after spaced reviews', () => {
@@ -60,7 +69,7 @@ test('wrong answers return on later days, then retire after spaced reviews', () 
   assert.equal(s.mistakes[id].due, addDays(d, 1));
   const tomorrow = buildQueue(units, s, addDays(d, 1));
   const at = tomorrow.findIndex((c) => c.id === id);
-  assert.ok(at === 1, `review spread in after the first new card, got ${at}`);
+  assert.ok(at === 3, `review spread in after three new cards, got ${at}`);
   assert.ok(tomorrow[at].review);
   let day = addDays(d, 1);
   for (let i = 0; i < 3; i++) { s = recordAnswer(s, id, true, day); day = s.mistakes[id]?.due ?? day; }
@@ -96,7 +105,7 @@ test('an old Phase 1 save loads with nothing lost', () => {
   for (const [k, v] of Object.entries(old)) assert.deepEqual(m[k], v, k);
   assert.deepEqual(migrate(null).seen, {});
   const q = buildQueue(units.filter((u) => u.topic === 'nodes'), m, '2026-12-17');
-  assert.equal(q[1].id, 'u1-03', 'due review still comes early');
+  assert.equal(q[3].id, 'u1-03', 'due review still comes early');
   assert.ok(!q.some((c) => c.id === 'u1-01'), 'seen card stays seen');
 });
 

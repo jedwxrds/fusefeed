@@ -161,7 +161,7 @@
       "id": "u3-11",
       "type": "concept",
       "title": "Step In",
-      "text": "Step In holds the previous value, then jumps straight to the next. Snappy, stop-motion pops. Press I for Step In, O for Step Out.",
+      "text": "Step In holds the previous value, then jumps straight to the next. Snappy, stop-motion pops. In the Spline Editor, press I for Step In, O for Step Out.",
       "anim": {
         "kind": "curve",
         "shape": "step"

@@ -22,7 +22,7 @@
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Edit page: Splitting and Joining Clips",
-      "facts": "Command-Backslash splits at playhead; Command = Control on Windows (Introduction: keyboard conventions)"
+      "facts": "Timeline > Split Clip is Command-\\ (backslash); Timeline > Razor is Command-B; both split at the playhead; Command = Control on Windows"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
@@ -131,14 +131,14 @@
     {
       "id": "u0-06",
       "type": "quiz",
-      "q": "Playhead on the cut point. Which shortcut splits the clip there?",
+      "q": "Playhead on the cut point. Which shortcuts split the clip there?",
       "choices": [
-        "Cmd/Ctrl + \\",
+        "Cmd/Ctrl + \\ or Cmd/Ctrl + B",
         "Shift + S",
-        "Cmd/Ctrl + B"
+        "I"
       ],
       "answer": 0,
-      "why": "Command-Backslash on Mac, Control-Backslash on Windows.",
+      "why": "Both split: Command-\\ is Split Clip, Command-B is Razor. Use Control on Windows.",
       "anim": {
         "kind": "split"
       }

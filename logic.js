@@ -1,7 +1,7 @@
 // Pure logic shared by the app and the tests. No DOM here.
 export const TOPICS = ['basics', 'nodes', 'keyframes', 'masks', 'tracking', 'expressions'];
 export const REVIEW_DAYS = [1, 3, 7]; // wait before each later-day review
-export const REVIEW_GAP = 4; // a wrong card comes back this many cards later
+export const REVIEW_GAP = 7; // a wrong card comes back this many cards later
 
 export const today = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -60,15 +60,19 @@ export function buildQueue(orderedUnits, state, day) {
   const due = Object.entries(state.mistakes ?? {})
     .filter(([id, m]) => m.due <= day && all.has(id))
     .map(([id]) => ({ ...all.get(id), review: true }));
-  const fresh = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
+  const unseen = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
+  // Cards scrolled past without answering go to the back, so a reload opens on something new.
+  const fresh = [...unseen.filter((c) => !state.shown?.[c.id]), ...unseen.filter((c) => state.shown?.[c.id])];
   const out = [];
   let d = 0;
-  fresh.forEach((c, i) => { out.push(c); if (d < due.length && i % 2 === 0) out.push(due[d++]); });
+  fresh.forEach((c, i) => { out.push(c); if (d < due.length && i % 3 === 2) out.push(due[d++]); });
   return fixRuns([...out, ...due.slice(d)]);
 }
 
 // Put a wrong card back REVIEW_GAP cards after `pos`. Cards before `rendered` are already on screen and stay put.
+// A card already back for practice is not put back again today (it is scheduled for tomorrow instead).
 export function insertReview(queue, pos, card, rendered = pos + 1) {
+  if (card.review) return queue;
   const q = queue.slice();
   q.splice(Math.min(Math.max(pos + REVIEW_GAP, rendered), q.length), 0, { ...card, review: true });
   return fixRuns(q, rendered);
