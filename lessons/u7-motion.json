@@ -1,0 +1,241 @@
+{
+  "id": "u7",
+  "title": "Shake, zoom and motion blur",
+  "topic": "keyframes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Transform Nodes: Transform [XF] (Chapter 120)",
+      "lines": "118496-118515, 118535-118560",
+      "facts": "Transform moves, rotates, scales; does not change resolution; Size controls scale; Angle"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion Inspector: Keyframing in the Inspector",
+      "lines": "64574-64582",
+      "facts": "Gray Keyframe button creates keyframe at playhead and turns orange; changing a keyframed parameter on a new frame adds a keyframe"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion's Spline Editor: Interpolation (Chapter 72)",
+      "lines": "66650-66702, 66854-66858",
+      "facts": "Smooth eases in/out of keyframe, Shift-S or toolbar Smooth button; Step In holds previous value then jumps; I = Step In, O = Step Out; Ease In/Out dialog via T"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Transform Nodes: Camera Shake [CSh] (Chapter 120)",
+      "lines": "117678-117688, 117722-117745",
+      "facts": "Camera Shake node simulates camera shake; Deviation X/Y and Rotation Deviation 0.0-1.0; Randomness; Overall Strength; Speed; Frequency Method Sine/Rectified Sine/Square Wave"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Modifiers: Shake (Chapter 124)",
+      "lines": "123894-123899",
+      "facts": "Shake modifier randomizes a control; added via Modify With > Shake from parameter's contextual menu"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Common Controls: Settings Tab: Motion Blur",
+      "lines": "64233-64250",
+      "facts": "Motion Blur checkbox on nodes that introduce motion such as Transform; Shutter Angle default 100, 360 equals a full frame; Quality default 2"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion toolbar: Motion Blur button",
+      "lines": "55292-55296",
+      "facts": "Global Motion Blur button; nodes must first have motion blur enabled"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u7-01",
+      "type": "concept",
+      "title": "Zoom with Transform",
+      "text": "Transform scales an image without changing its resolution. Raise Size to zoom in. It's the node behind most short-form punch-ins.",
+      "anim": {
+        "kind": "transform"
+      }
+    },
+    {
+      "id": "u7-02",
+      "type": "tweak",
+      "title": "Size punch-in",
+      "text": "Size scales the image. Match the punch-in.",
+      "param": "size",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "start": 1,
+      "target": 1.3,
+      "tol": 0.08
+    },
+    {
+      "id": "u7-03",
+      "type": "concept",
+      "title": "Keyframe button",
+      "text": "Click a control's gray Keyframe button to set a keyframe at the playhead. It turns orange. Change the value on a later frame for another.",
+      "anim": {
+        "kind": "keyframe"
+      }
+    },
+    {
+      "id": "u7-04",
+      "type": "puzzle",
+      "title": "Animate a zoom",
+      "text": "Put the steps in order.",
+      "nodes": [
+        "Change Size value",
+        "Click Size Keyframe button",
+        "Move playhead later",
+        "Move playhead to start"
+      ],
+      "answer": [
+        "Move playhead to start",
+        "Click Size Keyframe button",
+        "Move playhead later",
+        "Change Size value"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u7-05",
+      "type": "concept",
+      "title": "Smooth easing",
+      "text": "Smooth makes motion ease in and out of each keyframe. In the Spline Editor, select keys and press Shift-S, or click Smooth.",
+      "anim": {
+        "kind": "curve",
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "u7-06",
+      "type": "tweak",
+      "title": "Ease it",
+      "text": "Slide from Linear toward Smooth. Smooth slows through keyframes. Match the target.",
+      "param": "ease",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.7,
+      "tol": 0.12
+    },
+    {
+      "id": "u7-07",
+      "type": "concept",
+      "title": "Step In",
+      "text": "Step In holds the earlier value, then jumps to the next. Press I for Step In, O for Step Out. Hard pops, no gliding.",
+      "anim": {
+        "kind": "curve",
+        "shape": "step"
+      }
+    },
+    {
+      "id": "u7-08",
+      "type": "quiz",
+      "q": "Which interpolation holds a value, then jumps to the next keyframe?",
+      "choices": [
+        "Smooth",
+        "Step In",
+        "Linear"
+      ],
+      "answer": 1,
+      "why": "Step In holds, then jumps. Smooth and Linear fill in between.",
+      "anim": {
+        "kind": "curve",
+        "shape": "step"
+      }
+    },
+    {
+      "id": "u7-09",
+      "type": "concept",
+      "title": "Camera Shake node",
+      "text": "The Camera Shake node fakes handheld wobble. Deviation X and Y set how far it moves. Speed sets how fast. Overall Strength scales it all.",
+      "anim": {
+        "kind": "shake"
+      }
+    },
+    {
+      "id": "u7-10",
+      "type": "quiz",
+      "q": "Which Camera Shake control sets how fast the shake is?",
+      "choices": [
+        "Speed",
+        "Randomness",
+        "Edges"
+      ],
+      "answer": 0,
+      "why": "Speed is the shake's rate. Randomness makes it less predictable."
+    },
+    {
+      "id": "u7-11",
+      "type": "concept",
+      "title": "Motion blur",
+      "text": "Tick Motion Blur on a Transform to blur its moves. Shutter Angle sets the amount: 360 equals a full-frame exposure. Default is 100.",
+      "anim": {
+        "kind": "scene",
+        "blur": 3,
+        "caption": "Shutter Angle 100"
+      }
+    },
+    {
+      "id": "u7-12",
+      "type": "spot",
+      "title": "Bad shake value",
+      "text": "Deviation only accepts 0.0 to 1.0. Tap the setting that breaks it.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "x",
+            "label": "Deviation X: 0.1",
+            "x": 10,
+            "y": 30,
+            "w": 130
+          },
+          {
+            "id": "y",
+            "label": "Deviation Y: 4.0",
+            "x": 110,
+            "y": 90,
+            "w": 130
+          },
+          {
+            "id": "r",
+            "label": "Rotation Dev: 0.2",
+            "x": 10,
+            "y": 150,
+            "w": 130
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:y",
+      "why": "Deviation values run 0.0 to 1.0, so 4.0 is out of range."
+    },
+    {
+      "id": "u7-13",
+      "type": "quiz",
+      "q": "The global Motion Blur button is on, but nothing blurs. Why?",
+      "choices": [
+        "The node's own Motion Blur is off",
+        "Shake is set to Sine",
+        "Size is above 1"
+      ],
+      "answer": 0,
+      "why": "Nodes must enable motion blur first; the global button only toggles it."
+    },
+    {
+      "id": "u7-14",
+      "type": "home",
+      "title": "Snappy punch-in",
+      "text": "A short-form zoom with motion blur.",
+      "steps": [
+        "Add Transform after MediaIn1; keyframe Size at 1",
+        "Ten frames later, set Size to 1.3",
+        "In Spline Editor, select both keys, press Shift-S",
+        "Tick Transform's Motion Blur and compare"
+      ]
+    }
+  ]
+}

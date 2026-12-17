@@ -1,4 +1,17 @@
 {
-  "note": "Lesson path in order. Phase 1 ships basics + units 1-3.",
-  "units": ["u0-basics.json", "u1-fusion-intro.json", "u2-merge.json", "u3-keyframes.json"]
+  "note": "Lesson path in order: basics + units 1-11.",
+  "units": [
+    "u0-basics.json",
+    "u1-fusion-intro.json",
+    "u2-merge.json",
+    "u3-keyframes.json",
+    "u4-text.json",
+    "u5-masks.json",
+    "u6-glow.json",
+    "u7-motion.json",
+    "u8-tracking.json",
+    "u9-expressions.json",
+    "u10-particles-3d.json",
+    "u11-macros.json"
+  ]
 }

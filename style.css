@@ -565,3 +565,65 @@ svg .link path.hit.miss { stroke: #fff3; }
 .fb.hero { padding: var(--s3) var(--s4); font-size: var(--t-sm); }
 .fb.hero b { display: inline; font-size: var(--t-md); margin: 0 4px 0 0; }
 @container (max-height: 150px) { .fb.hero { font-size: .78rem; padding: var(--s2) var(--s3); } .fb.hero b { font-size: var(--t-sm); } }
+
+/* ---------- Phase 2 visuals (simplified, not real Fusion) ---------- */
+.glowing .title { animation: glowpulse 2.4s ease-in-out infinite alternate; }
+@keyframes glowpulse { from { text-shadow: 0 0 2px var(--lime); } to { text-shadow: 0 0 18px var(--lime), 0 0 40px var(--lime); } }
+.writeon { left: 50%; transform: translateX(-50%); overflow: hidden; white-space: nowrap; border-right: 3px solid var(--lime); width: 0; animation: writeon 3s steps(4, end) infinite; }
+@keyframes writeon { 0% { width: 0; } 60%, 100% { width: 4.6em; } }
+.masked-circle .clip { clip-path: circle(30% at 50% 50%); animation: maskc 3s ease-in-out infinite alternate; }
+@keyframes maskc { from { clip-path: circle(15% at 40% 50%); } to { clip-path: circle(38% at 60% 50%); } }
+.masked-rect .clip { clip-path: inset(25% 20%); animation: maskr 3s ease-in-out infinite alternate; }
+@keyframes maskr { from { clip-path: inset(35% 30% round 6px); } to { clip-path: inset(10% 8% round 6px); } }
+.masked-circle, .masked-rect { background: repeating-conic-gradient(#221b30 0 25%, #191424 0 50%) 0 0 / 20px 20px; }
+.shaking .clip, .shaking .title { animation: shake .5s steps(5) infinite; }
+@keyframes shake { 0% { translate: 0 0; } 20% { translate: -3% 2%; } 40% { translate: 2% -2%; } 60% { translate: -2% -1%; } 80% { translate: 3% 1%; } }
+.shaking .clip { scale: 1.12; }
+.sparks { background: radial-gradient(circle at 50% 100%, #3b1d6e, #0b0816 70%); }
+.sparks i { position: absolute; left: 50%; bottom: 8%; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 8px var(--sun); animation: spark 2s linear infinite; }
+.sparks i:nth-child(odd) { background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+.sparks i:nth-child(1) { --dx: -107px; --dy: -72px; animation-delay: -0.00s; }
+.sparks i:nth-child(2) { --dx: -97px; --dy: -95px; animation-delay: -0.74s; }
+.sparks i:nth-child(3) { --dx: -83px; --dy: -115px; animation-delay: -1.48s; }
+.sparks i:nth-child(4) { --dx: -67px; --dy: -133px; animation-delay: -0.22s; }
+.sparks i:nth-child(5) { --dx: -49px; --dy: -146px; animation-delay: -0.96s; }
+.sparks i:nth-child(6) { --dx: -30px; --dy: -155px; animation-delay: -1.70s; }
+.sparks i:nth-child(7) { --dx: -10px; --dy: -159px; animation-delay: -0.44s; }
+.sparks i:nth-child(8) { --dx: 10px; --dy: -159px; animation-delay: -1.18s; }
+.sparks i:nth-child(9) { --dx: 30px; --dy: -155px; animation-delay: -1.92s; }
+.sparks i:nth-child(10) { --dx: 49px; --dy: -146px; animation-delay: -0.66s; }
+.sparks i:nth-child(11) { --dx: 67px; --dy: -133px; animation-delay: -1.40s; }
+.sparks i:nth-child(12) { --dx: 83px; --dy: -115px; animation-delay: -0.14s; }
+.sparks i:nth-child(13) { --dx: 97px; --dy: -95px; animation-delay: -0.88s; }
+.sparks i:nth-child(14) { --dx: 107px; --dy: -72px; animation-delay: -1.62s; }
+@keyframes spark { from { transform: translate(-50%, 0) scale(1); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(.3); opacity: 0; } }
+.stage3d { display: grid; place-items: center; perspective: 500px; background: radial-gradient(circle, #2a1458, #0b0816 75%); }
+.cube { position: relative; width: 70px; height: 70px; transform-style: preserve-3d; animation: turn 6s linear infinite; }
+.cube i { position: absolute; inset: 0; border: 2px solid var(--cyan); background: color-mix(in srgb, var(--violet) 35%, transparent); }
+.cube i:nth-child(1) { transform: translateZ(35px); } .cube i:nth-child(2) { transform: rotateY(180deg) translateZ(35px); }
+.cube i:nth-child(3) { transform: rotateY(90deg) translateZ(35px); } .cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(35px); }
+.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(35px); } .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(35px); }
+@keyframes turn { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+.macro { position: relative; height: 150px; display: grid; place-items: center; }
+.macro span, .macro b { position: absolute; padding: var(--s2) var(--s3); border-radius: 10px; border: 2px solid var(--violet); background: var(--panel); font-weight: 800; font-size: var(--t-sm); }
+.macro span { animation: gather 4s var(--ease) infinite; }
+.macro span:nth-child(1) { --x: -110px; } .macro span:nth-child(2) { --x: 0px; } .macro span:nth-child(3) { --x: 110px; }
+.macro b { border-color: var(--lime); color: var(--lime); animation: macroin 4s var(--ease) infinite; }
+@keyframes gather { 0%, 20% { transform: translateX(var(--x)); opacity: 1; } 50%, 100% { transform: translateX(0) scale(.6); opacity: 0; } }
+@keyframes macroin { 0%, 45% { opacity: 0; transform: scale(.6); } 60%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .writeon { width: 4.6em; border: 0; }
+  .macro span { opacity: 0; } .macro b { opacity: 1; }
+  .sparks i { transform: translate(calc(-50% + var(--dx) * .5), calc(var(--dy) * .5)); }
+}
+header.goalburst .ring { animation: pop 600ms var(--ease) 3; }
+
+/* Round 5 fixes */
+/* The toast sits just under the header instead of covering it. */
+.toast { top: var(--top); height: auto; min-height: 44px; padding: var(--s2) var(--s4); }
+/* Right and wrong show an icon as well as a colour. */
+button.right::after { content: ' ✓'; font-weight: 900; }
+button.wrong::after { content: ' ✗'; font-weight: 900; }
+/* Same button width, so every progress bar lines up. */
+.units li button { width: 104px; min-width: 104px; }
+.result .scroll { padding-bottom: var(--s5, 32px); }

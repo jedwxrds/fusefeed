@@ -26,9 +26,10 @@ test('beginner and advanced get different starting points', () => {
   assert.ok(!advanced.some((u) => u.id === 'u0'), 'basics hidden when basics known');
 });
 
-test('weak only on keyframes skips straight to unit 3', () => {
+test('weak only on keyframes gives just the keyframe units, starting at unit 3', () => {
   const ans = Object.fromEntries(questions.map((q) => [q.id, q.topic === 'keyframes' ? 'unsure' : q.answer]));
-  assert.deepEqual(planUnits(units, scoreSkillCheck(questions, ans)).map((u) => u.id), ['u3']);
+  assert.deepEqual(planUnits(units, scoreSkillCheck(questions, ans)).map((u) => u.id), units.filter((u) => u.topic === 'keyframes').map((u) => u.id));
+  assert.equal(planUnits(units, scoreSkillCheck(questions, ans))[0].id, 'u3');
 });
 
 test('card order never repeats a type 3 times in a row', () => {
@@ -69,7 +70,7 @@ test('wrong answers return on later days, then retire after spaced reviews', () 
   assert.equal(s.mistakes[id].due, addDays(d, 1));
   const tomorrow = buildQueue(units, s, addDays(d, 1));
   const at = tomorrow.findIndex((c) => c.id === id);
-  assert.ok(at === 0, `a due practice card opens the day, got ${at}`);
+  assert.ok(at === 1, `a due practice card comes right after the first new card, got ${at}`);
   assert.ok(tomorrow[at].review);
   let day = addDays(d, 1);
   for (let i = 0; i < 3; i++) { s = recordAnswer(s, id, true, day); day = s.mistakes[id]?.due ?? day; }
@@ -105,8 +106,21 @@ test('an old Phase 1 save loads with nothing lost', () => {
   for (const [k, v] of Object.entries(old)) assert.deepEqual(m[k], v, k);
   assert.deepEqual(migrate(null).seen, {});
   const q = buildQueue(units.filter((u) => u.topic === 'nodes'), m, '2026-12-17');
-  assert.equal(q[0].id, 'u1-03', 'due review opens the day');
+  assert.equal(q[1].id, 'u1-03', 'due review comes second');
   assert.ok(!q.some((c) => c.id === 'u1-01'), 'seen card stays seen');
+});
+
+test('a full week banks a rest day that covers a missed day', () => {
+  let s = {};
+  for (let i = 0; i < 7; i++) s = touchStreak(s, addDays('2026-03-01', i));
+  assert.equal(s.streak.count, 7);
+  assert.equal(s.streak.rest, 1);
+  s = touchStreak(s, addDays('2026-03-07', 2)); // skipped one day
+  assert.equal(s.streak.count, 8, 'rest day kept the streak');
+  assert.equal(s.streak.rest, 0);
+  assert.equal(s.streak.used, 1);
+  assert.equal(touchStreak(s, addDays('2026-03-09', 3)).streak.count, 1, 'no rest left: streak restarts');
+  assert.equal(touchStreak({ streak: { last: '2026-03-01', count: 3 } }, '2026-03-02').streak.count, 4, 'old saves without rest still work');
 });
 
 test('daily goal counts today and resets tomorrow', () => {
@@ -119,14 +133,14 @@ test('daily goal counts today and resets tomorrow', () => {
 test('feed continues into skipped units after the weak ones', () => {
   const right = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
   const order = feedUnits(units, scoreSkillCheck(questions, right)).map((u) => u.id);
-  assert.equal(order[0], 'u3');
+  assert.equal(order[0], units.at(-1).id, 'knows everything: starts at the last unit');
   assert.deepEqual([...order].sort(), units.map((u) => u.id).sort());
 });
 
-test('several due reviews: one opens the day, never two back to back', () => {
+test('several due reviews: new card first, never two reviews back to back', () => {
   const s = { mistakes: Object.fromEntries(units[1].cards.slice(0, 4).map((c) => [c.id, { step: 0, due: '2026-01-01' }])) };
   const q = buildQueue(units, s, '2026-01-02');
-  assert.ok(q[0].review && !q[1].review, 'opens on one practice card, then something new');
+  assert.ok(!q[0].review && q[1].review, 'opens on something new, then one practice card');
   assert.ok(q.every((c, i) => !(c.review && q[i + 1]?.review)), 'no two reviews in a row');
   const u3 = units.find((u) => u.id === 'u3'), home = u3.cards.find((c) => c.type === 'home');
   const seen = Object.fromEntries(u3.cards.filter((c) => c !== home).map((c) => [c.id, true]));

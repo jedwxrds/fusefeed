@@ -1,0 +1,247 @@
+{
+  "id": "u9",
+  "title": "Expressions and modifiers",
+  "topic": "expressions",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Editing Parameters in the Inspector: Modifiers (Chapter 70)",
+      "lines": "64554-64566",
+      "facts": "Modifiers extend a parameter; right-click the parameter, make a selection from the Modifier submenu; controls appear in the Modifiers tab"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Using Modifiers, Expressions, and Custom Controls: Using Modifiers (Chapter 74)",
+      "lines": "67711-67735, 67740-67750",
+      "facts": "Right-click parameters in the Inspector for the contextual menu; Modify With menu is filtered per parameter type; a modifier's controls show in the Modifiers tab, which highlights when a modifier is applied"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 74: Combining Modifiers and Keyframes (Perturb)",
+      "lines": "67751-67786, 67860",
+      "facts": "Perturb generates smoothly varying random animation; right-click Center X label > Modify With > Perturb; adjust Strength, Wobble, Speed in the Modifiers tab; can combine with keyframes"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 124 Modifiers: Shake",
+      "lines": "123894-123925",
+      "facts": "Shake randomizes a Position or Value control; added via Modify With > Shake; Random Seed, Smoothness (0 = completely random), Minimum and Maximum (e.g. 0.70 to 0.90 restricts the shake)"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 68: Changing Durations of a Template: Anim Curves Modifier",
+      "lines": "61820-61835, 67828",
+      "facts": "Anim Curves adjusts timing, values and acceleration of an animation, so keyframes stretch/squish when a template's duration changes"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 74: Publishing a Parameter and Connecting Multiple Parameters to One Modifier",
+      "lines": "67795-67820, 67864-67867",
+      "facts": "Publish modifier makes a parameter's value available; right-click another parameter > Connect To > published name; linked values; connection is bidirectional"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 70: Contextual Menus / customizing example",
+      "lines": "64760-64775",
+      "facts": "Right-click a parameter's label and choose Expression from the contextual menu to get an Expression field"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 74: Using SimpleExpressions",
+      "lines": "67890-67950, 68062",
+      "facts": "Typing = in a number field and pressing Return opens a SimpleExpression field; one-line Lua; 'time' returns the current frame number; sin(time/20)/2+.5 returns a sine wave between 0 and 1; sine and time on Size makes pulsing; Remove Expression via right-click on parameter name"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Chapter 74: Pick Whipping to Create an Expression",
+      "lines": "68049-68056",
+      "facts": "The + button of an open expression field dragged onto another control links the two parameters; the expression can be edited further"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u9-01",
+      "type": "concept",
+      "title": "What is a modifier?",
+      "text": "A modifier extends a parameter, for example with auto animation. Right-click the parameter, pick Modify With, then choose one. Its controls appear in the Modifiers tab.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u9-02",
+      "type": "concept",
+      "title": "Perturb",
+      "text": "Perturb adds smooth random wiggle to a parameter. Tune it with Strength, Wobble and Speed. It works even on parameters that already have keyframes.",
+      "anim": {
+        "kind": "shake"
+      }
+    },
+    {
+      "id": "u9-03",
+      "type": "puzzle",
+      "title": "Wobble a path",
+      "text": "Put the steps in order.",
+      "nodes": [
+        "Adjust Strength while playing",
+        "Choose Modify With > Perturb",
+        "Open the Modifiers tab",
+        "Right-click Center X label"
+      ],
+      "answer": [
+        "Right-click Center X label",
+        "Choose Modify With > Perturb",
+        "Open the Modifiers tab",
+        "Adjust Strength while playing"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u9-04",
+      "type": "quiz",
+      "q": "Where do a modifier's controls show up?",
+      "choices": [
+        "Modifiers tab",
+        "Media Pool",
+        "Color page"
+      ],
+      "answer": 0,
+      "why": "Each modifier's controls live in the Inspector's Modifiers tab."
+    },
+    {
+      "id": "u9-05",
+      "type": "concept",
+      "title": "Shake",
+      "text": "Shake also randomizes a value. Smoothness 0 is totally random; higher is gentler. Minimum and Maximum set the range, such as 0.70 to 0.90.",
+      "anim": {
+        "kind": "shake"
+      }
+    },
+    {
+      "id": "u9-06",
+      "type": "tweak",
+      "title": "Stay in range",
+      "text": "Shake's Minimum 0.70 and Maximum 0.90 keep a Center inside that range. Match the target.",
+      "param": "centerx",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0.5,
+      "target": 0.8,
+      "tol": 0.05
+    },
+    {
+      "id": "u9-07",
+      "type": "concept",
+      "title": "Anim Curves",
+      "text": "Anim Curves adjusts an animation's timing, values and acceleration. In Fusion templates, keyframes then stretch or squish when the clip duration changes.",
+      "anim": {
+        "kind": "curve",
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "u9-08",
+      "type": "concept",
+      "title": "Publish and Connect To",
+      "text": "Publish makes a parameter's value available. Right-click another parameter, choose Connect To, then pick it. Both now move together, and editing either one changes the other.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u9-09",
+      "type": "quiz",
+      "q": "Size A is published. How do you link Size B to it?",
+      "choices": [
+        "Right-click Size B, then Connect To",
+        "Press Escape twice",
+        "Right-click Size A, choose Delete"
+      ],
+      "answer": 0,
+      "why": "Connect To lists published parameters you can link."
+    },
+    {
+      "id": "u9-10",
+      "type": "concept",
+      "title": "Expressions",
+      "text": "An expression is a formula that drives a value. Right-click the parameter's label and choose Expression. Or type = in the number field and press Return.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u9-11",
+      "type": "concept",
+      "title": "The time word",
+      "text": "In an expression, time returns the current frame number. The sample sin(time/20)/2+.5 makes a wave between 0 and 1. Try it on Size for pulsing.",
+      "anim": {
+        "kind": "curve",
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "u9-12",
+      "type": "spot",
+      "title": "Not linked",
+      "text": "Size A is published. Size C should follow it, but doesn't. Tap the unlinked one.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Size A: Publish",
+            "x": 10,
+            "y": 30,
+            "w": 120
+          },
+          {
+            "id": "b",
+            "label": "Size B: Connect To",
+            "x": 130,
+            "y": 90,
+            "w": 120
+          },
+          {
+            "id": "c",
+            "label": "Size C",
+            "x": 10,
+            "y": 150
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "b"
+          }
+        ]
+      },
+      "answer": "n:c",
+      "why": "Size C needs Connect To, pointing at the published Size A."
+    },
+    {
+      "id": "u9-13",
+      "type": "quiz",
+      "q": "In an expression, what does time return?",
+      "choices": [
+        "The current frame number",
+        "The clip's total length",
+        "The computer clock"
+      ],
+      "answer": 0,
+      "why": "The word time gives the current frame number."
+    },
+    {
+      "id": "u9-14",
+      "type": "home",
+      "title": "Pulsing title",
+      "text": "Make a title breathe with an expression.",
+      "steps": [
+        "Add a Text+ node and type some words",
+        "Right-click the Size label, choose Expression",
+        "Enter sin(time/20)/2+.5",
+        "Press play and watch it pulse"
+      ]
+    }
+  ]
+}

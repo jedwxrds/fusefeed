@@ -63,11 +63,11 @@ export function buildQueue(orderedUnits, state, day) {
   const unseen = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
   // Cards scrolled past without answering go to the back, so a reload opens on something new.
   const fresh = [...unseen.filter((c) => !state.shown?.[c.id]), ...unseen.filter((c) => state.shown?.[c.id])];
-  // Open on a quick win: one card due for practice if there is one, else never a homework card first.
-  const out = due.length ? [due[0]] : [];
-  let d = due.length ? 1 : 0;
-  if (!d && fresh[0]?.type === 'home') { const k = fresh.findIndex((c) => c.type !== 'home'); if (k > 0) fresh.unshift(...fresh.splice(k, 1)); }
-  fresh.forEach((c, i) => { out.push(c); if (d < due.length && i % 3 === 2) out.push(due[d++]); });
+  // Open on something new (never a homework card), then one practice card as a quick win, then spread the rest.
+  if (fresh[0]?.type === 'home') { const k = fresh.findIndex((c) => c.type !== 'home'); if (k > 0) fresh.unshift(...fresh.splice(k, 1)); }
+  const out = [];
+  let d = 0;
+  fresh.forEach((c, i) => { out.push(c); if (d < due.length && (i === 0 || i % 3 === 0)) out.push(due[d++]); });
   return fixRuns([...out, ...due.slice(d)]);
 }
 
@@ -97,11 +97,17 @@ export function recordAnswer(state, cardId, correct, day) {
   return s;
 }
 
+// Every full week of streak banks one rest day (max 2). Missed days are covered by banked rest days automatically.
+export const MAX_REST = 2;
 export function touchStreak(state, day) {
   const st = state.streak ?? { last: null, count: 0 };
   if (st.last === day) return state;
-  const count = st.last === addDays(day, -1) ? st.count + 1 : 1;
-  return { ...state, streak: { last: day, count } };
+  const missed = st.last ? Math.round((new Date(day + 'T12:00:00') - new Date(st.last + 'T12:00:00')) / 864e5) - 1 : Infinity;
+  let rest = st.rest ?? 0;
+  let count = 1;
+  if (missed <= rest) { rest -= missed; count = st.count + 1; }
+  if (count % 7 === 0) rest = Math.min(MAX_REST, rest + 1);
+  return { ...state, streak: { ...st, last: day, count, rest, used: missed > 0 && count > 1 ? missed : 0 } };
 }
 
 export const DAILY_GOAL = 10;

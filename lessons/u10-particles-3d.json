@@ -1,0 +1,273 @@
+{
+  "id": "u10",
+  "title": "Particles and basic 3D",
+  "topic": "nodes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion Fundamentals: Particle Systems, Introduction / Anatomy of a Simple Particle System (Chapter 87)",
+      "lines": "79788-79830, 79991-79998",
+      "facts": "Particle systems simulate smoke, dust, fire, sparks; simplest system is pEmitter connected to pRender; pRender is required to get a result for a 2D Merge or Merge3D; pMerge combines emitters and has no parameters; toolbar order pEmitter, pMerge, pRender"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Understanding Image Channels: Purple Particle System Nodes (Chapter 78)",
+      "lines": "71469-71472",
+      "facts": "Particle nodes are incompatible with other node kinds until a pRender node outputs 2D RGBA"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "pEmitter [pEm] node reference (Chapter 114)",
+      "lines": "109565-109572, 109623-109660, 109685-109690",
+      "facts": "pEmitter produces a particle set, not an image, so it cannot be shown in a viewer: add a pRender; Number = new particles per frame; Lifespan default 100 frames; Velocity sets initial speed"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Particle Nodes: common Style tab / Size Controls (Chapter 114)",
+      "lines": "110898-110900, 111039-111045",
+      "facts": "Style tab is common to pEmitter; Size control sets particle size; with Bitmap style 1.0 = same size as the bitmap, 2.0 = 200%"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "pRender [pRn] node reference (Chapter 114)",
+      "lines": "110313-110320, 110358-110362",
+      "facts": "pRender converts particles to image or geometry; defaults to 3D output; Output Mode 2D/3D buttons; 3D output needs Renderer3D"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Toolbar node summary: Particle system nodes and 3D nodes",
+      "lines": "55643-55654",
+      "facts": "Seven 3D nodes ImagePlane3D, Shape3D, Text3D, Merge3D, Camera3D, SpotLight, Renderer3D; click left to right to make a 3D template; Renderer3D outputs 2D images"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "3D Compositing Basics: Creating a Minimal 3D Scene / Elements of a 3D Scene (Chapter 85)",
+      "lines": "77166-77212, 77224-77227",
+      "facts": "Geometry node connected to Renderer3D is the minimum; fuller scene = geometry, light, camera, Merge3D, Renderer3D; Shape3D is a geometry node making primitives; Merge3D acts as a virtual stage"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "3D Compositing Basics: The Merge3D Node (Chapter 85)",
+      "lines": "77272-77277",
+      "facts": "Merge3D combines one or more 3D nodes with an unlimited number of inputs"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "3D Compositing Basics: The Renderer3D Node (Chapter 85)",
+      "lines": "77383-77408",
+      "facts": "3D scene data cannot connect to 2D inputs (Blur, Merge) until a Renderer3D renders it to 2D; Renderer3D uses a scene camera, else a default perspective view"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "3D Compositing Basics: Camera3D (Chapter 85)",
+      "lines": "77806-77811",
+      "facts": "Camera3D is a virtual camera through which the 3D environment is viewed; usually connected via a Merge3D"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u10-01",
+      "type": "concept",
+      "title": "Particle systems",
+      "text": "Particles are many small elements made by rules: sparks, dust, smoke, leaves. Fusion builds them with nodes whose names start with a p.",
+      "anim": {
+        "kind": "particles"
+      }
+    },
+    {
+      "id": "u10-02",
+      "type": "concept",
+      "title": "pEmitter to pRender",
+      "text": "pEmitter makes the particles. It can't show an image by itself. Add a pRender after it to see them.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "pEmitter1",
+          "pRender1"
+        ],
+        "badge": "Simplest system"
+      }
+    },
+    {
+      "id": "u10-03",
+      "type": "quiz",
+      "q": "Which node turns particles into something you can see?",
+      "choices": [
+        "pEmitter",
+        "pMerge",
+        "pRender"
+      ],
+      "answer": 2,
+      "why": "pEmitter makes a particle set, not an image. pRender renders it."
+    },
+    {
+      "id": "u10-04",
+      "type": "puzzle",
+      "title": "First particles",
+      "text": "Build the smallest particle system. One node isn't needed.",
+      "nodes": [
+        "pRender",
+        "pMerge",
+        "pEmitter"
+      ],
+      "answer": [
+        "pEmitter",
+        "pRender"
+      ],
+      "preview": "chain"
+    },
+    {
+      "id": "u10-05",
+      "type": "concept",
+      "title": "Number and Lifespan",
+      "text": "On pEmitter, Number sets new particles per frame. Lifespan sets how long each lives; the default is 100 frames.",
+      "anim": {
+        "kind": "particles"
+      }
+    },
+    {
+      "id": "u10-06",
+      "type": "tweak",
+      "title": "Particle Size",
+      "text": "In the pEmitter Style tab, Size scales each particle. With a Bitmap style, 1.0 matches your image. Match the target.",
+      "param": "size",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "start": 1,
+      "target": 2,
+      "tol": 0.2
+    },
+    {
+      "id": "u10-07",
+      "type": "concept",
+      "title": "3D nodes",
+      "text": "Shape3D makes primitive shapes. Camera3D is your virtual camera. Merge3D is the stage that gathers shapes, lights and camera together.",
+      "anim": {
+        "kind": "cube"
+      }
+    },
+    {
+      "id": "u10-08",
+      "type": "quiz",
+      "q": "How many inputs can Merge3D combine?",
+      "choices": [
+        "Exactly two",
+        "An unlimited number",
+        "Only one"
+      ],
+      "answer": 1,
+      "why": "Merge3D keeps adding inputs, unlike the 2D Merge."
+    },
+    {
+      "id": "u10-09",
+      "type": "concept",
+      "title": "Why Renderer3D",
+      "text": "3D scenes can't plug into 2D nodes like Blur or Merge. A Renderer3D at the end turns the scene into a normal 2D image.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "Merge3D1",
+          "Renderer3D1",
+          "MediaOut1"
+        ],
+        "badge": "3D to 2D"
+      }
+    },
+    {
+      "id": "u10-10",
+      "type": "spot",
+      "title": "Particles not rendered",
+      "text": "Sparks never show in the comp. Tap the connection that's wrong.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 20
+          },
+          {
+            "id": "em",
+            "label": "pEmitter1",
+            "x": 10,
+            "y": 140
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 110,
+            "y": 80
+          },
+          {
+            "id": "out",
+            "label": "MediaOut1",
+            "x": 200,
+            "y": 150
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "mrg",
+            "port": "bg"
+          },
+          {
+            "from": "em",
+            "to": "mrg",
+            "port": "fg"
+          },
+          {
+            "from": "mrg",
+            "to": "out"
+          }
+        ]
+      },
+      "answer": "l:1",
+      "why": "Particles need a pRender before a 2D Merge. Put one after pEmitter1."
+    },
+    {
+      "id": "u10-11",
+      "type": "puzzle",
+      "title": "Minimal 3D scene",
+      "text": "Make a 3D shape into a 2D image. One node can't join a 3D scene.",
+      "nodes": [
+        "Renderer3D",
+        "Blur",
+        "Shape3D",
+        "Merge3D"
+      ],
+      "answer": [
+        "Shape3D",
+        "Merge3D",
+        "Renderer3D"
+      ],
+      "preview": "chain"
+    },
+    {
+      "id": "u10-12",
+      "type": "quiz",
+      "q": "A scene has no camera. What does Renderer3D use?",
+      "choices": [
+        "A default perspective view",
+        "Nothing, it fails",
+        "The first light"
+      ],
+      "answer": 0,
+      "why": "Without a camera it uses a default perspective view, rarely a useful angle."
+    },
+    {
+      "id": "u10-13",
+      "type": "home",
+      "title": "Sparks and a cube",
+      "text": "Try both on the Fusion page.",
+      "steps": [
+        "Click pEmitter, pMerge, pRender on the toolbar",
+        "View pRender; set pEmitter Velocity to 0.1",
+        "Click the 3D toolbar nodes, left to right",
+        "View Renderer3D to see the 2D image"
+      ]
+    }
+  ]
+}

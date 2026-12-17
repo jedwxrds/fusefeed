@@ -1,0 +1,240 @@
+{
+  "id": "u11",
+  "title": "Macros and templates",
+  "topic": "nodes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Macros (Chapter 68)",
+      "lines": "61256-61272",
+      "facts": "Macros and groups are self-contained bundles of nodes; reduce clutter, let you restrict which controls are available, speed reuse; groups organise a comp, macros take longer to make but are easier to reuse in other comps"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Creating Macros (Chapter 68)",
+      "lines": "61277-61358",
+      "facts": "Select connected nodes; right-click a selected node, Macro > Create Macro; Macro Editor lists nodes; name has no spaces; tick checkboxes for controls to expose; connected inputs/outputs already ticked; Close, then Save Macro As; save in Fusion/Macros to appear in Effects Library Tools > Macros"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Using / Re-Editing Macros (Chapter 68)",
+      "lines": "61360-61368",
+      "facts": "Macros added via Add Tool > Macros in the Node Editor contextual menu"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Saving a Title Macro (Chapter 68)",
+      "lines": "61403-61415, 61446-61452, 61462-61492",
+      "facts": "Title templates are macros; leave out MediaIn and MediaOut; chosen controls appear in the Inspector; save in Fusion/Templates/Edit/Titles; quit and reopen Resolve; appears in Edit page Effects Library Titles > Fusion Titles"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Saving a New Fusion Transition (Chapter 68)",
+      "lines": "61566-61572, 61600-61616",
+      "facts": "Transition macro must include both MediaIn nodes and the MediaOut node; save in Templates/Edit/Transitions; appears in Fusion Transitions"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Generator template (Chapter 68)",
+      "lines": "61713-61736",
+      "facts": "Save in Templates/Edit/Generators; appears in Fusion Generators list; quit and reopen Resolve"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Node Groups, Macros, and Fusion Templates: Groups (Chapter 68)",
+      "lines": "61145-61170, 61228-61250",
+      "facts": "Groups are containers holding multiple nodes like a folder; right-click selected nodes and choose Group; save a group with Settings > Save As"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u11-01",
+      "type": "concept",
+      "title": "What is a macro?",
+      "text": "A macro bundles several nodes into one self-contained node. You choose which controls it shows, so it's tidier and easy to reuse.",
+      "anim": {
+        "kind": "macro"
+      }
+    },
+    {
+      "id": "u11-02",
+      "type": "concept",
+      "title": "Create Macro",
+      "text": "Select connected nodes. Right-click one and choose Macro > Create Macro. The Macro Editor opens, listing your nodes.",
+      "anim": {
+        "kind": "macro"
+      }
+    },
+    {
+      "id": "u11-03",
+      "type": "quiz",
+      "q": "You've selected your nodes. What's the next menu step?",
+      "choices": [
+        "Right-click, Macro > Create Macro",
+        "Right-click, Group",
+        "Settings > Load"
+      ],
+      "answer": 0,
+      "why": "Macro > Create Macro opens the Macro Editor. Group makes a group instead."
+    },
+    {
+      "id": "u11-04",
+      "type": "puzzle",
+      "title": "Make a macro",
+      "text": "Put the steps in order.",
+      "nodes": [
+        "Tick controls to expose",
+        "Select the nodes",
+        "Name the macro",
+        "Macro > Create Macro",
+        "Click Close"
+      ],
+      "answer": [
+        "Select the nodes",
+        "Macro > Create Macro",
+        "Name the macro",
+        "Tick controls to expose",
+        "Click Close"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u11-05",
+      "type": "concept",
+      "title": "Choose controls",
+      "text": "Tick only controls you want shown. Those appear in the Inspector when the macro is selected. Connected inputs and outputs are already ticked.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u11-06",
+      "type": "tweak",
+      "title": "Exposed control",
+      "text": "Your macro exposes a Blur node's Blur Size. Drag it to match the target.",
+      "param": "blur",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "start": 0,
+      "target": 5,
+      "tol": 1
+    },
+    {
+      "id": "u11-07",
+      "type": "concept",
+      "title": "Save to Tools",
+      "text": "After Close, click Yes and save the macro in your Fusion Macros folder. It then shows in the Effects Library under Tools > Macros.",
+      "anim": {
+        "kind": "macro"
+      }
+    },
+    {
+      "id": "u11-08",
+      "type": "concept",
+      "title": "Title templates",
+      "text": "Save a title macro in Fusion/Templates/Edit/Titles. Leave out MediaIn and MediaOut. Restart Resolve; it appears in the Edit page under Fusion Titles.",
+      "anim": {
+        "kind": "result"
+      }
+    },
+    {
+      "id": "u11-09",
+      "type": "quiz",
+      "q": "You saved a title macro in the Titles folder. It's missing from the Edit page. What now?",
+      "choices": [
+        "Quit and reopen Resolve",
+        "Delete the macro",
+        "Rename it with spaces"
+      ],
+      "answer": 0,
+      "why": "New templates show up after you quit and reopen DaVinci Resolve."
+    },
+    {
+      "id": "u11-10",
+      "type": "concept",
+      "title": "Groups vs macros",
+      "text": "A group is a quick folder for nodes, made with right-click, Group. A macro takes longer to build but is easier to reuse in other comps.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "Blur1",
+          "ColorCorrector1",
+          "Macro1"
+        ],
+        "badge": "Bundled"
+      }
+    },
+    {
+      "id": "u11-11",
+      "type": "spot",
+      "title": "Macro with no input",
+      "text": "Your macro does nothing in the comp. Tap what's missing.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 60
+          },
+          {
+            "id": "mac",
+            "label": "MyMacro1",
+            "x": 110,
+            "y": 110
+          },
+          {
+            "id": "out",
+            "label": "MediaOut1",
+            "x": 200,
+            "y": 150
+          }
+        ],
+        "links": [
+          {
+            "from": "mac",
+            "to": "out"
+          }
+        ],
+        "ports": [
+          {
+            "node": "mac",
+            "port": "bg",
+            "id": "mp"
+          }
+        ]
+      },
+      "answer": [
+        "p:mp",
+        "n:in"
+      ],
+      "why": "MediaIn1 never feeds the macro's input. Connect them."
+    },
+    {
+      "id": "u11-12",
+      "type": "quiz",
+      "q": "Which is a quick way to tidy a messy node tree?",
+      "choices": [
+        "Group the nodes",
+        "Save a Fusion Transition",
+        "Tick macro checkboxes"
+      ],
+      "answer": 0,
+      "why": "Groups are the quick way to reduce clutter. Macros take longer to make."
+    },
+    {
+      "id": "u11-13",
+      "type": "home",
+      "title": "Your first macro",
+      "text": "Build and save one on the Fusion page.",
+      "steps": [
+        "Select a Blur and Color Corrector node",
+        "Right-click, Macro > Create Macro",
+        "Name it, tick two controls, click Close",
+        "Save it, then find it under Tools > Macros"
+      ]
+    }
+  ]
+}

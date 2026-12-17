@@ -38,6 +38,7 @@ async function boot() {
   document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.tab));
   show('feed');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  navigator.storage?.persist?.(); // ask the browser not to clear saved progress
 }
 
 function show(tab) {
@@ -73,6 +74,13 @@ function fit(root = document) {
 }
 addEventListener('resize', () => fit());
 
+// First card of a new day: tell the learner about rest days and milestones.
+function streakNews(st) {
+  const n = st.count;
+  if (st.used) toast(`<div><b>Streak saved!</b> A rest day covered ${st.used > 1 ? `${st.used} missed days` : 'yesterday'}. ${n}-day streak.</div>`);
+  else if ([7, 14, 30, 50, 100, 365].includes(n)) toast(`<span class="ring big" style="--p:1"></span><div><b>${n}-day streak!</b>${n % 7 === 0 && st.rest ? ' Rest day earned.' : ''}</div>`);
+}
+
 // One count per card the learner actually finished (answered, or tapped "Got it").
 const engaged = new Set(); // cards really answered or tapped through this session
 function tally(el) {
@@ -84,17 +92,18 @@ function tally(el) {
   save();
   drawStreak();
   if (before < DAILY_GOAL && todayCount() === DAILY_GOAL) {
-    toast(`<span class="ring big" style="--p:1"></span><div><b>Daily goal hit!</b><br>${state.streak?.count ?? 1}-day streak.</div>`);
+    toast(`<span class="ring big" style="--p:1"></span><div><b>Daily goal hit!</b><br>${state.streak?.count ?? 1}-day streak. One more?</div>`, true);
+    document.querySelector('header')?.classList.add('goalburst');
   }
 }
 
 /* ---------- Visual building blocks (all simplified, not real Fusion) ---------- */
 
-const clipDiv = (o = {}) => `<div class="clip v${o.v ?? 0}" style="transform:scale(${o.scale ?? 1}) rotate(${-(o.angle ?? 0)}deg);filter:blur(${o.blur ?? 0}px)"></div>`;
-const titleDiv = (x = 0.5, s = 1) => `<div class="title" style="left:${x * 100}%;transform:translateX(-50%) scale(${s})">FUSE</div>`;
+const clipDiv = (o = {}) => `<div class="clip v${o.v ?? 0}" style="transform:scale(${o.scale ?? 1}) rotate(${-(o.angle ?? 0)}deg);filter:blur(${o.blur ?? 0}px);opacity:${o.clipOpacity ?? 1}"></div>`;
+const titleDiv = (x = 0.5, s = 1, glow = 0, op = 1) => `<div class="title" style="left:${x * 100}%;transform:translateX(-50%) scale(${s});opacity:${op}${glow ? `;text-shadow:0 0 ${4 + glow * 24}px var(--lime),0 0 ${glow * 40}px var(--lime)` : ''}">FUSE</div>`;
 function scene(o = {}) {
   const clip = o.clip !== false ? clipDiv(o) : '';
-  return `<div class="scene ${o.cls ?? ''}">${o.clip === false ? '<div class="checker"></div>' : ''}${clip}${o.bar ? '<div class="bar"></div>' : ''}${o.title ? titleDiv(o.titleX, o.titleScale) : ''}${o.extra ?? ''}${o.badge ?? ''}</div>`;
+  return `<div class="scene ${o.cls ?? ''}">${o.clip === false ? '<div class="checker"></div>' : ''}${clip}${o.bar ? '<div class="bar"></div>' : ''}${o.title ? titleDiv(o.titleX, o.titleScale, o.glow, o.opacity) : ''}${o.extra ?? ''}${o.badge ?? ''}</div>`;
 }
 const LAYER = { MediaIn: (v) => clipDiv({ v }), Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
 
@@ -179,6 +188,13 @@ function anim(a, v = 0) {
     case 'split': return `<div class="anim">${mon(v, 'Split at playhead', 90)}<div class="splitclip"><i></i><i></i><b class="ph"></b></div></div>`;
     case 'viewers': return `<div class="anim viewers${st}"><div class="vw"><span>Left viewer</span></div><div class="vw on"><span>Right viewer</span><em>Blur1</em></div></div>`;
     case 'track': return `<div class="anim"><div class="scene trackscene"><div class="clip v2"></div><div class="car"></div><div class="tag">SALE</div></div></div>`;
+    case 'glow': return `<div class="anim">${scene({ v, title: true, cls: 'glowing' })}</div>`;
+    case 'textanim': return `<div class="anim">${scene({ v, extra: '<div class="title writeon">FUSE</div>' })}</div>`;
+    case 'mask': return `<div class="anim">${scene({ v, cls: `masked-${a.shape === 'rect' ? 'rect' : 'circle'}` })}</div>`;
+    case 'shake': return `<div class="anim">${scene({ v, cls: 'shaking', title: true })}</div>`;
+    case 'particles': return `<div class="anim"><div class="scene sparks">${'<i></i>'.repeat(14)}</div></div>`;
+    case 'cube': return `<div class="anim"><div class="scene stage3d"><div class="cube">${'<i></i>'.repeat(6)}</div></div></div>`;
+    case 'macro': return `<div class="anim"><div class="macro"><span>Blur1</span><span>Glow1</span><span>Merge1</span><b>MyMacro</b></div></div>`;
     case 'slider': return `<div class="anim"><div class="insp big"><span>Size</span><i class="fake"><b></b></i><span class="kbtn"></span></div></div>`;
   }
   return '';
@@ -252,7 +268,7 @@ function drawSkillCheck() {
       <div class="scroll"><ul class="topics">${TOPICS.map((t) => !state.skill[t] || !hasUnits(t) ? ''
         : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><button class="flip" data-t="${t}">${state.skill[t].known ? 'Skipping · learn anyway' : 'Learning this'}</button></li>`).join('')}</ul>
       ${missed.length ? `<h3>Worth knowing</h3><ul class="missed">${missed.map((q) => `<li><span>${esc(q.q)}</span><b>${esc(q.choices[q.answer])}</b></li>`).join('')}</ul>` : ''}
-      <p class="text">Skipped units still come later in your feed, and you can open any unit from Progress. Masks, tracking and expressions units are on the way.</p></div>
+      <p class="text">Skipped units still come later in your feed, and you can open any unit from Progress.</p></div>
       <div class="choices"><button class="go" id="go">Start my feed</button></div></section>`;
     view.querySelectorAll('.flip').forEach((b) => b.onclick = () => {
       const k = state.skill[b.dataset.t];
@@ -337,7 +353,9 @@ function appendCard() {
   io.observe(el);
   batch.push(c);
   const where = unitOf.get(c.id);
-  if (!c.review && where.ci === where.u.cards.length - 1) { appendUnitDone(where.u); batch = []; }
+  const ahead = new Set(queue.slice(Math.max(0, rendered - 3)).map((q) => q.id));
+  const skipped = where.u.cards.some((x) => !state.seen?.[x.id] && !ahead.has(x.id));
+  if (!c.review && !skipped && where.ci === where.u.cards.length - 1) { appendUnitDone(where.u); batch = []; }
   else if (batch.length === 15) appendStop();
 }
 
@@ -421,7 +439,7 @@ function appendEnd() {
   el.className = 'card end t-stop';
   const reviews = Object.keys(state.mistakes ?? {}).length;
   el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} done` : 'You\'ve seen every card'}</h2>
-    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'} Units 4 to 11 arrive in the next update.</p></div>
+    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'} That's the whole course for now: replay any unit from Progress.</p></div>
     <div class="visual"><div class="goal"><span class="ring big" style="--p:${Math.min(todayCount(), DAILY_GOAL) / DAILY_GOAL}"></span><p><b class="endcount">${todayCount()}</b> cards today</p></div></div>
     <div class="bottom"><button class="go" data-act="progress">Pick a unit to replay</button></div>`;
   el.querySelector('[data-act]').onclick = () => { focus = null; show('progress'); };
@@ -432,7 +450,9 @@ function appendEnd() {
 // Called once a card is finished. ok=false sends it back later.
 function done(el, ok) {
   const c = queue[+el.dataset.qi];
+  const before = state.streak?.last;
   state = touchStreak(recordAnswer(state, c.id, ok, today()), today());
+  if (state.streak.last !== before) streakNews(state.streak);
   save();
   drawStreak();
   if (ok) return;
@@ -569,13 +589,15 @@ const RENDER = {
         el.dataset.done = 1;
         input.disabled = true;
         vis.querySelector('.hint').textContent = '';
-        feedback(el, 'ok', cheer(el), `Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
+        const exact = +input.value === c.target;
+        feedback(el, 'ok', exact ? cheer(el) : 'Close enough.', `${exact ? '' : `You had ${input.value}. `}Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
         done(el, !missed);
       } else {
         missed = true;
         // The hint sits by your preview, so nothing covers the picture you're comparing.
         const h = vis.querySelector('.hint');
-        h.textContent = +input.value < c.target ? 'Go higher ↑' : 'Go lower ↓';
+        const up = +input.value < c.target ? 'higher ↑' : 'lower ↓';
+        h.textContent = Math.abs(+input.value - c.target) > c.tol * 3 ? `Go ${up}` : `A bit ${up}`;
         h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
       }
     };
@@ -598,19 +620,22 @@ function freshTarget(c) {
   const ok = [...Array(steps + 1).keys()].map(at).filter((v) => Math.abs(v - c.target) > c.tol * 2 && Math.abs(v - c.start) > c.tol * 2 && v > c.min && v < c.max);
   return ok.length ? ok[Math.floor(Math.random() * ok.length)] : c.target;
 }
-const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth' };
+const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth', glow: 'Glow', opacity: 'Opacity' };
 const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.' };
 
 function tweakView(c, v) {
   if (c.param === 'ease') return curveSVG('smooth', v, true);
-  const t = c.subject === 'title';
+  const t = c.subject === 'title' || c.param === 'glow';
   return scene({
     v: variant(c.id), title: t, scale: { zoom: v, size: t ? 1 : v }[c.param] ?? 1, blur: c.param === 'blur' ? v : 0,
     angle: c.param === 'angle' ? v : 0, titleScale: t && c.param === 'size' ? v : 1, titleX: c.param === 'centerx' ? v : 0.5,
+    glow: c.param === 'glow' ? v : 0, opacity: c.param === 'opacity' && t ? v : 1,
+    clipOpacity: c.param === 'opacity' && !t ? v : 1,
   });
 }
 
 const PREVIEW = {
+  steps: () => '',
   merge(c, picks, v) {
     // Layers stack in slot order: first slot is the bottom.
     return `<div class="scene"><div class="checker"></div>${picks.map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Merge output: empty until Background is filled'}</span></div>`;
@@ -620,7 +645,7 @@ const PREVIEW = {
     const has = (n) => picks.includes(n);
     const out = has('MediaOut'), last = picks.at(-1);
     const msg = out ? 'Reaches MediaOut: in your edit' : last === 'MediaIn' ? 'Clip loaded' : last ? `${last} applied` : 'Your clip, waiting for MediaIn';
-    return scene({ v, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
+    return scene({ v, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, title: has('Text+') || has('Glow'), glow: has('Glow') ? 0.8 : 0, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
   },
   pages(c, picks) {
     return `<div class="anim pages fill">${c.answer.map((_, k) => picks[k] ? `<span class="lit"><i></i>${esc(picks[k])}</span>` : '<span class="empty"></span>').join('')}</div>`;
@@ -659,7 +684,7 @@ function drawProgress() {
   const reviews = Object.keys(state.mistakes ?? {}).filter((id) => all.has(id));
   const t = todayCount();
   view.innerHTML = `<section class="progress">
-    <div class="stats"><div class="stat"><b>${state.streak?.count ?? 0}</b><span>day streak</span></div>
+    <div class="stats"><div class="stat"><b>${state.streak?.count ?? 0}</b><span>day streak${state.streak?.rest ? ` · ${state.streak.rest} rest day${state.streak.rest > 1 ? 's' : ''}` : ''}</span></div>
     <div class="stat"><b>${Math.min(t, DAILY_GOAL)}/${DAILY_GOAL}</b><span>${t >= DAILY_GOAL ? `goal done · ${t} today` : 'daily goal'}</span></div>
     <div class="stat"><b>${reviews.length}</b><span>to practise</span></div></div>
     ${reviews.length ? `<button class="go review" id="review">Practise ${reviews.length} card${reviews.length > 1 ? 's' : ''} now</button>` : ''}
@@ -670,7 +695,7 @@ function drawProgress() {
     <h3>Your data</h3>
     <div class="actions"><button id="exp">Export progress</button><button id="imp">Import progress</button><button id="retake">Retake skill check</button></div>
     <input type="file" id="file" accept="application/json,.json" hidden>
-    <p class="fine">Saved on this phone only. Lessons checked against the DaVinci Resolve 20 Reference Manual.</p></section>`;
+    <p class="fine">Saved on this phone only. Each full week of streak banks a rest day (up to 2) that covers a missed day. Lessons checked against the DaVinci Resolve 20 Reference Manual.</p></section>`;
   view.querySelectorAll('[data-unit]').forEach((b) => b.onclick = () => {
     const u = units.find((x) => x.id === b.dataset.unit);
     const left = u.cards.filter((c) => !state.seen?.[c.id]);

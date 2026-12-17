@@ -1,0 +1,233 @@
+{
+  "id": "u4",
+  "title": "Text+ and text animation",
+  "topic": "keyframes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Creating Text Using the Text+ Node (Chapter 79)",
+      "lines": "72936-72952, 72973-72976",
+      "facts": "Text+ is the primary 2D text tool in Fusion; clicking the Text+ toolbar button with a node selected makes a Text+ connected as foreground of a new Merge; type in the viewer or in the Styled Text field in the Inspector"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text+ [Txt+] node reference (Chapter 104): Text tab",
+      "lines": "98287-98301, 98386-98425",
+      "facts": "Text+ has one input, a blue Effect Mask; Styled Text edit box holds the text; Font menus pick family and typeface; Color sets basic fill; Size is relative to image width, not a point size"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Merge node inputs (Chapter 79/80)",
+      "lines": "60048-60052",
+      "facts": "Merge has Background and Foreground (green) inputs plus blue Effect Mask; Foreground is the image meant to be on top"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion's Keyframes Editor: Keyframing in the Inspector (Chapter 71)",
+      "lines": "64891-64902",
+      "facts": "Gray Keyframe button next to each keyframable parameter creates a keyframe at the playhead and turns orange; clicking orange deletes it"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text+ Write On control (Chapter 104)",
+      "lines": "98429-98432; also 46368-46371",
+      "facts": "Write On range control: animate End from 1 to 0 for a Write On effect, Start from 0 to 1 for Write Off (as the manual states); Text+ has keyframable Write On/Write Off built in"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text+ Modifiers: Follower (Chapter 104)",
+      "lines": "98369, 98934-98940",
+      "facts": "Follower is a Styled Text right-click modifier that ripples animation across each character; animate in Modifiers tab (changes show only once a keyframe is added), then set delay between characters in the Timing tab"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u4-01",
+      "type": "concept",
+      "title": "The Text+ node",
+      "text": "Text+ is Fusion's main tool for making 2D text. It's the same Text+ title you can use on the Edit page.",
+      "anim": {
+        "kind": "result"
+      }
+    },
+    {
+      "id": "u4-02",
+      "type": "puzzle",
+      "title": "Add a title",
+      "text": "With your clip's node selected, put the steps in order.",
+      "nodes": [
+        "Type your text",
+        "Click Text+ button",
+        "Select MediaIn node",
+        "View the Merge"
+      ],
+      "answer": [
+        "Select MediaIn node",
+        "Click Text+ button",
+        "Type your text",
+        "View the Merge"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u4-03",
+      "type": "concept",
+      "title": "Styled Text",
+      "text": "Type your words in the Styled Text box in the Inspector. You can also type straight into the viewer.",
+      "anim": {
+        "kind": "textanim"
+      }
+    },
+    {
+      "id": "u4-04",
+      "type": "quiz",
+      "q": "Where do you type the words for a Text+ node?",
+      "choices": [
+        "Styled Text field",
+        "Effect Mask input",
+        "Keyframe button"
+      ],
+      "answer": 0,
+      "why": "Styled Text holds the text. Typing in the viewer works too."
+    },
+    {
+      "id": "u4-05",
+      "type": "concept",
+      "title": "Font, Color, Size",
+      "text": "Font menus pick the family and typeface. Color sets the fill. Size isn't a point size: it's relative to the image width.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u4-06",
+      "type": "tweak",
+      "title": "Text+ Size",
+      "text": "Drag Size until the title matches the target.",
+      "param": "size",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "start": 1,
+      "target": 1.5,
+      "tol": 0.1,
+      "subject": "title"
+    },
+    {
+      "id": "u4-07",
+      "type": "spot",
+      "title": "Title not showing",
+      "text": "The title won't appear over the clip. Tap the wrong connection.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 40
+          },
+          {
+            "id": "txt",
+            "label": "Text1",
+            "x": 10,
+            "y": 140
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 190,
+            "y": 90
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "mrg",
+            "port": "bg"
+          },
+          {
+            "from": "txt",
+            "to": "mrg",
+            "port": "mask"
+          }
+        ]
+      },
+      "answer": "l:1",
+      "why": "Text1 is in the blue Effect Mask input. Text belongs in Foreground."
+    },
+    {
+      "id": "u4-08",
+      "type": "concept",
+      "title": "Keyframe a control",
+      "text": "Every keyframable control has a gray Keyframe button. Click it to set a keyframe at the playhead. It turns orange. Try it on Size.",
+      "anim": {
+        "kind": "keyframe"
+      }
+    },
+    {
+      "id": "u4-09",
+      "type": "quiz",
+      "q": "Playhead is on a keyframe. Its button is orange. Clicking it does what?",
+      "choices": [
+        "Deletes that keyframe",
+        "Adds a second keyframe",
+        "Plays the clip"
+      ],
+      "answer": 0,
+      "why": "Orange means a keyframe is here. Clicking removes it."
+    },
+    {
+      "id": "u4-10",
+      "type": "concept",
+      "title": "Write On",
+      "text": "Text+ has a built-in Write On range control. To write text on, animate its End from 1 to 0. To write it off, animate Start from 0 to 1.",
+      "anim": {
+        "kind": "textanim"
+      }
+    },
+    {
+      "id": "u4-11",
+      "type": "quiz",
+      "q": "Which Text+ control gives a Write On or Write Off effect?",
+      "choices": [
+        "Write On",
+        "Line Spacing",
+        "Tracking"
+      ],
+      "answer": 0,
+      "why": "The Write On range control. Tracking and Line Spacing only change spacing."
+    },
+    {
+      "id": "u4-12",
+      "type": "puzzle",
+      "title": "Follower setup",
+      "text": "Ripple an animation across each letter. Put the steps in order.",
+      "nodes": [
+        "Set delay in Timing tab",
+        "Right-click Styled Text",
+        "Animate in Modifiers tab",
+        "Choose Follower"
+      ],
+      "answer": [
+        "Right-click Styled Text",
+        "Choose Follower",
+        "Animate in Modifiers tab",
+        "Set delay in Timing tab"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u4-13",
+      "type": "home",
+      "title": "Animated title at home",
+      "text": "Make a title that grows in on your own clip.",
+      "steps": [
+        "Click the Text+ button on a clip",
+        "Type words in Styled Text",
+        "Keyframe Size at two frames",
+        "Try Follower on Styled Text"
+      ]
+    }
+  ]
+}

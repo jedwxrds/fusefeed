@@ -36,11 +36,11 @@
     {
       "id": "q3",
       "topic": "nodes",
-      "q": "Which graph puts a blur in your edit?",
+      "q": "You added a Blur, but the edit still looks sharp. What's missing?",
       "choices": [
-        "MediaIn → Blur → MediaOut",
-        "MediaIn → MediaOut → Blur",
-        "Blur → MediaIn → MediaOut"
+        "Blur isn't linked into MediaOut",
+        "A second MediaIn",
+        "A keyframe on Blur Size"
       ],
       "answer": 0,
       "anim": {
@@ -60,8 +60,8 @@
       ],
       "answer": 0,
       "anim": {
-        "kind": "merge",
-        "static": true
+        "kind": "scene",
+        "caption": "Two clips stacked"
       }
     },
     {

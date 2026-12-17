@@ -1,0 +1,250 @@
+{
+  "id": "u6",
+  "title": "Blur, glow and colour in Fusion",
+  "topic": "nodes",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Blur Nodes: Blur [Blur] (Chapter 93)",
+      "lines": "88396-88412, 88440-88470",
+      "facts": "Blur node blurs the input image; blue Effect Mask input limits blur to inside the mask; Fast Gaussian is the default filter; Lock X/Y on by default; Blur Size sets amount"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Blur Nodes: Glow [Glo] (Chapter 93)",
+      "lines": "88702-88710, 88750-88790, 88813-88820",
+      "facts": "Glow blurs, brightens and mixes back over the original; Glow Size sets size; Glow slider sets intensity, large values blow out to white; Apply Mode Normal is default"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Color Nodes: Color Corrector [CC] (Chapter 94)",
+      "lines": "90369-90376, 90415-90425, 90470-90476",
+      "facts": "Color Corrector node does colour correction; Range menu default Master affects whole image; Saturation 0 gives gray, 1.0 no change"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Working in the Node Editor: Node Order Matters (Chapter 67)",
+      "lines": "59881-59901",
+      "facts": "Order nodes are attached sets order effects apply; Defocus then TV leaves TV sharp; reversed order softens the TV effect too"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Working in the Node Editor: Basic Node Setup of Blur/Glow",
+      "lines": "88412-88416, 88706-88708",
+      "facts": "Effect node output continues the tree by connecting to another 2D node or a Merge"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u6-01",
+      "type": "concept",
+      "title": "Blur node",
+      "text": "Blur softens the image. Blur Size sets the amount. The blue Effect Mask input limits the blur to inside a mask.",
+      "anim": {
+        "kind": "scene",
+        "blur": 4,
+        "caption": "Blur Size up"
+      }
+    },
+    {
+      "id": "u6-02",
+      "type": "tweak",
+      "title": "Blur Size",
+      "text": "Blur Size sets how much blur is applied. Match the target.",
+      "param": "blur",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "start": 0,
+      "target": 5,
+      "tol": 0.8
+    },
+    {
+      "id": "u6-03",
+      "type": "concept",
+      "title": "Glow node",
+      "text": "Glow blurs the image, brightens it, then mixes it back over the original. Glow Size sets the spread. The Glow slider sets intensity.",
+      "anim": {
+        "kind": "glow"
+      }
+    },
+    {
+      "id": "u6-04",
+      "type": "tweak",
+      "title": "Glow slider",
+      "text": "The Glow slider sets intensity. Too high blows the image out to white. Match the target.",
+      "param": "glow",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.5,
+      "tol": 0.12,
+      "subject": "title"
+    },
+    {
+      "id": "u6-05",
+      "type": "quiz",
+      "q": "Which Glow control sets how intense the glow is?",
+      "choices": [
+        "Glow Size",
+        "Glow",
+        "Lock X/Y"
+      ],
+      "answer": 1,
+      "why": "The Glow slider is intensity. Glow Size is spread.",
+      "anim": {
+        "kind": "glow"
+      }
+    },
+    {
+      "id": "u6-06",
+      "type": "concept",
+      "title": "Color Corrector",
+      "text": "Color Corrector fixes colour inside Fusion. Range starts on Master, the whole image. Saturation 0 is gray; 1.0 changes nothing.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "MediaIn1",
+          "ColorCorrector1",
+          "MediaOut1"
+        ]
+      }
+    },
+    {
+      "id": "u6-07",
+      "type": "quiz",
+      "q": "Saturation is set to 0 in a Color Corrector. What do you see?",
+      "choices": [
+        "Gray pixels",
+        "No change",
+        "Oversaturated colour"
+      ],
+      "answer": 0,
+      "why": "Saturation 0 removes colour. 1.0 is no change."
+    },
+    {
+      "id": "u6-08",
+      "type": "concept",
+      "title": "Order matters",
+      "text": "Nodes apply in the order they're attached. Sharp effect, then blur: both soften. Blur first, then the effect: it stays crisp.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "MediaIn1",
+          "Blur1",
+          "Glow1",
+          "MediaOut1"
+        ]
+      }
+    },
+    {
+      "id": "u6-09",
+      "type": "puzzle",
+      "title": "Blur, then glow",
+      "text": "Apply Blur first, then Glow.",
+      "nodes": [
+        "Glow",
+        "MediaOut",
+        "Blur",
+        "MediaIn"
+      ],
+      "answer": [
+        "MediaIn",
+        "Blur",
+        "Glow",
+        "MediaOut"
+      ],
+      "preview": "chain"
+    },
+    {
+      "id": "u6-10",
+      "type": "quiz",
+      "q": "You add Blur after a sharp title effect. What happens to the title?",
+      "choices": [
+        "It softens too",
+        "It stays sharp",
+        "It's removed"
+      ],
+      "answer": 0,
+      "why": "Blur softens everything that reaches it, effect included."
+    },
+    {
+      "id": "u6-11",
+      "type": "spot",
+      "title": "Glow bypassed",
+      "text": "The glow never shows up. Tap the connection that skips it.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 60
+          },
+          {
+            "id": "glo",
+            "label": "Glow1",
+            "x": 110,
+            "y": 20
+          },
+          {
+            "id": "out",
+            "label": "MediaOut1",
+            "x": 170,
+            "y": 110,
+            "w": 80
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "glo"
+          },
+          {
+            "from": "in",
+            "to": "out"
+          }
+        ]
+      },
+      "answer": "l:1",
+      "why": "MediaOut gets the clip straight from MediaIn. Feed it from Glow instead."
+    },
+    {
+      "id": "u6-12",
+      "type": "quiz",
+      "q": "Color Corrector's Range menu is left alone. What does it affect?",
+      "choices": [
+        "Master: whole image",
+        "Shadows only",
+        "Highlights only"
+      ],
+      "answer": 0,
+      "why": "Master is the default and covers the entire image."
+    },
+    {
+      "id": "u6-13",
+      "type": "concept",
+      "title": "Blur filters",
+      "text": "Blur's default filter is Fast Gaussian. Multi-box is another option for a smooth, ringing-free blur. Lock X/Y keeps both axes equal.",
+      "anim": {
+        "kind": "scene",
+        "blur": 3,
+        "caption": "Filter: Fast Gaussian"
+      }
+    },
+    {
+      "id": "u6-14",
+      "type": "home",
+      "title": "Glow a title clip",
+      "text": "Blur, glow and colour in one chain.",
+      "steps": [
+        "On the Fusion page, add Blur after MediaIn1",
+        "Add Glow after Blur; raise Glow slowly",
+        "Add Color Corrector; lower Saturation",
+        "Swap two nodes and compare the look"
+      ]
+    }
+  ]
+}

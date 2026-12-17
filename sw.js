@@ -1,9 +1,11 @@
 // Precache everything so the app works offline after the first load. Bump VERSION when files change.
-const VERSION = 'fusefeed-v6';
+const VERSION = 'fusefeed-v7';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'lessons/units.json', 'lessons/skillcheck.json', 'lessons/u0-basics.json',
-  'lessons/u1-fusion-intro.json', 'lessons/u2-merge.json', 'lessons/u3-keyframes.json'];
+  'lessons/u1-fusion-intro.json', 'lessons/u2-merge.json', 'lessons/u3-keyframes.json',
+  'lessons/u4-text.json', 'lessons/u5-masks.json', 'lessons/u6-glow.json', 'lessons/u7-motion.json',
+  'lessons/u8-tracking.json', 'lessons/u9-expressions.json', 'lessons/u10-particles-3d.json', 'lessons/u11-macros.json'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(

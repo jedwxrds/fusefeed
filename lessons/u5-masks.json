@@ -1,0 +1,236 @@
+{
+  "id": "u5",
+  "title": "Masks and shapes",
+  "topic": "masks",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Mask Nodes / Introduction to Masks and Polylines (Chapter 80)",
+      "lines": "73471-73478, 73488, 73490-73500, 73525-73528",
+      "facts": "Mask nodes make a single-channel image that defines transparency in another image; Polygon masks are user-made Bezier shapes; B-Spline masks are smooth shapes needing fewer points; Ellipse, Rectangle, Triangle are primitive shape masks"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Effects Mask Inputs (Chapter 80)",
+      "lines": "73712-73730",
+      "facts": "Almost every node has a blue Effect Mask input choosing which parts are affected; the node applies its effect to the whole image first, then the mask limits the result; Blur with Polygon node example; tip: selecting a node with an empty effect mask input and adding a Mask node connects it automatically (73706-73707)"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Rotoscoping setup (Chapter 71/80)",
+      "lines": "71582-71586, 71590",
+      "facts": "Simplest setup: connect a Polygon or B-Spline mask node to the Effect Mask input; tip to leave the mask disconnected while drawing"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Ellipse Mask [Elp] / Rectangle Mask [Rec] / Polygon Mask [Ply] (Chapter 108)",
+      "lines": "101564-101567, 102314-102317, 101883-101890",
+      "facts": "Ellipse is a circle by default with independent width, height, angle; Rectangle matches comp aspect by default with independent width, height, angle; Polygon starts with Center and Angle only, points added by clicking in the viewer, auto-animates"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Mask controls (Chapter 108), Ellipse Mask controls",
+      "lines": "101273-101276, 101298-101300",
+      "facts": "Soft Edge slider blurs (feathers) the mask, 0.0 = crisp edge; Invert checkbox inverts the entire mask; Paint mode Merge is default; Level lowers mask opacity (101245-101248)"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Mask Nodes: Closing Polylines (Chapter 80)",
+      "lines": "73912-73922",
+      "facts": "Close a polyline by clicking the first point, Shift-O, Close toolbar button, or right-click Polygon:Polyline > Closed"
+    }
+  ],
+  "cards": [
+    {
+      "id": "u5-01",
+      "type": "concept",
+      "title": "What a mask does",
+      "text": "A mask is a shape that decides which pixels count. Inside the shape, an effect shows. Outside, the original shows through.",
+      "anim": {
+        "kind": "mask",
+        "shape": "circle"
+      }
+    },
+    {
+      "id": "u5-02",
+      "type": "concept",
+      "title": "Mask nodes",
+      "text": "A mask node makes a single-channel image. It defines transparency for another image. Fusion's mask nodes are in the Effects Library's Mask bin.",
+      "anim": {
+        "kind": "mask",
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "u5-03",
+      "type": "quiz",
+      "q": "What does a mask node create?",
+      "choices": [
+        "A single-channel image",
+        "A full colour clip",
+        "A 3D box"
+      ],
+      "answer": 0,
+      "why": "Masks make one channel, not a full RGBA image."
+    },
+    {
+      "id": "u5-04",
+      "type": "concept",
+      "title": "Effect Mask input",
+      "text": "Almost every node has a blue Effect Mask input. Connect a mask there to choose which parts of the image the node affects.",
+      "anim": {
+        "kind": "merge",
+        "mask": true
+      }
+    },
+    {
+      "id": "u5-05",
+      "type": "puzzle",
+      "title": "Mask a blur",
+      "text": "Blur only part of the clip. Put the nodes in order.",
+      "nodes": [
+        "Blur",
+        "MediaIn",
+        "MediaOut"
+      ],
+      "answer": [
+        "MediaIn",
+        "Blur",
+        "MediaOut"
+      ],
+      "preview": "chain"
+    },
+    {
+      "id": "u5-06",
+      "type": "spot",
+      "title": "Mask not connected",
+      "text": "The Blur ignores the mask. Tap the empty input.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 40
+          },
+          {
+            "id": "el",
+            "label": "Ellipse1",
+            "x": 10,
+            "y": 140
+          },
+          {
+            "id": "blr",
+            "label": "Blur1",
+            "x": 150,
+            "y": 90
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "blr"
+          }
+        ],
+        "ports": [
+          {
+            "node": "blr",
+            "port": "mask",
+            "id": "mp"
+          }
+        ]
+      },
+      "answer": "p:mp",
+      "why": "Ellipse1 isn't plugged into Blur1's blue Effect Mask input."
+    },
+    {
+      "id": "u5-07",
+      "type": "concept",
+      "title": "Ellipse mask",
+      "text": "Ellipse is a circle by default. You can change its width, height and angle separately to get other oval shapes.",
+      "anim": {
+        "kind": "mask",
+        "shape": "circle"
+      }
+    },
+    {
+      "id": "u5-08",
+      "type": "quiz",
+      "q": "Which mask suits a box-shaped area?",
+      "choices": [
+        "Rectangle",
+        "Ellipse",
+        "Wand"
+      ],
+      "answer": 0,
+      "why": "Rectangle makes square or box masks. Ellipse is round."
+    },
+    {
+      "id": "u5-09",
+      "type": "concept",
+      "title": "Soft Edge",
+      "text": "Soft Edge blurs the mask's edge so it feathers softly. At 0.0 the edge is crisp and sharp.",
+      "anim": {
+        "kind": "slider"
+      }
+    },
+    {
+      "id": "u5-10",
+      "type": "tweak",
+      "title": "Feather it",
+      "text": "Raise Soft Edge to match the target.",
+      "param": "blur",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "start": 0,
+      "target": 4,
+      "tol": 0.8
+    },
+    {
+      "id": "u5-11",
+      "type": "concept",
+      "title": "Invert",
+      "text": "The Invert checkbox flips the whole mask. What was inside now gets left alone, and the outside gets the effect.",
+      "anim": {
+        "kind": "mask",
+        "shape": "rect"
+      }
+    },
+    {
+      "id": "u5-12",
+      "type": "concept",
+      "title": "Polygon and B-Spline",
+      "text": "Polygon and B-Spline masks are shapes you draw by clicking points in the viewer. B-Spline needs fewer points for smooth curves.",
+      "anim": {
+        "kind": "mask",
+        "shape": "circle"
+      }
+    },
+    {
+      "id": "u5-13",
+      "type": "quiz",
+      "q": "You want to hide the effect inside a circle instead. What do you tick?",
+      "choices": [
+        "Invert",
+        "Show View Controls",
+        "Level"
+      ],
+      "answer": 0,
+      "why": "Invert flips the whole mask. Show View Controls only toggles handles."
+    },
+    {
+      "id": "u5-14",
+      "type": "home",
+      "title": "Mask a blur at home",
+      "text": "Blur just one corner of a clip.",
+      "steps": [
+        "Select a clip's node, add Blur",
+        "Add an Ellipse mask node",
+        "Plug it into Blur's blue input",
+        "Raise Soft Edge, then try Invert"
+      ]
+    }
+  ]
+}
