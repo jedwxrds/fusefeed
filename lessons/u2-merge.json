@@ -99,7 +99,7 @@
       "id": "u2-06",
       "type": "spot",
       "title": "Title hiding",
-      "text": "Your title vanished behind the clip. Tap the connection that's wrong.",
+      "text": "Your title vanished behind the clip. Tap a connection that's wrong.",
       "graph": {
         "nodes": [
           {
@@ -134,8 +134,11 @@
           }
         ]
       },
-      "answer": "l:0",
-      "why": "The clip is in Foreground, so it covers the title. Swap the inputs."
+      "answer": [
+        "l:0",
+        "l:1"
+      ],
+      "why": "The clip is in Foreground, so it covers the title. Swap the two inputs."
     },
     {
       "id": "u2-07",
@@ -195,7 +198,7 @@
       "id": "u2-11",
       "type": "concept",
       "title": "Apply Mode",
-      "text": "Apply Mode changes the blend maths. Normal uses the foreground's alpha as a mask. Screen combines colour values instead. Try both on a light-leak clip.",
+      "text": "Apply Mode changes how two images blend. Normal lays the foreground over the background, except where the foreground is see-through. Screen combines colour values instead.",
       "anim": {
         "kind": "merge",
         "apply": true
@@ -205,7 +208,7 @@
       "id": "u2-12",
       "type": "spot",
       "title": "Unpredictable merge",
-      "text": "This Merge acts strangely. Tap what's missing.",
+      "text": "This Merge acts strangely. Tap what's missing on it.",
       "graph": {
         "nodes": [
           {
@@ -246,18 +249,21 @@
           }
         ]
       },
-      "answer": "p:bgport",
+      "answer": [
+        "p:bgport",
+        "n:mrg"
+      ],
       "why": "Background is empty. Merge expects Background connected first."
     },
     {
       "id": "u2-13",
       "type": "puzzle",
       "title": "Lower third",
-      "text": "Build a lower third: a solid bar under your title, over the clip. Fill the slots.",
+      "text": "Build a lower third. A Background node makes the solid bar; a second Merge puts the title on top. Fill the slots.",
       "slots": [
-        "Merge1 Background",
-        "Merge1 Foreground",
-        "Merge2 Foreground"
+        "Merge1 BG (bottom)",
+        "Merge1 FG (top)",
+        "Merge2 FG (top)"
       ],
       "nodes": [
         "Text+",

@@ -486,3 +486,55 @@ p.modes { display: block; margin: var(--s4) 0 0; text-align: center; font-size: 
 .donecount b { color: var(--txt); }
 /* On short phones the viewer steps aside so the diagram itself stays readable. */
 @container (max-height: 250px) { .mon { display: none; } }
+
+/* ---------- Round 3 fixes ---------- */
+/* Final feedback lies over the finished controls; nothing above it moves or resizes. */
+.fb.inline { position: absolute; top: 0; left: 0; right: 0; bottom: auto; }
+.t-spot .controls, .t-spot .controls:empty { display: block; min-height: 92px; }
+/* Spot: your right tap is green; the real problem, when you missed it, is red. */
+svg .link path.hit.wrong { stroke: var(--coral); stroke-width: 6; fill: none; }
+rect.hit.wrong, circle.hit.wrong { fill: color-mix(in srgb, var(--coral) 25%, transparent); stroke: var(--coral); stroke-width: 3; }
+rect.hit.miss, circle.hit.miss { fill: #fff1; }
+svg .link path.hit.miss { stroke: #fff3; }
+/* Short phones: Target and Yours sit side by side so both stay big enough to judge. */
+@container (max-height: 300px) {
+  .pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .visual .simple { display: none; }
+}
+/* Puzzle answer chain stays on one line. */
+.chain { flex-wrap: nowrap; }
+.chain li { flex: 1 1 0; min-width: 0; padding: var(--s2) 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chain.slots li { flex: 1 1 0; white-space: normal; }
+.chain:not(.slots) li + li::before { content: none; }
+/* Titles stay readable on bright footage. */
+.title { -webkit-text-stroke: 1px #120e1c; paint-order: stroke fill; text-shadow: 0 2px 6px #000c; }
+/* Toasts live in the header bar only. */
+.toast { top: 0; left: 0; right: 0; height: var(--top); border-radius: 0; border: 0; border-bottom: 2px solid var(--lime); padding: 0 var(--s4); box-shadow: none; line-height: 1.25; }
+.toast br { display: none; }
+.toast div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-xs); }
+.toast b { font-size: var(--t-sm); margin-right: 6px; }
+.toast .ring.big { width: 28px; height: 28px; flex: none; }
+/* Small polish */
+.pages span { font-size: .75rem; }
+.merge .lab, svg .lab { fill: var(--soft); }
+.unsure { text-align: left !important; }
+.homelist input[type="checkbox"] { accent-color: var(--lime); width: 22px; height: 22px; vertical-align: middle; }
+.review { --accent: var(--lime); }
+.topics li { align-items: center; }
+.flip { min-height: 44px; padding: 0 var(--s3); border-radius: 10px; background: transparent; border: 2px solid var(--line); color: var(--violet-txt); font-weight: 800; font-size: var(--t-xs); }
+.topics li.known .flip { color: var(--fg-in); }
+.pair figcaption .hint { font-style: normal; color: var(--coral); font-weight: 900; white-space: nowrap; opacity: 0; }
+.pair figcaption .hint.on { animation: hint 2.4s var(--ease) forwards; }
+@keyframes hint { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.pair .strip small { display: none; }
+/* Unit complete: a burst, not a static star. */
+.trophy { position: relative; animation: pop 600ms var(--ease), spinin 600ms var(--ease); }
+.trophy::before { content: ""; position: absolute; inset: -60%; z-index: -1; border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--lime) 30%, transparent) 0 10deg, transparent 10deg 30deg); animation: rays 8s linear infinite; mask: radial-gradient(circle, #000 30%, transparent 70%); }
+@keyframes rays { to { transform: rotate(360deg); } }
+@keyframes spinin { from { transform: scale(.2) rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .pair figcaption .hint.on { opacity: 1; } }
+/* Intro slide 2: the graph and its preview both fit inside the art box. */
+.intro .art .flowbox { height: 100%; justify-content: center; }
+.intro .art .flowbox > svg { flex: none; max-height: 64px; }
+.intro .art .flowbox .scene { width: auto; height: calc(100% - 72px); max-width: 100%; margin-inline: auto; aspect-ratio: 16/9; }

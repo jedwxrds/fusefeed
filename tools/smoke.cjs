@@ -92,10 +92,17 @@ async function skillCheck(page, pick) {
       await touchDrag(page, `${sel} .slider input`, 200, 0); // horizontal drag
       const v1 = await page.locator(`${sel} input`).inputValue();
       check(before === mid && before === await page.$eval('#feed', (f) => f.scrollTop) && v0 !== v1, `${id}: slider drag moves slider (${v0}→${v1}), not the feed`);
-      await page.locator(`${sel} input`).evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }, String(c.target));
+      // Practice rounds pick a fresh target, so find it by the closeness meter instead of the JSON value.
+      await page.locator(`${sel} input`).evaluate(async (el) => {
+        for (let v = +el.min; v <= +el.max + 1e-9; v += +el.step) {
+          el.value = v; el.dispatchEvent(new Event('input'));
+          await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
+          if (el.closest('.card').querySelector('.match.near')) return;
+        }
+      });
       await page.locator(`${sel} .check`).tap();
     } else if (type === 'spot') {
-      await page.locator(`${sel} [data-hit="${c.answer}"]`).tap({ force: true });
+      await page.locator(`${sel} [data-hit="${[c.answer].flat()[0]}"]`).tap({ force: true });
     } else if (type === 'home') {
       await page.locator(`${sel} .save`).tap();
     }

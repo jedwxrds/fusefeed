@@ -260,8 +260,11 @@
           }
         ]
       },
-      "answer": "n:blur",
-      "why": "Effects must sit before MediaOut, which is the final output."
+      "answer": [
+        "n:blur",
+        "n:out"
+      ],
+      "why": "Effects must sit before MediaOut, the final output. Move Blur1 in front of it."
     },
     {
       "id": "u1-13",

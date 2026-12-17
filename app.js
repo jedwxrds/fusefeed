@@ -5,9 +5,12 @@ const view = document.getElementById('view');
 const TYPE_LABEL = { concept: 'Concept', puzzle: 'Node puzzle', tweak: 'Tweak it', spot: 'Spot the mistake', quiz: 'Quick quiz', home: 'Try it at home' };
 const TOPIC_LABEL = { basics: 'Resolve basics', nodes: 'Nodes & Merge', keyframes: 'Keyframes', masks: 'Masks', tracking: 'Tracking', expressions: 'Expressions' };
 const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
+const simplified = (c) => c.id.startsWith('u0') ? '<p class="simple">Simplified preview, not real Resolve</p>' : SIMPLIFIED;
 const CHEERS = ['Nailed it.', 'Yes!', 'Spot on.', 'Clean.', 'Exactly.'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Fisher-Yates, so the right answer is never always in the same spot.
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const variant = (id = '') => [...id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 6; // which stand-in footage a card shows
 
 let state = migrate(load());
@@ -47,15 +50,13 @@ function show(tab) {
 const unitName = (u) => u.id === 'u0' ? 'Basics' : u.id === 'review' ? 'Review' : `Unit ${u.id.slice(1)}`;
 const go = (el) => el?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 
-function toast(html) {
+function toast(html, sticky = false) {
   document.querySelector('.toast')?.remove();
   const t = document.createElement('div');
-  t.className = 'toast';
+  t.className = sticky ? 'toast sticky' : 'toast';
   t.setAttribute('role', 'status');
   t.innerHTML = html;
-  t.classList.add('fresh');
   document.body.append(t);
-  setTimeout(() => t.classList.remove('fresh'), 600);
   setTimeout(() => t.remove(), 2600);
 }
 
@@ -65,16 +66,18 @@ function fit(root = document) {
     const vis = a.parentElement;
     a.style.zoom = 1;
     const others = [...vis.children].filter((x) => x !== a).reduce((h, x) => h + x.offsetHeight + 8, 0);
-    const z = Math.min((vis.clientWidth - 4) / a.offsetWidth, (vis.clientHeight - others - 4) / a.offsetHeight, 2.2);
+    const z = Math.min((vis.clientWidth - 4) / Math.max(a.offsetWidth, a.scrollWidth), (vis.clientHeight - others - 4) / a.offsetHeight, 1.5);
     if (z > 1.05) a.style.zoom = z.toFixed(2);
   });
 }
 addEventListener('resize', () => fit());
 
 // One count per card the learner actually finished (answered, or tapped "Got it").
+const engaged = new Set(); // cards really answered or tapped through this session
 function tally(el) {
   if (el.dataset.tallied) return;
   el.dataset.tallied = 1;
+  if (el.dataset.id) engaged.add(el.dataset.id);
   const before = todayCount();
   state = countToday(state, today());
   save();
@@ -224,7 +227,7 @@ function drawSkillCheck() {
       <div class="checktop"><p class="kicker"><span>Skill check · ${TOPIC_LABEL[q.topic]}</span><span class="where">${i + 1}/${qs.length}</span></p>
       <div class="dots">${qs.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div>
       <h2>${esc(q.q)}</h2></div><div class="visual">${anim(q.anim, i % 3)}</div>
-      <div class="choices">${q.choices.map((c, k) => `<button data-k="${k}">${esc(c)}</button>`).join('')}
+      <div class="choices">${shuffle(q.choices.map((c, k) => k)).map((k) => `<button data-k="${k}">${esc(q.choices[k])}</button>`).join('')}
       <button data-k="unsure" class="unsure">Not sure</button></div></section>`;
     view.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
       if (view.querySelector('.picked')) return;
@@ -243,10 +246,18 @@ function drawSkillCheck() {
     view.innerHTML = `<section class="check result"><div class="checktop"><p class="kicker"><span>Your starting point</span></p>
       <h2 class="big">Start with ${esc(unitName(plan[0]))}: ${esc(plan[0].title)}</h2></div>
       <div class="scroll"><ul class="topics">${TOPICS.map((t) => !state.skill[t] ? '' : !hasUnits(t) ? `<li class="soon"><span>${TOPIC_LABEL[t]}</span><b>Coming soon</b></li>`
-        : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><b>${state.skill[t].known ? 'Skipped for now' : 'Learn this'}</b></li>`).join('')}</ul>
+        : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><button class="flip" data-t="${t}">${state.skill[t].known ? 'Skipped · learn anyway' : 'Learn this'}</button></li>`).join('')}</ul>
       ${missed.length ? `<h3>Worth knowing</h3><ul class="missed">${missed.map((q) => `<li><span>${esc(q.q)}</span><b>${esc(q.choices[q.answer])}</b></li>`).join('')}</ul>` : ''}
       <p class="text">Skipped units still come later in your feed, and you can open any unit from Progress.</p></div>
       <div class="choices"><button class="go" id="go">Start my feed</button></div></section>`;
+    view.querySelectorAll('.flip').forEach((b) => b.onclick = () => {
+      const k = state.skill[b.dataset.t];
+      k.known = !k.known; save();
+      b.textContent = k.known ? 'Skipped · learn anyway' : 'Learn this';
+      b.closest('li').classList.toggle('known', k.known);
+      const first = planUnits(units, state.skill)[0];
+      view.querySelector('.checktop h2').textContent = `Start with ${unitName(first)}: ${first.title}`;
+    });
     document.getElementById('go').onclick = () => show('feed');
   };
   step();
@@ -265,9 +276,13 @@ function drawFeed() {
   io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     const el = e.target;
-    if (+el.dataset.qi > 0) document.querySelector('.toast:not(.fresh)')?.remove();
-    if (el.dataset.passive && !el.dataset.done) { el.dataset.done = 1; done(el, true); }
-    if (el.dataset.id && !state.shown?.[el.dataset.id]) { state.shown = { ...state.shown, [el.dataset.id]: true }; save(); }
+    if (+el.dataset.qi > 0) document.querySelector('.toast:not(.sticky)')?.remove();
+    if (el.dataset.passive && !el.dataset.done) setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      if (!el.dataset.done && r.top > -r.height * 0.4 && r.top < r.height * 0.4) { el.dataset.done = 1; done(el, true); }
+    }, 2000);
+    const prev = el.previousElementSibling;
+    if (prev?.dataset.id && !prev.dataset.done && !state.seen?.[prev.dataset.id] && !state.shown?.[prev.dataset.id]) { state.shown = { ...state.shown, [prev.dataset.id]: true }; save(); }
     const qi = +(el.dataset.qi ?? -1);
     while (rendered < queue.length && rendered <= qi + 2) appendCard();
     if (rendered >= queue.length && !document.querySelector('.card.end') && el.classList.contains('last')) appendEnd();
@@ -280,7 +295,7 @@ function drawFeed() {
     state.greeted = today(); save();
     toast(st.last === addDays(today(), -1)
       ? `<div><b>Welcome back!</b><br>Finish a card to make it a ${st.count + 1}-day streak.</div>`
-      : `<div><b>Welcome back!</b><br>Fresh cards first. Finish one to start a new streak.</div>`);
+      : `<div><b>Welcome back!</b><br>Fresh cards first. Finish one to start a new streak.</div>`, true);
   }
   if (!queue.length) appendEnd();
 }
@@ -318,7 +333,7 @@ function appendCard() {
   batch.push(c);
   const where = unitOf.get(c.id);
   if (!c.review && where.ci === where.u.cards.length - 1) appendUnitDone(where.u);
-  else if (batch.length === 10) appendStop();
+  else if (batch.length === 12) appendStop();
 }
 
 // A clear "unit finished" moment when the last card of a unit has gone by.
@@ -329,7 +344,9 @@ function appendUnitDone(u) {
   el.innerHTML = `<div class="top"><p class="kicker"><span>Unit complete</span><span class="where">${esc(unitName(u))}</span></p><h2 class="big">${esc(unitName(u))} done!</h2>
     <p class="text">${esc(u.title)}</p></div>
     <div class="visual"><div class="trophy" aria-hidden="true">★</div><p class="donecount"></p></div><div class="bottom"></div>`;
-  el.querySelector('.bottom').append(nextButton(el, next && next !== u ? `Start ${unitName(next)}` : 'Keep going'));
+  const refresher = next && next !== u && state.skill?.[next.topic]?.known;
+  if (refresher) el.querySelector('.top').insertAdjacentHTML('beforeend', `<p class="text">That's your path for now. Next up is ${esc(unitName(next))}, which you tested out of, as a quick refresher. Or pick any unit in Progress.</p>`);
+  el.querySelector('.bottom').append(nextButton(el, refresher ? `Refresher: ${unitName(next)}` : next && next !== u ? `Start ${unitName(next)}` : 'Keep going'));
   unlock(el);
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
@@ -346,7 +363,10 @@ function nextButton(el, label) {
   b.tabIndex = -1;
   b.setAttribute('aria-hidden', 'true');
   b.innerHTML = `${label} <span aria-hidden="true">↓</span>`;
-  b.onclick = () => { tally(el); go(el.nextElementSibling); };
+  b.onclick = () => {
+    if (el.dataset.passive && !el.dataset.done) { el.dataset.done = 1; done(el, true); }
+    tally(el); go(el.nextElementSibling);
+  };
   return b;
 }
 function unlock(el) {
@@ -372,7 +392,7 @@ function appendStop() {
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
     o.disconnect();
-    const learned = cards.filter((c) => state.seen?.[c.id] && !state.mistakes?.[c.id]);
+    const learned = cards.filter((c) => engaged.has(c.id) && !state.mistakes?.[c.id]);
     const practise = cards.filter((c) => state.mistakes?.[c.id]);
     const line = (c) => esc(c.title ?? c.q);
     el.querySelector('h2').textContent = learned.length ? `You learned ${learned.length} thing${learned.length > 1 ? 's' : ''}` : 'Quick breather';
@@ -390,9 +410,10 @@ function appendEnd() {
   const reviews = Object.keys(state.mistakes ?? {}).length;
   el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} done` : 'You\'ve seen every card'}</h2>
     <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'} Units 4 to 11 arrive in the next update.</p></div>
-    <div class="visual"><div class="goal"><span class="ring big" style="--p:${Math.min(todayCount(), DAILY_GOAL) / DAILY_GOAL}"></span><p><b>${todayCount()}</b> cards today</p></div></div>
+    <div class="visual"><div class="goal"><span class="ring big" style="--p:${Math.min(todayCount(), DAILY_GOAL) / DAILY_GOAL}"></span><p><b class="endcount">${todayCount()}</b> cards today</p></div></div>
     <div class="bottom"><button class="go" data-act="progress">Pick a unit to replay</button></div>`;
   el.querySelector('[data-act]').onclick = () => { focus = null; show('progress'); };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) el.querySelector('.endcount').textContent = todayCount(); }).observe(el);
   document.getElementById('feed').append(el);
 }
 
@@ -420,7 +441,7 @@ function feedback(el, kind, title, why, { final = true } = {}) {
   // Final feedback never covers content: a quiz shows it in place of its picture (the choices stay marked);
   // other cards swap their finished controls for it.
   if (el.classList.contains('t-quiz')) { f.classList.add('hero'); const v = el.querySelector('.visual'); v.querySelector('.anim')?.remove(); v.append(f); }
-  else { el.querySelector('.controls').hidden = true; f.classList.add('inline'); bot.prepend(f); }
+  else { el.querySelector('.controls').style.visibility = 'hidden'; f.classList.add('inline'); bot.prepend(f); }
   fit(el);
   el.classList.remove('won', 'lost'); void el.offsetWidth;
   el.classList.add(kind === 'no' ? 'lost' : 'won');
@@ -435,8 +456,7 @@ const RENDER = {
   quiz(el, c, vis, bot) {
     vis.insertAdjacentHTML('beforeend', anim(c.anim, variant(c.id)));
     // On a review, shuffle the options so it's the idea being practised, not the button position.
-    const order = c.choices.map((_, k) => k);
-    if (c.review) order.sort(() => Math.random() - 0.5);
+    const order = shuffle(c.choices.map((_, k) => k));
     bot.innerHTML = `<div class="choices">${order.map((k) => `<button data-k="${k}">${esc(c.choices[k])}</button>`).join('')}</div>`;
     bot.querySelectorAll('.choices button').forEach((b) => b.onclick = () => {
       const ok = +b.dataset.k === c.answer;
@@ -452,15 +472,16 @@ const RENDER = {
   },
 
   spot(el, c, vis) {
-    vis.innerHTML = `<p class="tapnote">Tap the part that's wrong</p>${graphSVG(c.graph, true)}${SIMPLIFIED}`;
+    vis.innerHTML = `<p class="tapnote">Tap the part that's wrong</p>${graphSVG(c.graph, true)}${simplified(c)}`;
     vis.classList.add('noswipe');
     vis.querySelectorAll('[data-hit]').forEach((h) => h.onclick = () => {
       if (el.dataset.done) return;
       el.dataset.done = 1;
-      const ok = h.dataset.hit === c.answer;
-      h.classList.add(ok ? 'right' : 'wrong');
-      vis.querySelector(`[data-hit="${c.answer}"]`).classList.add('right');
-      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The problem is marked.', c.why);
+      const answers = [c.answer].flat();
+      const ok = answers.includes(h.dataset.hit);
+      if (ok) h.classList.add('right');
+      else { h.classList.add('miss'); vis.querySelector(`[data-hit="${answers[0]}"]`).classList.add('wrong'); }
+      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The problem is marked in red.', c.why);
       done(el, ok);
     });
   },
@@ -471,8 +492,8 @@ const RENDER = {
     const v = variant(c.id);
     const draw = (flash) => {
       const slotted = c.slots ?? c.answer.map((_, k) => `${k + 1}`);
-      const chain = `<ol class="chain ${c.slots ? 'slots' : ''}">${slotted.map((s, k) => `<li class="${picks[k] ? 'filled' : k === picks.length ? 'nextslot' : ''}${k === picks.length - 1 && flash ? ' pop' : ''}">${c.slots ? `<small>${esc(s)}</small>` : ''}<b>${esc(picks[k] ?? (k === picks.length ? 'tap next' : '·'))}</b></li>`).join('')}</ol>`;
-      vis.innerHTML = chain + (PREVIEW[c.preview] ?? PREVIEW.chain)(c, picks, v) + (c.preview === 'pages' ? '' : SIMPLIFIED);
+      const chain = `<ol class="chain ${c.slots ? 'slots' : ''}">${slotted.map((s, k) => `<li class="${picks[k] ? 'filled' : k === picks.length ? 'nextslot' : ''}${k === picks.length - 1 && flash ? ' pop' : ''}">${c.slots ? `<small>${esc(s)}</small>` : ''}<b>${esc(picks[k] ?? (k === picks.length ? '?' : '·'))}</b></li>`).join('')}</ol>`;
+      vis.innerHTML = chain + (PREVIEW[c.preview] ?? PREVIEW.chain)(c, picks, v) + (c.preview === 'pages' ? '' : simplified(c));
     };
     bot.innerHTML = `<div class="pool noswipe">${c.nodes.map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
     bot.querySelectorAll('.pool button').forEach((b) => {
@@ -494,7 +515,7 @@ const RENDER = {
         if (picks.length === c.answer.length) {
           el.dataset.done = 1;
           const what = c.preview === 'chain' || c.preview === 'merge' ? 'Connected in the right order.' : 'All in the right order.';
-          feedback(el, missed ? 'meh' : 'ok', missed ? 'Solved!' : cheer(el), missed ? `${what} One slip, so you'll practise it again tomorrow.` : what);
+          feedback(el, missed ? 'meh' : 'ok', missed ? 'Solved!' : cheer(el), missed ? `${what} One slip, so you'll get another go later.` : what);
           done(el, !missed);
         }
       };
@@ -503,7 +524,9 @@ const RENDER = {
   },
 
   tweak(el, c, vis, bot) {
-    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours <span class="meter match" aria-hidden="true"><b></b></span></figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${SIMPLIFIED}`;
+    // Practice rounds get a fresh target, so it's the skill being practised, not a remembered number.
+    if (c.review) c = { ...c, target: freshTarget(c) };
+    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours <span class="meter match" aria-hidden="true"><b></b></span><em class="hint" role="status"></em></figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${simplified(c)}`;
     bot.innerHTML = `<div class="slider noswipe"><label for="s-${c.id}"><span>${esc(PARAM_LABEL[c.param])}</span><output>${c.start}</output></label>
       <input id="s-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.start}"></div><button class="go check">Check match</button>`;
     const input = bot.querySelector('input'), out = bot.querySelector('output'), mine = vis.querySelector('.mine'), meter = vis.querySelector('.match');
@@ -530,7 +553,10 @@ const RENDER = {
         done(el, !missed);
       } else {
         missed = true;
-        feedback(el, 'no', 'Not quite.', +input.value < c.target ? 'Go higher.' : 'Go lower.', { final: false });
+        // The hint sits by your preview, so nothing covers the picture you're comparing.
+        const h = vis.querySelector('.hint');
+        h.textContent = +input.value < c.target ? 'Go higher ↑' : 'Go lower ↓';
+        h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
       }
     };
   },
@@ -547,6 +573,11 @@ const RENDER = {
   },
 };
 
+function freshTarget(c) {
+  const steps = Math.round((c.max - c.min) / c.step), at = (k) => +(c.min + k * c.step).toFixed(3);
+  const ok = [...Array(steps + 1).keys()].map(at).filter((v) => Math.abs(v - c.target) > c.tol * 2 && Math.abs(v - c.start) > c.tol * 2 && v > c.min && v < c.max);
+  return ok.length ? ok[Math.floor(Math.random() * ok.length)] : c.target;
+}
 const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth' };
 const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.' };
 
@@ -572,7 +603,7 @@ const PREVIEW = {
     return scene({ v, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
   },
   pages(c, picks) {
-    return `<div class="anim pages fill">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p) => `<span class="${picks.includes(p) ? 'lit' : c.answer.includes(p) ? '' : 'na'}"><i></i>${p}</span>`).join('')}</div>`;
+    return `<div class="anim pages fill">${c.answer.map((_, k) => picks[k] ? `<span class="lit"><i></i>${esc(picks[k])}</span>` : '<span><i></i>?</span>').join('')}</div>`;
   },
   zoom(c, picks, v) {
     const n = picks.length;
@@ -594,7 +625,9 @@ function drawProgress() {
     return `<li class="${cs.length ? '' : 'soon'}"><span>${TOPIC_LABEL[t]}</span><i class="meter"><b style="width:${pct}%"></b></i><em>${tag}</em></li>`;
   }).join('');
   const order = feedUnits(units, state.skill);
-  const current = order.find((u) => seenIn(u) < u.cards.length);
+  // "Up next" is the unit the feed will actually serve next.
+  const nextCard = buildQueue(order, state, today()).find((c) => !c.review);
+  const current = nextCard && unitOf.get(nextCard.id).u;
   const unitRows = units.map((u) => {
     const n = seenIn(u), all = u.cards.length;
     const tested = state.skill?.[u.topic]?.known;
