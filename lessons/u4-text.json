@@ -39,6 +39,18 @@
       "section": "Text+ Modifiers: Follower (Chapter 104)",
       "lines": "98369, 98934-98940",
       "facts": "Follower is a Styled Text right-click modifier that ripples animation across each character; animate in Modifiers tab (changes show only once a keyframe is added), then set delay between characters in the Timing tab"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Adding Text on the Edit Page",
+      "lines": "46363-46371",
+      "facts": "Text+ is also available as an Edit page title."
     }
   ],
   "cards": [
@@ -46,7 +58,7 @@
       "id": "u4-01",
       "type": "concept",
       "title": "The Text+ node",
-      "text": "Text+ is Fusion's main tool for making 2D text. It's the same Text+ title you can use on the Edit page.",
+      "text": "Put words over your footage. Text+ makes 2D text in Fusion, and the same title is available on the Edit page.",
       "anim": {
         "kind": "result"
       }
@@ -74,7 +86,7 @@
       "id": "u4-03",
       "type": "concept",
       "title": "Styled Text",
-      "text": "Type your words in the Styled Text box in the Inspector. You can also type straight into the viewer.",
+      "text": "Write your title right on the picture. Type into the viewer or use Styled Text in the Inspector.",
       "anim": {
         "kind": "textanim"
       }
@@ -95,7 +107,7 @@
       "id": "u4-05",
       "type": "concept",
       "title": "Font, Color, Size",
-      "text": "Font menus pick the family and typeface. Color sets the fill. Size isn't a point size: it's relative to the image width.",
+      "text": "Resize a title by how it looks in the shot. Size scales relative to the image width. Use the Font menus for family and style, and Color for the fill.",
       "anim": {
         "kind": "slider"
       }
@@ -160,7 +172,7 @@
       "id": "u4-08",
       "type": "concept",
       "title": "Keyframe a control",
-      "text": "Every keyframable control has a gray Keyframe button. Click it to set a keyframe at the playhead. It turns orange. Try it on Size.",
+      "text": "Give a title room to grow. Click the gray Keyframe button beside Size to record its value at the playhead. The button turns orange.",
       "anim": {
         "kind": "keyframe"
       }
@@ -181,7 +193,7 @@
       "id": "u4-10",
       "type": "concept",
       "title": "Write On",
-      "text": "Text+ has a built-in Write On range control. To write text on, animate its End from 1 to 0. To write it off, animate Start from 0 to 1.",
+      "text": "Reveal or erase a title letter by letter. In the Write On range, animate End from 1 to 0 for Write On, or Start from 0 to 1 for Write Off.",
       "anim": {
         "kind": "textanim"
       }
@@ -221,12 +233,12 @@
       "id": "u4-13",
       "type": "home",
       "title": "Animated title at home",
-      "text": "Make a title that grows in on your own clip.",
+      "text": "Make a title grow.",
       "steps": [
-        "Click the Text+ button on a clip",
-        "Type words in Styled Text",
-        "Keyframe Size at two frames",
-        "Try Follower on Styled Text"
+        "On a clip, open the Fusion page",
+        "Select MediaIn1 and click Text+",
+        "Enter Styled Text and keyframe Size at two frames",
+        "Text+ to viewer 1, Merge to viewer 2"
       ]
     }
   ]

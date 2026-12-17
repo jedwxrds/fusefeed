@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday, feedUnits } from '../logic.js';
+import { scoreSkillCheck, planUnits, dueMistakeIds, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday, feedUnits } from '../logic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../lessons/' + f, import.meta.url)));
 const units = read('units.json').units.map(read);
@@ -147,4 +147,21 @@ test('several due reviews: new card first, never two reviews back to back', () =
   const day2 = buildQueue([u3, units[0]], { seen }, '2026-01-02');
   assert.notEqual(day2[0].type, 'home', 'never opens on a homework card');
   assert.ok(day2.some((c) => c.id === home.id), 'the homework card is still in the feed');
+});
+
+
+test('practice counts only due mistakes for the supplied cards until they are re-answered', () => {
+  const day = '2026-12-17';
+  const state = { mistakes: {
+    due: { due: day, step: 0 },
+    overdue: { due: addDays(day, -1), step: 2 },
+    future: { due: addDays(day, 1), step: 0 },
+    missing: { due: day, step: 0 },
+  } };
+  const cards = ['due', 'overdue', 'future', 'clean'];
+  assert.deepEqual(dueMistakeIds(cards, state, day), ['due', 'overdue']);
+  const correct = recordAnswer(state, 'due', true, day);
+  const wrong = recordAnswer(correct, 'overdue', false, day);
+  assert.deepEqual(dueMistakeIds(cards, wrong, day), []);
+  assert.deepEqual(dueMistakeIds(cards, {}, day), []);
 });

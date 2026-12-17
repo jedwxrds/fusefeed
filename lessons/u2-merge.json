@@ -7,22 +7,38 @@
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Fusion: Connecting Merge Nodes",
-      "facts": "Merge combines two inputs; Background (orange) defines output resolution; Foreground (green) on top; Effect Mask (blue) limits the effect; dropped connections fill Background, then Foreground, then Effect Mask"
+      "facts": "Merge combines two inputs; Background (orange) defines output resolution; Foreground (green) on top; Effect Mask (blue) limits the effect; dropped connections fill Background, then Foreground, then Effect Mask",
+      "lines": "60030-60065, 73149-73155"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Fusion: Always Connect the Background Input First",
-      "facts": "Background inputs orange, foreground green; multi-input nodes expect the background connected first"
+      "facts": "Background inputs orange, foreground green; multi-input nodes expect the background connected first",
+      "lines": "71385-71402"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Merge [Mrg] node reference",
-      "facts": "Center X/Y default 0.5, 0.5; Size scales the foreground; Apply Mode Normal uses foreground alpha; Screen mode exists"
+      "facts": "Center X/Y default 0.5, 0.5; Size scales the foreground; Apply Mode Normal uses foreground alpha; Screen mode exists",
+      "lines": "92581-92616, 92660-92688, 92740-92785"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Fusion: Background node",
-      "facts": "A Background node is a lightweight solid image"
+      "facts": "A Background node is a lightweight solid image",
+      "lines": "70368-70376"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Creating Text Using the Text+ Node",
+      "lines": "72936-72952",
+      "facts": "Text+ generates 2D titles and can connect to a Merge’s Foreground."
     }
   ],
   "cards": [
@@ -30,7 +46,7 @@
       "id": "u2-01",
       "type": "concept",
       "title": "Layers vs nodes",
-      "text": "On the Edit page the top track wins. In Fusion, each node does one job, and the lines show where images flow. You read the graph, not a stack.",
+      "text": "Trace where your picture goes. On the Edit page the top track wins. In Fusion, the lines show how images travel from one node to the next.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -45,7 +61,7 @@
       "id": "u2-02",
       "type": "concept",
       "title": "Meet Merge",
-      "text": "Merge combines two images. Background, the orange input, is the bottom image and sets the output size. Foreground, the green input, sits on top.",
+      "text": "Put one image on top of another. Merge takes the bottom image in Background (orange) and the top image in Foreground (green). Background also sets the output size.",
       "anim": {
         "kind": "merge"
       }
@@ -53,14 +69,14 @@
     {
       "id": "u2-03",
       "type": "quiz",
-      "q": "Which Merge input decides the output resolution?",
+      "q": "Your title is hidden behind an opaque clip. What should feed Foreground?",
       "choices": [
-        "Background",
-        "Foreground",
-        "Effect Mask"
+        "The title",
+        "The clip",
+        "Nothing"
       ],
       "answer": 0,
-      "why": "Whatever feeds Background sets the Merge's output resolution.",
+      "why": "Foreground places the title over the clip.",
       "anim": {
         "kind": "merge",
         "static": true
@@ -89,7 +105,7 @@
       "id": "u2-05",
       "type": "concept",
       "title": "The blue input",
-      "text": "Merge has a third input: the blue Effect Mask. Plug a mask shape into it, and the merge only happens inside that shape.",
+      "text": "Layer an image inside a shape. Feed the shape into Merge’s blue Effect Mask input to limit where the top layer appears.",
       "anim": {
         "kind": "merge",
         "mask": true
@@ -144,7 +160,7 @@
       "id": "u2-07",
       "type": "concept",
       "title": "Drop order",
-      "text": "Drop lines straight onto a Merge's body: the first lands in Background, the second in Foreground, the third in Effect Mask. So connect your bottom image first.",
+      "text": "Drop the bottom image on Merge first. When you drop connections onto the node’s body, they fill Background, then Foreground, then Effect Mask.",
       "anim": {
         "kind": "merge",
         "order": true
@@ -198,7 +214,7 @@
       "id": "u2-11",
       "type": "concept",
       "title": "Apply Mode",
-      "text": "Apply Mode changes how two images blend. Normal lays the foreground over the background, except where the foreground is see-through. Screen combines colour values instead.",
+      "text": "Change how two images blend with Apply Mode. Normal lets the bottom layer show through transparent areas. Screen mixes the layers’ color values.",
       "anim": {
         "kind": "merge",
         "apply": true
@@ -281,12 +297,12 @@
       "id": "u2-14",
       "type": "home",
       "title": "Lower third at home",
-      "text": "Build it for real on the Fusion page.",
+      "text": "Build a lower third.",
       "steps": [
-        "Merge a Background node over your clip",
-        "Shrink it with Merge Size",
-        "Merge a Text+ on top",
-        "Swap one Merge's inputs, see what breaks"
+        "On a clip, open the Fusion page",
+        "Merge Background over MediaIn1 and shrink Size",
+        "Merge Text+ over that result",
+        "MediaIn1 to viewer 1, final Merge to viewer 2"
       ]
     }
   ]

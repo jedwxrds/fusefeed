@@ -54,12 +54,18 @@ export function feedUnits(units, scores) {
   return [...plan, ...units.filter((u) => !plan.includes(u))];
 }
 
+// Answering a due review removes it or moves its due date forward.
+export function dueMistakeIds(cardIds, state, day) {
+  const available = new Set(cardIds);
+  return Object.entries(state.mistakes ?? {})
+    .filter(([id, mistake]) => available.has(id) && mistake?.due <= day)
+    .map(([id]) => id);
+}
+
 // Unseen cards, with reviews due today spread in one at a time (never a wall of reviews on opening).
 export function buildQueue(orderedUnits, state, day) {
   const all = new Map(orderedUnits.flatMap((u) => u.cards.map((c) => [c.id, c])));
-  const due = Object.entries(state.mistakes ?? {})
-    .filter(([id, m]) => m.due <= day && all.has(id))
-    .map(([id]) => ({ ...all.get(id), review: true }));
+  const due = dueMistakeIds(all.keys(), state, day).map((id) => ({ ...all.get(id), review: true }));
   const unseen = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
   // Cards scrolled past without answering go to the back, so a reload opens on something new.
   const fresh = [...unseen.filter((c) => !state.shown?.[c.id]), ...unseen.filter((c) => state.shown?.[c.id])];

@@ -45,6 +45,12 @@
       "section": "Fusion toolbar: Motion Blur button",
       "lines": "55292-55296",
       "facts": "Global Motion Blur button; nodes must first have motion blur enabled"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
     }
   ],
   "cards": [
@@ -52,7 +58,7 @@
       "id": "u7-01",
       "type": "concept",
       "title": "Zoom with Transform",
-      "text": "Transform scales an image without changing its resolution. Raise Size to zoom in. It's the node behind most short-form punch-ins.",
+      "text": "Punch in on a detail. Raise Size in Transform to zoom while keeping the image’s resolution.",
       "anim": {
         "kind": "transform"
       }
@@ -74,7 +80,7 @@
       "id": "u7-03",
       "type": "concept",
       "title": "Keyframe button",
-      "text": "Click a control's gray Keyframe button to set a keyframe at the playhead. It turns orange. Change the value on a later frame for another.",
+      "text": "Give motion a starting point. Click the gray Keyframe button at the playhead and it turns orange. Move to another frame and change the value to add a keyframe.",
       "anim": {
         "kind": "keyframe"
       }
@@ -102,7 +108,7 @@
       "id": "u7-05",
       "type": "concept",
       "title": "Smooth easing",
-      "text": "Smooth makes motion ease in and out of each keyframe. In the Spline Editor, select keys and press Shift-S, or click Smooth.",
+      "text": "Give a move a gentle start and stop. Select keyframes in the Spline Editor, then press Shift-S or click Smooth.",
       "anim": {
         "kind": "curve",
         "shape": "smooth"
@@ -125,7 +131,7 @@
       "id": "u7-07",
       "type": "concept",
       "title": "Step In",
-      "text": "Step In holds the earlier value, then jumps to the next. Press I for Step In, O for Step Out. Hard pops, no gliding.",
+      "text": "Make the image jump between poses. Step In holds the earlier value until the next keyframe. In the Spline Editor, press I for Step In or O for Step Out.",
       "anim": {
         "kind": "curve",
         "shape": "step"
@@ -151,7 +157,7 @@
       "id": "u7-09",
       "type": "concept",
       "title": "Camera Shake node",
-      "text": "The Camera Shake node fakes handheld wobble. Deviation X and Y set how far it moves. Speed sets how fast. Overall Strength scales it all.",
+      "text": "Make a steady shot feel handheld with Camera Shake. Deviation X and Y set travel, Speed sets the pace, and Overall Strength scales the shake.",
       "anim": {
         "kind": "shake"
       }
@@ -172,7 +178,7 @@
       "id": "u7-11",
       "type": "concept",
       "title": "Motion blur",
-      "text": "Tick Motion Blur on a Transform to blur its moves. Shutter Angle sets the amount: 360 equals a full-frame exposure. Default is 100.",
+      "text": "Give fast moves a smear. Enable Motion Blur on Transform. Shutter Angle starts at 100, and 360 simulates a full frame of exposure.",
       "anim": {
         "kind": "scene",
         "blur": 3,
@@ -184,7 +190,8 @@
       "type": "spot",
       "title": "Bad shake value",
       "text": "Deviation only accepts 0.0 to 1.0. Tap the setting that breaks it.",
-      "graph": {"panel": "Inspector", 
+      "graph": {
+        "panel": "Inspector",
         "nodes": [
           {
             "id": "x",
@@ -229,12 +236,12 @@
       "id": "u7-14",
       "type": "home",
       "title": "Snappy punch-in",
-      "text": "A short-form zoom with motion blur.",
+      "text": "Compare a moving zoom.",
       "steps": [
-        "Add Transform after MediaIn1; keyframe Size at 1",
-        "Ten frames later, set Size to 1.3",
-        "In Spline Editor, select both keys, press Shift-S",
-        "Tick Transform's Motion Blur and compare"
+        "On a clip, open the Fusion page",
+        "Add Transform after MediaIn1 and keyframe Size",
+        "Enable Motion Blur and scrub between keyframes",
+        "MediaIn1 to viewer 1, Transform to viewer 2"
       ]
     }
   ]

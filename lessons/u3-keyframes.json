@@ -8,24 +8,40 @@
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Transform [XF] node reference (Chapter 120)",
       "page": 2809,
-      "facts": "Moves, rotates, scales without changing resolution; Center and Pivot default 0.5, 0.5; Size; increasing Angle rotates counterclockwise"
+      "facts": "Moves, rotates, scales without changing resolution; Center and Pivot default 0.5, 0.5; Size; increasing Angle rotates counterclockwise",
+      "lines": "118496-118515, 118535-118550"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Animating in Fusion's Keyframes Editor: Keyframing in the Inspector (Chapter 71)",
       "page": 1459,
-      "facts": "Gray Keyframe button sets a keyframe at the playhead and turns orange; clicking orange deletes it"
+      "facts": "Gray Keyframe button sets a keyframe at the playhead and turns orange; clicking orange deletes it",
+      "lines": "64891-64905"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Spline Editor animation example",
-      "facts": "After the first keyframe, changing the value at another frame sets a new keyframe"
+      "facts": "After the first keyframe, changing the value at another frame sets a new keyframe",
+      "lines": "64574-64582"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Animating in Fusion's Spline Editor: Interpolation (Chapter 72)",
       "page": 1498,
-      "facts": "Smooth = Shift-S, Linear = Shift-L, Step In = I, Step Out = O, also toolbar buttons"
+      "facts": "Smooth = Shift-S, Linear = Shift-L, Step In = I, Step Out = O, also toolbar buttons",
+      "lines": "66650-66702"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion’s Keyframes Editor",
+      "lines": "64574-64582, 64891-64905, 65661-65682",
+      "facts": "Set a keyframe with the Keyframe button, then change the value at a different frame. Flat and steep spline segments reflect the rate of change."
     }
   ],
   "cards": [
@@ -33,7 +49,7 @@
       "id": "u3-01",
       "type": "concept",
       "title": "Transform node",
-      "text": "Transform moves, rotates and scales an image, without changing its resolution. It's your go-to node for zooms and slides.",
+      "text": "Zoom into the action with Transform. It moves, rotates, or scales the image while keeping the same resolution.",
       "anim": {
         "kind": "transform"
       }
@@ -55,7 +71,7 @@
       "id": "u3-03",
       "type": "concept",
       "title": "Pivot",
-      "text": "Pivot is the point an image rotates and scales around. Default is 0.5, 0.5: the centre. Move it for off-centre zooms.",
+      "text": "Zoom toward an off-center subject. Move the Pivot, the point the image scales and rotates around. It starts at the center (0.5, 0.5).",
       "anim": {
         "kind": "transform",
         "pivot": true
@@ -78,7 +94,7 @@
       "id": "u3-05",
       "type": "concept",
       "title": "Keyframe button",
-      "text": "Each animatable control has a gray Keyframe button. Click it: a keyframe is set at the playhead and it turns orange. Click orange to delete that keyframe.",
+      "text": "Pin a value to a frame. Click the gray Keyframe button at the playhead to set a keyframe. It turns orange. Click it again to remove that keyframe.",
       "anim": {
         "kind": "keyframe"
       }
@@ -122,7 +138,7 @@
       "id": "u3-08",
       "type": "concept",
       "title": "Spline Editor",
-      "text": "The Spline Editor shows animation as curves. Flat means no change. Steep means fast change. Shape the curve, shape the motion.",
+      "text": "Read speed at a glance in the Spline Editor. A flat stretch holds the same value. A steep stretch changes it quickly.",
       "anim": {
         "kind": "curve",
         "shape": "smooth"
@@ -161,7 +177,7 @@
       "id": "u3-11",
       "type": "concept",
       "title": "Step In",
-      "text": "Step In holds the previous value, then jumps straight to the next. Snappy, stop-motion pops. In the Spline Editor, press I for Step In, O for Step Out.",
+      "text": "Make movement pop like stop motion. Step In holds the earlier value until the next keyframe, then jumps. In the Spline Editor, I sets Step In and O sets Step Out.",
       "anim": {
         "kind": "curve",
         "shape": "step"
@@ -172,7 +188,8 @@
       "type": "spot",
       "title": "Zoom snaps",
       "text": "Your zoom should glide, but it jumps. Tap the culprit keyframe.",
-      "graph": {"panel": "Spline Editor", 
+      "graph": {
+        "panel": "Spline Editor",
         "nodes": [
           {
             "id": "k1",
@@ -221,12 +238,12 @@
       "id": "u3-14",
       "type": "home",
       "title": "Punch-in zoom",
-      "text": "The classic short-form zoom.",
+      "text": "Animate a zoom.",
       "steps": [
-        "Add a Transform after MediaIn1",
-        "Keyframe Size at 1",
-        "Ten frames later, set Size to 1.3",
-        "In the Spline Editor, select both keys, press Shift-S"
+        "On a clip, open the Fusion page",
+        "Add Transform after MediaIn1",
+        "Keyframe Size at two frames",
+        "MediaIn1 to viewer 1, Transform to viewer 2"
       ]
     }
   ]

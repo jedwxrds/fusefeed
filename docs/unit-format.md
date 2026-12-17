@@ -1,6 +1,6 @@
 # FuseFeed lesson unit format (read fully before writing)
 
-A unit is one JSON file in /home/user/fusefeed-repo/lessons/. Look at lessons/u1-fusion-intro.json, u2-merge.json and u3-keyframes.json as examples: match their style exactly.
+A unit is one JSON file in `lessons/`. Look at lessons/u1-fusion-intro.json, u2-merge.json and u3-keyframes.json as examples: match their style exactly.
 
 ```json
 {
@@ -18,7 +18,7 @@ A unit is one JSON file in /home/user/fusefeed-repo/lessons/. Look at lessons/u1
 ## Hard rules (every card)
 - Card ids: "u4-01", "u4-02", ... in order.
 - MAX 40 WORDS per card, counting title + text + q + all choices + why + steps + slots + anim.labels + anim.badge together. Aim for 25-35.
-- One idea per card. Plain, short English for a near-beginner who loses focus on long text. Original wording: never copy sentences from the manual.
+- One idea per card. Open concept copy with a concrete payoff or a surprising fact. Plain, short English for a near-beginner who loses focus on long text. Original wording: never copy sentences from the manual.
 - Every unit uses ALL SIX types: concept, quiz, puzzle, tweak, spot, home. Exactly one "home" card, as the last card.
 - Never 3 cards of the same type in a row. Start with a concept card. Teach a fact on a card BEFORE any quiz/puzzle/spot asks about it.
 - ACCURACY: every node name, control name, menu path, shortcut, default value or behaviour MUST be found in the manual text at manual/r20.txt (see docs/HANDOVER.md, "Getting the manual") (DaVinci Resolve 20 Reference Manual). grep it. Record the section, the line numbers and the fact in "sources". If you cannot find it, LEAVE IT OUT. NEVER guess a shortcut or menu path. If a menu path differs by platform, say "Cmd/Ctrl".
@@ -44,7 +44,7 @@ tweak (drag a slider to match a target): { "type": "tweak", "title", "text", "pa
 spot: { "type": "spot", "title", "text", "graph": { "nodes": [{"id","label","x","y","w"(opt)}], "links": [{"from","to","port":"bg|fg|mask"(opt)}], "ports": [{"node","port","id"}] (opt, empty input dots), "panel": "Timeline" (opt, frames link-less items as a labelled panel) }, "answer": "n:<nodeId>" | "l:<linkIndex>" | "p:<portId>" | [..several..], "why" }
   Layout: x 10..240, y 20..180, nodes 80 wide (w up to 130), 40 tall; leave >= 20px between nodes; keep it tidy and left-to-right.
 
-home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minute task in Resolve at home.
+home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minute task in Resolve at home. Include “open the Fusion page” and name the node for viewer 1 and the node for viewer 2. Cite the manual for the viewer assignments and any keys you name.
 
 ## anim kinds (for concept and quiz)
 - flow: { "kind": "flow", "nodes": ["MediaIn1","Glow1","MediaOut1"], "scene": true (opt), "blur": true (opt), "badge": "<short>" (opt) }
@@ -61,6 +61,6 @@ home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minu
 - NEW: glow: { "kind": "glow" } (title glowing) · textanim: { "kind": "textanim" } (title writes on letter by letter) · mask: { "kind": "mask", "shape": "circle|rect" } (clip revealed through a shape) · shake: { "kind": "shake" } (camera shake on the clip) · particles: { "kind": "particles" } (sparks emitting) · cube: { "kind": "cube" } (a 3D box turning) · macro: { "kind": "macro" } (several nodes collapsing into one)
 
 ## Check before you finish
-Run:  cd /home/user/fusefeed-repo && node tools/check-words.js && node --test tests/logic.test.js
+From the repo root, run `node tools/check-words.js` and `node --test tests/*.test.js`.
 (check-words reads lessons/units.json — temporarily you may test your file with: node -e "import('./logic.js').then(({wordCount})=>{const u=JSON.parse(require('fs').readFileSync('lessons/<file>','utf8'));for(const c of u.cards){const n=wordCount(c);if(n>40)console.log(c.id,n)}})" )
 Do NOT edit lessons/units.json, app.js, style.css, logic.js or any file other than your own unit files.

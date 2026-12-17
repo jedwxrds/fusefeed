@@ -39,6 +39,18 @@
       "section": "Mask Nodes: Closing Polylines (Chapter 80)",
       "lines": "73912-73922",
       "facts": "Close a polyline by clicking the first point, Shift-O, Close toolbar button, or right-click Polygon:Polyline > Closed"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Blur Nodes: Blur",
+      "lines": "88396-88416",
+      "facts": "Blur softens the input image and accepts a mask on its blue Effect Mask input."
     }
   ],
   "cards": [
@@ -46,7 +58,7 @@
       "id": "u5-01",
       "type": "concept",
       "title": "What a mask does",
-      "text": "A mask is a shape that decides which pixels count. Inside the shape, an effect shows. Outside, the original shows through.",
+      "text": "Change one part of the shot. A mask lets the effect show inside a shape and keeps the original outside.",
       "anim": {
         "kind": "mask",
         "shape": "circle"
@@ -56,7 +68,7 @@
       "id": "u5-02",
       "type": "concept",
       "title": "Mask nodes",
-      "text": "A mask node makes a single-channel image. It defines transparency for another image. Fusion's mask nodes are in the Effects Library's Mask bin.",
+      "text": "One shape can control another image’s transparency. A mask node supplies that shape as a single-channel image.",
       "anim": {
         "kind": "mask",
         "shape": "rect"
@@ -78,7 +90,7 @@
       "id": "u5-04",
       "type": "concept",
       "title": "Effect Mask input",
-      "text": "Almost every node has a blue Effect Mask input. Connect a mask there to choose which parts of the image the node affects.",
+      "text": "Keep an effect where you want it. Connect a mask to a node’s blue Effect Mask input to choose which parts of the image change.",
       "anim": {
         "kind": "merge",
         "mask": true
@@ -148,7 +160,7 @@
       "id": "u5-07",
       "type": "concept",
       "title": "Ellipse mask",
-      "text": "Ellipse is a circle by default. You can change its width, height and angle separately to get other oval shapes.",
+      "text": "Stretch a circle into an oval. Ellipse starts round. Adjust its width and height separately, then change the angle to tilt it.",
       "anim": {
         "kind": "mask",
         "shape": "circle"
@@ -170,7 +182,7 @@
       "id": "u5-09",
       "type": "concept",
       "title": "Soft Edge",
-      "text": "Soft Edge blurs the mask's edge so it feathers softly. At 0.0 the edge is crisp and sharp.",
+      "text": "Blend the edge into the shot. Raise Soft Edge to feather the mask. At 0.0, the edge stays crisp.",
       "anim": {
         "kind": "slider"
       }
@@ -192,7 +204,7 @@
       "id": "u5-11",
       "type": "concept",
       "title": "Invert",
-      "text": "The Invert checkbox flips the whole mask. What was inside now gets left alone, and the outside gets the effect.",
+      "text": "Treat everything around your subject. Invert flips the mask so the outside gets the effect and the inside stays untouched.",
       "anim": {
         "kind": "mask",
         "shape": "rect"
@@ -202,7 +214,7 @@
       "id": "u5-12",
       "type": "concept",
       "title": "Polygon and B-Spline",
-      "text": "Polygon and B-Spline masks are shapes you draw by clicking points in the viewer. B-Spline needs fewer points for smooth curves.",
+      "text": "Trace a shape right in the viewer. Click to set points with Polygon or B-Spline. Use B-Spline for smooth curves with fewer points.",
       "anim": {
         "kind": "mask",
         "shape": "circle"
@@ -224,12 +236,12 @@
       "id": "u5-14",
       "type": "home",
       "title": "Mask a blur at home",
-      "text": "Blur just one corner of a clip.",
+      "text": "Blur one corner.",
       "steps": [
-        "Select a clip's node, add Blur",
-        "Add an Ellipse mask node",
-        "Plug it into Blur's blue input",
-        "Raise Soft Edge, then try Invert"
+        "On a clip, open the Fusion page",
+        "Add Blur after MediaIn1",
+        "Connect Ellipse to Blur’s blue input and raise Soft Edge",
+        "MediaIn1 to viewer 1, Blur to viewer 2"
       ]
     }
   ]

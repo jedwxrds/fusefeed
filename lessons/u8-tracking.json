@@ -63,6 +63,12 @@
       "section": "Planar Tracking: Planar Tracker workflow and Tracking Nodes: Planar Tracker [PTRA]",
       "lines": "76628-76660, 76705-76790, 115906-115925, 116062-116066",
       "facts": "Planar Tracker tracks flat unvarying surfaces (e.g. signs, license plates) with perspective; Operation Mode Track first; Set button sets the reference frame; draw a polygon pattern; Track To End; Create Planar Transform button for match moving; Corner Pin mode; Tracker corner positioning notes the Planar Tracker is often a better first choice for sign replacement (75391-75394)"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
     }
   ],
   "cards": [
@@ -70,7 +76,7 @@
       "id": "u8-01",
       "type": "concept",
       "title": "What is tracking?",
-      "text": "Tracking follows a spot in a clip over time and saves its motion path. You can then make text or effects follow it.",
+      "text": "Stick a label to a moving car. Tracking records the motion of a feature over time so text or effects can follow it.",
       "anim": {
         "kind": "track"
       }
@@ -79,7 +85,7 @@
       "id": "u8-02",
       "type": "concept",
       "title": "The Tracker node",
-      "text": "Plug the clip you want to track into the Tracker's yellow Background input. The Tracker only analyzes that input. Results stay inside the Tracker node.",
+      "text": "Give Tracker a clip it can study. Feed the yellow Background input. Tracker analyzes that input and stores the motion in the node.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -137,7 +143,7 @@
       "id": "u8-04",
       "type": "concept",
       "title": "Pattern box",
-      "text": "The pattern box is the rectangle around what you track. Selected boxes are red. The dotted outer box is the search area. Bigger searches catch fast motion, but run slower.",
+      "text": "Catch faster motion with a wider search. The inner rectangle holds the detail you’re tracking. The dotted outer box limits where Tracker looks next. A larger search takes longer.",
       "anim": {
         "kind": "track"
       }
@@ -165,7 +171,7 @@
       "id": "u8-06",
       "type": "concept",
       "title": "Track buttons",
-      "text": "Set a render range first. Track Forward starts at the range start. Track Backward from Current Frame starts at the playhead. Press Escape to stop.",
+      "text": "Choose where the search starts. Set a render range first. Track Forward starts at its beginning. Track Reverse starts at its end. Track Backward from Current Frame starts at the playhead.",
       "anim": {
         "kind": "track"
       }
@@ -186,19 +192,36 @@
       "id": "u8-08",
       "type": "concept",
       "title": "Apply the track",
-      "text": "Right-click a parameter's label, such as Center. Choose Connect To, then your tracker's Offset position. Any node's parameter works, and the Tracker output needn't connect.",
+      "text": "Make a title follow beside the tracked detail. Right-click Center, choose Connect To, then the tracker’s Offset position. Use X Offset to move it sideways.",
       "anim": {
         "kind": "track"
       }
     },
     {
       "id": "u8-09",
-      "type": "concept",
-      "title": "Tracker Offset",
-      "text": "Can't track the thing you want to glow? Track something nearby. Tracker's X and Y Offset shift the result away from the pattern center.",
-      "anim": {
-        "kind": "slider"
-      }
+      "type": "spot",
+      "title": "Still in the middle",
+      "text": "The tag should shift sideways from the tracked point. Tap the unchanged control that sets horizontal offset.",
+      "graph": {
+        "panel": "Tracker",
+        "nodes": [
+          {
+            "id": "x",
+            "label": "X Offset",
+            "x": 20,
+            "y": 40
+          },
+          {
+            "id": "y",
+            "label": "Y Offset",
+            "x": 130,
+            "y": 40
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:x",
+      "why": "X Offset moves the result left or right."
     },
     {
       "id": "u8-10",
@@ -217,7 +240,7 @@
       "id": "u8-11",
       "type": "concept",
       "title": "Planar Tracker",
-      "text": "The Planar Tracker follows a flat surface, like a sign, including perspective. Set Operation Mode to Track, click Set for the reference frame, draw a polygon, then Track To End.",
+      "text": "Keep a replacement stuck to a sign as perspective shifts. In Planar Tracker, choose Track under Operation Mode, click Set on a reference frame, outline the surface, then click Track To End.",
       "anim": {
         "kind": "track"
       }
@@ -236,23 +259,33 @@
     },
     {
       "id": "u8-13",
-      "type": "concept",
-      "title": "When tracks fail",
-      "text": "Low contrast fails: pick a high contrast, unique pattern. Pattern left the frame? Stop, choose Track Center (Append), pick a new pattern, and restart tracking.",
-      "anim": {
-        "kind": "track"
-      }
+      "type": "puzzle",
+      "title": "Rescue a lost track",
+      "text": "Your pattern leaves for good. Use Track Center (Append) to extend the same path. Order the recovery.",
+      "nodes": [
+        "Pick a new pattern",
+        "Stop at last good frame",
+        "Restart from current frame",
+        "Choose Track Center (Append)"
+      ],
+      "answer": [
+        "Stop at last good frame",
+        "Choose Track Center (Append)",
+        "Pick a new pattern",
+        "Restart from current frame"
+      ],
+      "preview": "steps"
     },
     {
       "id": "u8-14",
       "type": "home",
-      "title": "Tag that follows",
-      "text": "Make a title follow a mover.",
+      "title": "Track a moving detail",
+      "text": "Track a moving detail.",
       "steps": [
-        "Add a Tracker after MediaIn1",
-        "Put the pattern box on a high contrast spot",
-        "Click Track Forward",
-        "Connect Text+ Center to the tracker's Offset position"
+        "On a clip, open the Fusion page",
+        "Connect MediaIn1 to Tracker’s Background",
+        "MediaIn1 to viewer 1, Tracker to viewer 2",
+        "Box a distinct detail and click Track Forward"
       ]
     }
   ]

@@ -57,6 +57,18 @@
       "section": "Chapter 74: Pick Whipping to Create an Expression",
       "lines": "68049-68056",
       "facts": "The + button of an open expression field dragged onto another control links the two parameters; the expression can be edited further"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Creating Text Using the Text+ Node",
+      "lines": "72936-72952, 72973-72976, 98353-98386",
+      "facts": "Text+ creates 2D titles, supports typing in Styled Text, and has a Size control."
     }
   ],
   "cards": [
@@ -64,7 +76,7 @@
       "id": "u9-01",
       "type": "concept",
       "title": "What is a modifier?",
-      "text": "A modifier extends a parameter, for example with auto animation. Right-click the parameter, pick Modify With, then choose one. Its controls appear in the Modifiers tab.",
+      "text": "Add motion to a control automatically. Right-click the parameter and choose an option from Modify With. Adjust it in the Modifiers tab.",
       "anim": {
         "kind": "slider"
       }
@@ -73,7 +85,7 @@
       "id": "u9-02",
       "type": "concept",
       "title": "Perturb",
-      "text": "Perturb adds smooth random wiggle to a parameter. Tune it with Strength, Wobble and Speed. It works even on parameters that already have keyframes.",
+      "text": "Give a keyframed move a little wiggle. Perturb adds smooth random motion. Shape it with Strength, Wobble and Speed.",
       "anim": {
         "kind": "shake"
       }
@@ -113,7 +125,7 @@
       "id": "u9-05",
       "type": "concept",
       "title": "Shake",
-      "text": "Shake also randomizes a value. Smoothness 0 is totally random; higher is gentler. Minimum and Maximum set the range, such as 0.70 to 0.90.",
+      "text": "Keep random movement within bounds. Shake’s Minimum and Maximum set the range, such as 0.70 to 0.90. Raise Smoothness above 0 for gentler changes.",
       "anim": {
         "kind": "shake"
       }
@@ -135,7 +147,7 @@
       "id": "u9-07",
       "type": "concept",
       "title": "Anim Curves",
-      "text": "Anim Curves adjusts an animation's timing, values and acceleration. In Fusion templates, keyframes then stretch or squish when the clip duration changes.",
+      "text": "Make a title animation fit a shorter clip. Anim Curves can retime the keyframes as the template duration changes, and adjust their values and easing.",
       "anim": {
         "kind": "curve",
         "shape": "smooth"
@@ -143,12 +155,22 @@
     },
     {
       "id": "u9-08",
-      "type": "concept",
-      "title": "Publish and Connect To",
-      "text": "Publish makes a parameter's value available. Right-click another parameter, choose Connect To, then pick it. Both now move together, and editing either one changes the other.",
-      "anim": {
-        "kind": "slider"
-      }
+      "type": "puzzle",
+      "title": "Make sizes move together",
+      "text": "Publish shares a value. Use Connect To on the other control to link it.",
+      "nodes": [
+        "Choose Connect To",
+        "Publish the first Size",
+        "Pick the published Size",
+        "Right-click the second Size"
+      ],
+      "answer": [
+        "Publish the first Size",
+        "Right-click the second Size",
+        "Choose Connect To",
+        "Pick the published Size"
+      ],
+      "preview": "steps"
     },
     {
       "id": "u9-09",
@@ -164,18 +186,26 @@
     },
     {
       "id": "u9-10",
-      "type": "concept",
-      "title": "Expressions",
-      "text": "An expression is a formula that drives a value. Right-click the parameter's label and choose Expression. Or type = in the number field and press Return.",
-      "anim": {
-        "kind": "slider"
-      }
+      "type": "puzzle",
+      "title": "Give Size a formula",
+      "text": "An expression drives a value. Open the Expression field and put the formula to work.",
+      "nodes": [
+        "Enter the formula",
+        "Right-click the Size label",
+        "Choose Expression"
+      ],
+      "answer": [
+        "Right-click the Size label",
+        "Choose Expression",
+        "Enter the formula"
+      ],
+      "preview": "steps"
     },
     {
       "id": "u9-11",
       "type": "concept",
       "title": "The time word",
-      "text": "In an expression, time returns the current frame number. The sample sin(time/20)/2+.5 makes a wave between 0 and 1. Try it on Size for pulsing.",
+      "text": "Make a title pulse from a formula. In an expression, time gives the current frame number. On Size, sin(time/20)/2+.5 cycles between 0 and 1.",
       "anim": {
         "kind": "curve",
         "shape": "smooth"
@@ -186,7 +216,8 @@
       "type": "spot",
       "title": "Not linked",
       "text": "Size A is published. Size C should follow it, but doesn't. Tap the unlinked one.",
-      "graph": {"panel": "Inspector", 
+      "graph": {
+        "panel": "Inspector",
         "nodes": [
           {
             "id": "a",
@@ -235,12 +266,12 @@
       "id": "u9-14",
       "type": "home",
       "title": "Pulsing title",
-      "text": "Make a title breathe with an expression.",
+      "text": "Play to see it pulse.",
       "steps": [
-        "Add a Text+ node and type some words",
-        "Right-click the Size label, choose Expression",
-        "Enter sin(time/20)/2+.5",
-        "Press play and watch it pulse"
+        "On a clip, open the Fusion page",
+        "Deselect nodes, add Text+, and enter text",
+        "Choose Expression on Size and enter sin(time/20)/2+.5",
+        "MediaIn1 to viewer 1, Text+ to viewer 2"
       ]
     }
   ]

@@ -33,6 +33,12 @@
       "section": "Working in the Node Editor: Basic Node Setup of Blur/Glow",
       "lines": "88412-88416, 88706-88708",
       "facts": "Effect node output continues the tree by connecting to another 2D node or a Merge"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
     }
   ],
   "cards": [
@@ -40,7 +46,7 @@
       "id": "u6-01",
       "type": "concept",
       "title": "Blur node",
-      "text": "Blur softens the image. Blur Size sets the amount. The blue Effect Mask input limits the blur to inside a mask.",
+      "text": "Soften just the part that needs it. Blur Size sets the strength. A shape in the blue Effect Mask input limits where the blur shows.",
       "anim": {
         "kind": "scene",
         "blur": 4,
@@ -64,7 +70,7 @@
       "id": "u6-03",
       "type": "concept",
       "title": "Glow node",
-      "text": "Glow blurs the image, brightens it, then mixes it back over the original. Glow Size sets the spread. The Glow slider sets intensity.",
+      "text": "Give highlights a halo. Glow softens and brightens a copy, then blends it over the original. Glow Size sets the spread. Glow sets the intensity.",
       "anim": {
         "kind": "glow"
       }
@@ -102,7 +108,7 @@
       "id": "u6-06",
       "type": "concept",
       "title": "Color Corrector",
-      "text": "Color Corrector fixes colour inside Fusion. Range starts on Master, the whole image. Saturation 0 is gray; 1.0 changes nothing.",
+      "text": "Go grayscale with one slider. In Color Corrector, Saturation at 0 drains the color and 1.0 keeps it unchanged. Range starts at Master, which covers the whole image.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -128,7 +134,7 @@
       "id": "u6-08",
       "type": "concept",
       "title": "Order matters",
-      "text": "Nodes apply in the order they're attached. Sharp effect, then blur: both soften. Blur first, then the effect: it stays crisp.",
+      "text": "Keep an effect crisp by adding it after the blur. Put it before the blur and it softens along with the image.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -227,7 +233,7 @@
       "id": "u6-13",
       "type": "concept",
       "title": "Blur filters",
-      "text": "Blur's default filter is Fast Gaussian. Multi-box is another option for a smooth, ringing-free blur. Lock X/Y keeps both axes equal.",
+      "text": "Pick how the picture softens. Blur starts with Fast Gaussian. Try Multi-box for smooth blur without halos. Lock X/Y keeps both axes equal.",
       "anim": {
         "kind": "scene",
         "blur": 3,
@@ -237,13 +243,13 @@
     {
       "id": "u6-14",
       "type": "home",
-      "title": "Glow a title clip",
-      "text": "Blur, glow and colour in one chain.",
+      "title": "Soften a glow",
+      "text": "Compare two finishes.",
       "steps": [
-        "On the Fusion page, add Blur after MediaIn1",
-        "Add Glow after Blur; raise Glow slowly",
-        "Add Color Corrector; lower Saturation",
-        "Swap two nodes and compare the look"
+        "On a clip, open the Fusion page",
+        "Add Glow after MediaIn1 and raise Glow",
+        "Add Blur after Glow",
+        "Glow to viewer 1, Blur to viewer 2"
       ]
     }
   ]

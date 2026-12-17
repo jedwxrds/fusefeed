@@ -7,33 +7,45 @@
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Introduction: Switching Among Pages",
-      "facts": "Seven pages, buttons at the bottom, in workflow order"
+      "facts": "Seven pages, buttons at the bottom, in workflow order",
+      "lines": "1840-1848, 1860-1873"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Edit page: setting In and Out points while skimming",
-      "facts": "I and O set In and Out points"
+      "facts": "I and O set In and Out points",
+      "lines": "33575-33580"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Edit page: JKL playback controls",
-      "facts": "J backward, K stop, L forward; press L repeatedly to speed up"
+      "facts": "J backward, K stop, L forward; press L repeatedly to speed up",
+      "lines": "33142-33167"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Edit page: Splitting and Joining Clips",
-      "facts": "Timeline > Split Clip is Command-\\ (backslash); Timeline > Razor is Command-B; both split at the playhead; Command = Control on Windows"
+      "facts": "Timeline > Split Clip is Command-\\ (backslash); Timeline > Razor is Command-B; both split at the playhead; Command = Control on Windows",
+      "lines": "2969-2976, 37050-37056"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Inspector: Video panel, Transform group",
-      "facts": "Zoom X and Y blow the image up or shrink it"
+      "facts": "Zoom X and Y blow the image up or shrink it",
+      "lines": "35232-35239"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Fusion: Working on Single Clips in the Fusion Page",
       "page": 1264,
-      "facts": "Only the topmost visible clip is taken into Fusion"
+      "facts": "Only the topmost visible clip is taken into Fusion",
+      "lines": "56738-56745"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
     }
   ],
   "cards": [
@@ -41,7 +53,7 @@
       "id": "u0-01",
       "type": "concept",
       "title": "Seven pages",
-      "text": "Resolve is split into pages, with buttons along the bottom in workflow order: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver. You'll mostly live in Edit and Fusion.",
+      "text": "Know where to jump next. Resolve’s page buttons run along the bottom in workflow order: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver.",
       "anim": {
         "kind": "pages"
       }
@@ -65,7 +77,7 @@
       "id": "u0-03",
       "type": "concept",
       "title": "J K L",
-      "text": "J plays backwards. K stops. L plays forwards. Press L again to speed up. Great for finding the exact beat to cut on.",
+      "text": "Find the beat without dragging. J plays backward, K stops, and L plays forward. Tap L again to speed up.",
       "anim": {
         "kind": "keys",
         "keys": [
@@ -99,7 +111,8 @@
       "type": "spot",
       "title": "Wrong clip in Fusion",
       "text": "You clicked Fusion to edit the skate clip, but the title opened instead. Tap the cause.",
-      "graph": {"panel": "Timeline", 
+      "graph": {
+        "panel": "Timeline",
         "nodes": [
           {
             "id": "v2",
@@ -168,12 +181,12 @@
       "id": "u0-08",
       "type": "home",
       "title": "Mini edit",
-      "text": "Three clips, one tiny edit.",
+      "text": "Cut three clips.",
       "steps": [
         "Mark In and Out with I and O",
-        "Drop three clips on the timeline",
-        "Split one with Cmd/Ctrl + \\",
-        "Zoom one shot in the Inspector"
+        "Add three clips and adjust Inspector Zoom",
+        "Park on that clip and open the Fusion page",
+        "MediaIn1 to viewer 1, MediaOut1 to viewer 2"
       ]
     }
   ]

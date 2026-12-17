@@ -31,8 +31,8 @@ async function touchDrag(page, sel, dx, dy) {
 }
 
 async function skillCheck(page, pick) {
-  await page.waitForSelector('#skip, .check [data-k]');
-  if (await page.locator('#skip').count()) await page.locator('#skip').tap();
+  await page.waitForSelector('#next, .check [data-k]');
+  if (await page.locator('.intro #next').count()) { await page.locator('.intro #next').tap(); await page.waitForTimeout(300); }
   for (const q of qs) {
     const k = pick(q);
     await page.locator(`.check [data-k="${k}"]`).tap();

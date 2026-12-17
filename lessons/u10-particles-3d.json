@@ -63,6 +63,12 @@
       "section": "3D Compositing Basics: Camera3D (Chapter 85)",
       "lines": "77806-77811",
       "facts": "Camera3D is a virtual camera through which the 3D environment is viewed; usually connected via a Merge3D"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected."
     }
   ],
   "cards": [
@@ -70,7 +76,7 @@
       "id": "u10-01",
       "type": "concept",
       "title": "Particle systems",
-      "text": "Particles are many small elements made by rules: sparks, dust, smoke, leaves. Fusion builds them with nodes whose names start with a p.",
+      "text": "Make sparks, dust, or smoke from many small elements. Particle nodes use rules to generate and move them.",
       "anim": {
         "kind": "particles"
       }
@@ -79,7 +85,7 @@
       "id": "u10-02",
       "type": "concept",
       "title": "pEmitter to pRender",
-      "text": "pEmitter makes the particles. It can't show an image by itself. Add a pRender after it to see them.",
+      "text": "Turn particles into something you can see. pEmitter creates the particles. Connect it to pRender to see the result.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -121,7 +127,7 @@
       "id": "u10-05",
       "type": "concept",
       "title": "Number and Lifespan",
-      "text": "On pEmitter, Number sets new particles per frame. Lifespan sets how long each lives; the default is 100 frames.",
+      "text": "Make a trail linger. Lifespan sets how long each particle lasts and starts at 100 frames. Number sets how many pEmitter adds per frame.",
       "anim": {
         "kind": "particles"
       }
@@ -143,7 +149,7 @@
       "id": "u10-07",
       "type": "concept",
       "title": "3D nodes",
-      "text": "Shape3D makes primitive shapes. Camera3D is your virtual camera. Merge3D is the stage that gathers shapes, lights and camera together.",
+      "text": "Build a stage for a virtual camera. Shape3D makes geometry, Camera3D frames it, and Merge3D gathers shapes, lights, and cameras into one scene.",
       "anim": {
         "kind": "cube"
       }
@@ -164,7 +170,7 @@
       "id": "u10-09",
       "type": "concept",
       "title": "Why Renderer3D",
-      "text": "3D scenes can't plug into 2D nodes like Blur or Merge. A Renderer3D at the end turns the scene into a normal 2D image.",
+      "text": "Turn a 3D scene into an image you can blur. Feed it through Renderer3D first, then connect the 2D output to Blur or Merge.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -260,13 +266,13 @@
     {
       "id": "u10-13",
       "type": "home",
-      "title": "Sparks and a cube",
-      "text": "Try both on the Fusion page.",
+      "title": "Sparks and a shape",
+      "text": "Compare particles and geometry.",
       "steps": [
-        "Click pEmitter, pMerge, pRender on the toolbar",
-        "View pRender; set pEmitter Velocity to 0.1",
-        "Click the 3D toolbar nodes, left to right",
-        "View Renderer3D to see the 2D image"
+        "On a clip, open the Fusion page",
+        "Connect pEmitter to pRender in 2D mode",
+        "Connect Shape3D to Renderer3D",
+        "pRender to viewer 1, Renderer3D to viewer 2"
       ]
     }
   ]

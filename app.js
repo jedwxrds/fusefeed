@@ -1,4 +1,4 @@
-import { scoreSkillCheck, planUnits, feedUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, addDays, TOPICS, DAILY_GOAL } from './logic.js';
+import { scoreSkillCheck, planUnits, feedUnits, buildQueue, dueMistakeIds, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, addDays, TOPICS, DAILY_GOAL } from './logic.js';
 
 const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
@@ -68,10 +68,13 @@ function fit(root = document) {
   root.querySelectorAll('.visual > .anim').forEach((a) => {
     const vis = a.parentElement;
     a.style.zoom = 1;
-    const others = [...vis.children].filter((x) => x !== a).reduce((h, x) => h + x.offsetHeight + 8, 0);
-    const room = vis.clientHeight - parseFloat(getComputedStyle(vis).paddingTop) - others - 4;
-    const z = Math.min((vis.clientWidth - 4) / Math.max(a.offsetWidth, a.scrollWidth), room / a.offsetHeight, 1.5);
-    if (Math.abs(z - 1) > 0.05) a.style.zoom = Math.max(z, 0.5).toFixed(2);
+    const visualStyle = getComputedStyle(vis);
+    const gap = parseFloat(visualStyle.rowGap) || 0;
+    const others = [...vis.children].filter((x) => x !== a).reduce((h, x) => h + x.offsetHeight + gap, 0);
+    const room = vis.clientHeight - parseFloat(visualStyle.paddingTop) - parseFloat(visualStyle.paddingBottom) - others - 4;
+    const width = vis.clientWidth - parseFloat(visualStyle.paddingLeft) - parseFloat(visualStyle.paddingRight);
+    const z = Math.min((width - 4) / Math.max(a.offsetWidth, a.scrollWidth), room / a.offsetHeight, 1.5);
+    if (z < 1 || z > 1.05) a.style.zoom = Math.max(z, 0.5).toFixed(2);
   });
 }
 addEventListener('resize', () => fit());
@@ -86,16 +89,15 @@ function streakNews(st) {
 // One count per card the learner actually finished (answered, or tapped "Got it").
 const engaged = new Set(); // cards really answered or tapped through this session
 function tally(el) {
-  if (el.dataset.tallied) return;
+  if (!el.dataset.id || el.dataset.tallied) return;
   el.dataset.tallied = 1;
-  if (el.dataset.id) engaged.add(el.dataset.id);
+  engaged.add(el.dataset.id);
   const before = todayCount();
   state = countToday(state, today());
   save();
   drawStreak();
   if (before < DAILY_GOAL && todayCount() === DAILY_GOAL) {
-    toast(`<span class="ring big" style="--p:1"></span><div><b>Daily goal hit!</b><br>${state.streak?.count ?? 1}-day streak. One more?</div>`, true);
-    document.querySelector('header')?.classList.add('goalburst');
+    insertGoalCard(el);
   }
 }
 
@@ -135,8 +137,9 @@ function graphSVG(g, tappable) {
   }).join('');
   // Frame the drawing tightly so every graph is centred and drawn at the same scale.
   const xs = g.nodes.flatMap((n) => [n.x, n.x + (n.w ?? 80)]), ys = g.nodes.flatMap((n) => [n.y, n.y + 40]);
+  const side = g.panel || g.ports?.length ? 26 : 10;
   const top = g.panel ? 56 : 26;
-  const x0 = Math.min(...xs) - 26, y0 = Math.min(...ys) - top, w = Math.max(...xs) - x0 + 26, h = Math.max(...ys) - y0 + 26;
+  const x0 = Math.min(...xs) - side, y0 = Math.min(...ys) - top, w = Math.max(...xs) - x0 + side, h = Math.max(...ys) - y0 + 26;
   // Items with no links (timeline clips, keyframes, Inspector fields) sit inside a labelled panel, not loose on the card.
   const panel = g.panel ? `<rect class="panel" x="${x0 + 6}" y="${y0 + 6}" width="${w - 12}" height="${h - 12}" rx="14"/><text class="panelname" x="${x0 + 22}" y="${y0 + 32}">${esc(g.panel)}</text>` : '';
   return `<svg class="graph" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="${esc(g.panel ?? 'Node graph')}">${panel}${links}${nodes}</svg>`;
@@ -165,7 +168,7 @@ function anim(a, v = 0) {
       const n = a.nodes.length, w = n > 3 ? 66 : 84, gap = (300 - w * n) / (n + 1);
       const xs = a.nodes.map((_, i) => gap + i * (w + gap));
       const lines = xs.slice(1).map((x, i) => `<path d="M${xs[i] + w},40 H${x}"/>`).join('');
-      const svg = `<svg class="graph flow" viewBox="0 0 300 80" role="img" aria-label="${esc(a.nodes.join(' to '))}">${lines}<circle class="rider" r="6" style="offset-path:path('M${xs[0] + w},40 H${xs.at(-1)}');animation-duration:${n * 0.8}s"/>${a.nodes.map((t, i) => node(t, xs[i], 20, w, 'lit', `--i:${i};--n:${n};--nf:${n > 3 ? 10.5 : 12}px`)).join('')}</svg>`;
+      const svg = `<svg class="graph flow" viewBox="${gap - 4} 14 ${300 - 2 * gap + 8} 52" role="img" aria-label="${esc(a.nodes.join(' to '))}">${lines}<circle class="rider" r="6" style="offset-path:path('M${xs[0] + w},40 H${xs.at(-1)}');animation-duration:${n * 0.8}s"/>${a.nodes.map((t, i) => node(t, xs[i], 20, w, 'lit', `--i:${i};--n:${n};--nf:${n > 3 ? 10.5 : 12}px`)).join('')}</svg>`;
       return `<div class="anim flowbox${st}">${svg}${a.scene ? scene({ v, cls: a.blur ? 'pulseblur' : '', badge: `<span class="badge on">${esc(a.badge ?? '')}</span>` }) : ''}</div>`;
     }
     case 'stack': return `<div class="anim stack"><div class="tl">${a.tracks.map((t, i) => `<div class="track ${i ? 'dim' : 'top'}"><span>${esc(t)}</span></div>`).join('')}<i class="ph"></i><small class="phl">Playhead</small></div>
@@ -207,34 +210,27 @@ function anim(a, v = 0) {
 
 /* ---------- First-run intro ---------- */
 
+function skipTest() {
+  state.introDone = true;
+  state.skill = scoreSkillCheck(skill.questions, {});
+  state.skippedTest = true;
+  save();
+  show('feed');
+}
+
+function orderedUnits() {
+  const order = feedUnits(units, state.skill);
+  return state.skippedTest ? [...order.filter((u) => u.id !== 'u0'), ...order.filter((u) => u.id === 'u0')] : order;
+}
+
 function drawIntro() {
-  const slides = [
-    ['Make edits that pop', 'Punch-in zooms, titles, glows. Learn the Fusion tricks behind them, one swipe at a time.', scene({ v: 1, cls: 'xf hero', title: true })],
-    ['Learn by doing', 'Connect nodes, drag sliders and spot mistakes. All on your phone, no Resolve needed.', anim({ kind: 'flow', nodes: ['MediaIn1', 'Blur1', 'MediaOut1'], scene: true, blur: true, badge: 'Live preview' }, 2)],
-    ['Start at your level', 'A 2-minute skill check skips what you already know.', '<div class="art-check"><i></i><i></i><i></i><i></i><i></i></div>'],
-  ];
-  let i = 0;
-  const finish = () => { state.introDone = true; save(); drawSkillCheck(); };
-  const step = () => {
-    const [h, p, art] = slides[i];
-    view.innerHTML = `<section class="check intro"><div class="checktop"><p class="kicker"><span>Welcome to FuseFeed</span><span class="where">${i + 1}/${slides.length}</span></p>
-      <div class="dots">${slides.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div></div>
-      <div class="art" aria-hidden="true">${art}</div>
-      <div><h2 class="big">${h}</h2><p class="text">${p}</p></div>
-      <div class="choices"><button class="go" id="next">${i < slides.length - 1 ? 'Next' : 'Start skill check'}</button>
-      <button class="ghost" id="skip">${i < slides.length - 1 ? 'Skip intro' : 'Skip check, start from the beginning'}</button></div></section>`;
-    document.getElementById('next').onclick = () => (++i < slides.length ? step() : finish());
-    document.getElementById('skip').onclick = () => {
-      if (i < slides.length - 1) return finish();
-      // No check: treat every topic as new, so the feed starts at Basics.
-      state.introDone = true;
-      state.skill = scoreSkillCheck(skill.questions, {});
-      state.checkedOn = today();
-      save();
-      show('feed');
-    };
-  };
-  step();
+  view.innerHTML = `<section class="check intro"><div class="checktop"><p class="kicker">Welcome to FuseFeed</p></div>
+    <div class="art" aria-hidden="true">${scene({ v: 1, cls: 'xf hero', title: true })}</div>
+    <div><h2 class="big">Learn Fusion by doing</h2><p class="text">Connect nodes, drag sliders and spot mistakes. Take the skill check to find your starting point.</p></div>
+    <div class="choices"><button class="go" id="next">Start skill check</button>
+    <button class="ghost" id="skip">Skip test</button></div></section>`;
+  document.getElementById('next').onclick = () => { state.introDone = true; save(); drawSkillCheck(); };
+  document.getElementById('skip').onclick = skipTest;
 }
 
 /* ---------- Skill check ---------- */
@@ -250,7 +246,8 @@ function drawSkillCheck() {
       <div class="dots">${qs.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div>
       <h2>${esc(q.q)}</h2></div><div class="visual">${anim(q.anim, i % 3)}</div>
       <div class="choices">${shuffle(q.choices.map((c, k) => k)).map((k) => `<button data-k="${k}">${esc(q.choices[k])}</button>`).join('')}
-      <button data-k="unsure" class="unsure">Not sure</button></div></section>`;
+      <button data-k="unsure" class="unsure">Not sure</button><button class="ghost" id="skip">Skip test</button></div></section>`;
+    document.getElementById('skip').onclick = () => { clearTimeout(timer); skipTest(); };
     view.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
       // A second tap while the answer is showing just moves on, so fast taps are never lost.
       if (view.querySelector('.picked')) { clearTimeout(timer); i++; return step(); }
@@ -258,10 +255,11 @@ function drawSkillCheck() {
       answers[q.id] = b.dataset.k === 'unsure' ? 'unsure' : +b.dataset.k;
       view.querySelector(`[data-k="${q.answer}"]`).classList.add('right');
       if (answers[q.id] !== q.answer && b.dataset.k !== 'unsure') b.classList.add('wrong');
-      timer = setTimeout(() => { i++; step(); }, 650);
+      timer = setTimeout(() => { if (b.isConnected) { i++; step(); } }, 650);
     });
   };
   const finish = () => {
+    delete state.skippedTest;
     state.skill = scoreSkillCheck(qs, answers);
     state.checkedOn = today();
     save();
@@ -294,7 +292,7 @@ function drawSkillCheck() {
 let queue = [], rendered = 0, batch = [], io;
 
 function drawFeed() {
-  queue = focus ? fixRuns(focus.cards) : buildQueue(feedUnits(units, state.skill), state, today());
+  queue = focus ? fixRuns(focus.cards) : buildQueue(orderedUnits(), state, today());
   rendered = 0; batch = [];
   view.innerHTML = `${focus ? `<div class="focusbar"><span>Studying ${esc(unitName(focus))}</span><button id="exitfocus">Exit</button></div>` : ''}<div class="feed ${focus ? 'withbar' : ''}" id="feed"></div>`;
   document.getElementById('exitfocus')?.addEventListener('click', () => { focus = null; drawFeed(); });
@@ -305,7 +303,7 @@ function drawFeed() {
     if (+el.dataset.qi > 0) document.querySelector('.toast:not(.sticky)')?.remove();
     if (el.dataset.passive && !el.dataset.done) setTimeout(() => {
       const r = el.getBoundingClientRect();
-      if (!el.dataset.done && r.top > -r.height * 0.4 && r.top < r.height * 0.4) { el.dataset.done = 1; done(el, true); }
+      if (el.isConnected && !el.dataset.done && r.top > -r.height * 0.4 && r.top < r.height * 0.4) { el.dataset.done = 1; done(el, true); }
     }, 2000);
     const prev = el.previousElementSibling;
     if (prev?.dataset.id && !prev.dataset.done && !state.seen?.[prev.dataset.id] && !state.shown?.[prev.dataset.id]) { state.shown = { ...state.shown, [prev.dataset.id]: true }; save(); }
@@ -379,8 +377,8 @@ function appendUnitDone(u) {
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
     o.disconnect();
-    const seen = u.cards.filter((c) => state.seen?.[c.id]).length, prac = u.cards.filter((c) => state.mistakes?.[c.id]).length;
-    el.querySelector('.donecount').innerHTML = `<b>${seen}/${u.cards.length}</b> cards done${prac ? ` · <b>${prac}</b> to practise later` : ''}`;
+    const seen = u.cards.filter((c) => state.seen?.[c.id]).length, prac = dueMistakeIds(u.cards.map((c) => c.id), state, today()).length;
+    el.querySelector('.donecount').innerHTML = `<b>${seen}/${u.cards.length}</b> cards done${prac ? ` · <b>${prac}</b> to practise` : ''}`;
     if (seen < u.cards.length) {
       el.classList.add('partial');
       el.querySelector('.kicker span').textContent = 'End of unit';
@@ -390,6 +388,26 @@ function appendUnitDone(u) {
     }
   }, { threshold: 0.6 }).observe(el);
   document.getElementById('feed').append(el);
+}
+
+function insertGoalCard(after) {
+  const el = document.createElement('section');
+  el.className = 'card t-stop unitdone';
+  el.innerHTML = `<div class="top"><h2 class="big">Daily goal reached!</h2></div>
+    <div class="visual"><div class="trophy" aria-hidden="true">★</div><p class="donecount"><b>${DAILY_GOAL}</b> cards today</p></div>
+    <div class="bottom"><button class="ghost" data-act="progress">See my progress</button></div>`;
+  el.querySelector('[data-act]').onclick = () => show('progress');
+  el.querySelector('.bottom').append(nextButton(el, 'Keep going'));
+  unlock(el);
+  after.after(el);
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!reduced()) el.querySelector('.trophy').animate(
+      [{ transform: 'scale(.8)', opacity: .6 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 380, easing: 'ease-out' },
+    );
+  }, { threshold: 0.6 }).observe(el);
 }
 
 function nextButton(el, label) {
@@ -478,7 +496,12 @@ function feedback(el, kind, title, why, { final = true } = {}) {
   // Final feedback never covers content: a quiz shows it in place of its picture (the choices stay marked);
   // other cards swap their finished controls for it.
   if (el.classList.contains('t-quiz')) { f.classList.add('hero'); el.querySelector('.visual').append(f); }
-  else { el.querySelector('.controls').style.visibility = 'hidden'; f.classList.add('inline'); bot.prepend(f); }
+  else {
+    el.querySelector('.controls').style.visibility = 'hidden';
+    f.classList.add('inline');
+    if (el.classList.contains('t-tweak')) Object.assign(f.style, { position: 'absolute', inset: '0 0 auto' });
+    bot.prepend(f);
+  }
   requestAnimationFrame(() => {
     fit(el);
     // Still no room for the feedback on a short phone: drop the viewer, then the diagram, never the words.
@@ -496,7 +519,24 @@ function feedback(el, kind, title, why, { final = true } = {}) {
 const cheer = (el) => CHEERS[+el.dataset.qi % CHEERS.length];
 
 const RENDER = {
-  concept(el, c, vis) { el.dataset.passive = 1; vis.innerHTML = anim(c.anim, variant(c.id)); unlock(el); },
+  concept(el, c, vis, bot) {
+    el.dataset.passive = 1;
+    vis.innerHTML = anim(c.anim, variant(c.id));
+    const clip = vis.querySelector('.scene .clip');
+    if (c.id === 'u1-01' && clip) {
+      bot.innerHTML = '<button class="ghost" aria-pressed="false">Preview output</button>';
+      const button = bot.querySelector('button');
+      vis.querySelector('.scene .badge')?.remove();
+      clip.style.opacity = '0';
+      button.onclick = () => {
+        const showOutput = button.getAttribute('aria-pressed') === 'false';
+        button.setAttribute('aria-pressed', showOutput);
+        clip.style.opacity = showOutput ? '1' : '0';
+      };
+      vis.insertAdjacentHTML('beforeend', SIMPLIFIED);
+    }
+    unlock(el);
+  },
 
   quiz(el, c, vis, bot) {
     vis.insertAdjacentHTML('beforeend', anim(c.anim ?? TOPIC_ANIM[unitOf.get(c.id).u.id], variant(c.id)));
@@ -571,10 +611,11 @@ const RENDER = {
   tweak(el, c, vis, bot) {
     // Practice rounds get a fresh target, so it's the skill being practised, not a remembered number.
     if (c.review) c = { ...c, target: freshTarget(c) };
-    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours <span class="meter match" aria-hidden="true"><b></b></span><em class="hint" role="status"></em></figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${simplified(c)}`;
-    bot.innerHTML = `<div class="slider noswipe"><label for="s-${c.id}"><span>${esc(PARAM_LABEL[c.param])}</span><output>${c.start}</output></label>
+    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours <span class="meter match" aria-hidden="true"><b></b></span><span class="hint" role="status" style="opacity:1;color:inherit">Match</span></figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${simplified(c)}`;
+    bot.innerHTML = `<div class="slider noswipe"><label for="s-${c.id}"><span>${esc(TWEAK_LABEL[c.id] ?? PARAM_LABEL[c.param])}</span><output>${c.start}</output></label>
       <input id="s-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.start}"></div><button class="go check">Check match</button>`;
     const input = bot.querySelector('input'), out = bot.querySelector('output'), mine = vis.querySelector('.mine'), meter = vis.querySelector('.match');
+    const match = vis.querySelector('[role="status"]');
     let missed = false, raf = 0;
     const close = () => Math.abs(+input.value - c.target) <= c.tol;
     const sync = () => {
@@ -584,26 +625,25 @@ const RENDER = {
       meter.querySelector('b').style.width = `${m * 100}%`;
       meter.classList.toggle('near', close());
       mine.classList.toggle('near', close());
+      match.textContent = close() ? 'Match: close' : 'Match';
     };
     input.oninput = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); };
     sync();
     const check = bot.querySelector('.check');
     check.onclick = () => {
       if (el.dataset.done) return;
+      cancelAnimationFrame(raf);
+      sync();
       if (close()) {
         el.dataset.done = 1;
         input.disabled = true;
-        vis.querySelector('.hint').textContent = '';
+        match.textContent = 'Matched';
         const exact = +input.value === c.target;
         feedback(el, 'ok', exact ? cheer(el) : 'Close enough.', `${exact ? '' : `You had ${input.value}. `}Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
         done(el, !missed);
       } else {
         missed = true;
-        // The hint sits by your preview, so nothing covers the picture you're comparing.
-        const h = vis.querySelector('.hint');
-        const up = +input.value < c.target ? 'higher ↑' : 'lower ↓';
-        h.textContent = Math.abs(+input.value - c.target) > c.tol * 3 ? `Go ${up}` : `A bit ${up}`;
-        h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
+        match.textContent = +input.value < c.target ? 'Go higher ↑' : 'Go lower ↓';
       }
     };
   },
@@ -628,7 +668,42 @@ function freshTarget(c) {
 const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth', glow: 'Glow', opacity: 'Opacity' };
 const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.' };
 
+const TWEAK_LABEL = { 'u8-10': 'X Offset', 'u9-06': 'Center X', 'u10-06': 'Particle Size' };
+
+function tweakDiagram(c, v) {
+  if (c.id === 'u8-10') {
+    const x = (v - .5) * 92;
+    return `<path d="M76 66 L164 34" stroke="var(--mute)" stroke-dasharray="4 5"/>
+      <g transform="translate(120 50)">
+        ${reduced() ? '' : '<animateTransform attributeName="transform" type="translate" values="76 66;164 34;76 66" dur="3s" repeatCount="indefinite"/>'}
+        <circle r="5" fill="var(--cyan)"/><path d="M0 0 H${x}" stroke="var(--lime)"/>
+        <rect x="${x - 13}" y="-13" width="26" height="26" rx="3" fill="none" stroke="var(--lime)" stroke-width="2"/>
+      </g>`;
+  }
+  if (c.id === 'u9-06') {
+    const x = 16 + 208 * v;
+    return `<rect x="161.6" y="22" width="41.6" height="45" fill="var(--cyan)" opacity=".2"/>
+      <path d="M16 49 H224" stroke="var(--mute)" stroke-width="2"/>
+      <circle cx="${x}" cy="49" r="7" fill="var(--lime)"/>
+      <g fill="var(--soft)" font-size="12" text-anchor="middle"><text x="162" y="85">0.70</text><text x="203" y="85">0.90</text></g>`;
+  }
+  if (c.id === 'u10-06') {
+    return Array.from({ length: 18 }, (_, i) => {
+      const x = 32 + (i * 47) % 180, y = 18 + (i * 29) % 66;
+      return `<circle cx="${x}" cy="${y}" r="${v * (1.4 + i % 3 * .45)}" fill="${i % 2 ? 'var(--cyan)' : 'var(--lime)'}"/>`;
+    }).join('');
+  }
+  if (c.id === 'u11-06') {
+    return `<g style="filter:blur(${v / 2}px)" fill="var(--cyan)">
+      <rect x="48" y="24" width="144" height="52" rx="7"/><path d="M70 60 L95 36 L117 56 L143 32 L170 60 Z" fill="var(--panel)"/>
+    </g>`;
+  }
+  return '';
+}
+
 function tweakView(c, v) {
+  const diagram = tweakDiagram(c, v);
+  if (diagram) return `<div class="scene"><svg viewBox="0 0 240 100" width="100%" height="100%" aria-hidden="true">${diagram}</svg></div>`;
   if (c.param === 'ease') return curveSVG('smooth', v, true);
   const t = c.subject === 'title' || c.param === 'glow';
   return scene({
@@ -674,7 +749,7 @@ function drawProgress() {
     const tag = !cs.length ? 'Coming soon' : known ? `Tested out · ${pct}% mastered` : `${pct}% mastered`;
     return `<li class="${cs.length ? '' : 'soon'}"><span>${TOPIC_LABEL[t]}</span><i class="meter"><b style="width:${pct}%"></b></i><em>${tag}</em></li>`;
   }).join('');
-  const order = feedUnits(units, state.skill);
+  const order = orderedUnits();
   // "Up next" is the unit the feed will actually serve next.
   const nextCard = buildQueue(order, state, today()).find((c) => !c.review);
   const current = nextCard && unitOf.get(nextCard.id).u;
@@ -686,7 +761,7 @@ function drawProgress() {
   }).join('');
   const all = new Map(units.flatMap((u) => u.cards.map((c) => [c.id, c])));
   const saved = (state.saved ?? []).filter((id) => all.has(id));
-  const reviews = Object.keys(state.mistakes ?? {}).filter((id) => all.has(id));
+  const reviews = dueMistakeIds(all.keys(), state, today());
   const t = todayCount();
   view.innerHTML = `<section class="progress">
     <div class="stats"><div class="stat"><b>${state.streak?.count ?? 0}</b><span>day streak${state.streak?.rest ? ` · ${state.streak.rest} rest day${state.streak.rest > 1 ? 's' : ''}` : ''}</span></div>

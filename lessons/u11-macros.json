@@ -45,6 +45,18 @@
       "section": "Node Groups, Macros, and Fusion Templates: Groups (Chapter 68)",
       "lines": "61145-61170, 61228-61250",
       "facts": "Groups are containers holding multiple nodes like a folder; right-click selected nodes and choose Group; save a group with Settings > Save As"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
+      "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
+      "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Creating Macros / Blur and Color Corrector",
+      "lines": "61277-61305, 88396-88416, 90369-90376",
+      "facts": "The Macro Editor example bundles Blur and Color Corrector. Use the nodes in a connected chain."
     }
   ],
   "cards": [
@@ -52,7 +64,7 @@
       "id": "u11-01",
       "type": "concept",
       "title": "What is a macro?",
-      "text": "A macro bundles several nodes into one self-contained node. You choose which controls it shows, so it's tidier and easy to reuse.",
+      "text": "Reuse a whole effect as one node. A macro bundles the nodes and lets you choose which controls to show.",
       "anim": {
         "kind": "macro"
       }
@@ -61,7 +73,7 @@
       "id": "u11-02",
       "type": "concept",
       "title": "Create Macro",
-      "text": "Select connected nodes. Right-click one and choose Macro > Create Macro. The Macro Editor opens, listing your nodes.",
+      "text": "Package an effect you’ve built. Select its connected nodes, right-click one, and choose Macro > Create Macro. The Macro Editor lists the selected nodes.",
       "anim": {
         "kind": "macro"
       }
@@ -103,7 +115,7 @@
       "id": "u11-05",
       "type": "concept",
       "title": "Choose controls",
-      "text": "Tick only controls you want shown. Those appear in the Inspector when the macro is selected. Connected inputs and outputs are already ticked.",
+      "text": "Give your effect a short set of controls. Tick the ones you want in the macro’s Inspector. Connected inputs and outputs are already ticked.",
       "anim": {
         "kind": "slider"
       }
@@ -125,7 +137,7 @@
       "id": "u11-07",
       "type": "concept",
       "title": "Save to Tools",
-      "text": "After Close, click Yes and save the macro in your Fusion Macros folder. It then shows in the Effects Library under Tools > Macros.",
+      "text": "Find your effect again in the Effects Library. After Close, click Yes and save in Fusion/Macros. It appears under Tools > Macros.",
       "anim": {
         "kind": "macro"
       }
@@ -134,7 +146,7 @@
       "id": "u11-08",
       "type": "concept",
       "title": "Title templates",
-      "text": "Save a title macro in Fusion/Templates/Edit/Titles. Leave out MediaIn and MediaOut. Restart Resolve; it appears in the Edit page under Fusion Titles.",
+      "text": "Use your custom title on the Edit page. Leave out MediaIn and MediaOut, save the macro in Fusion/Templates/Edit/Titles, then restart Resolve. Look under Fusion Titles.",
       "anim": {
         "kind": "result"
       }
@@ -155,7 +167,7 @@
       "id": "u11-10",
       "type": "concept",
       "title": "Groups vs macros",
-      "text": "A group is a quick folder for nodes, made with right-click, Group. A macro takes longer to build but is easier to reuse in other comps.",
+      "text": "Tidy a busy graph in one move. Select nodes, right-click, and choose Group. For an effect you’ll use across compositions, save a macro.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -228,12 +240,12 @@
       "id": "u11-13",
       "type": "home",
       "title": "Your first macro",
-      "text": "Build and save one on the Fusion page.",
+      "text": "Bundle two effects.",
       "steps": [
-        "Select a Blur and Color Corrector node",
-        "Right-click, Macro > Create Macro",
-        "Name it, tick two controls, click Close",
-        "Save it, then find it under Tools > Macros"
+        "On a clip, open the Fusion page",
+        "Add Blur then Color Corrector",
+        "Blur to viewer 1, Color Corrector to viewer 2",
+        "Select both. Choose Macro > Create Macro and save"
       ]
     }
   ]
