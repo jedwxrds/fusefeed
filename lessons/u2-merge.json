@@ -39,6 +39,12 @@
       "section": "Creating Text Using the Text+ Node",
       "lines": "72936-72952",
       "facts": "Text+ generates 2D titles and can connect to a Merge’s Foreground."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Disconnecting and Reconnecting Nodes",
+      "lines": "73028-73035",
+      "facts": "The Text+ node instance is named Text1 and connects to the Merge foreground."
     }
   ],
   "cards": [
@@ -61,7 +67,7 @@
       "id": "u2-02",
       "type": "concept",
       "title": "Meet Merge",
-      "text": "Put one image on top of another. Merge takes the bottom image in Background (orange) and the top image in Foreground (green). Background also sets the output size.",
+      "text": "Layer a title over footage. Feed the clip into Merge’s orange Background and Text+ into green Foreground. The bottom image sets the output size.",
       "anim": {
         "kind": "merge"
       }
@@ -69,7 +75,7 @@
     {
       "id": "u2-03",
       "type": "quiz",
-      "q": "A small logo over a full-screen shot gives you a logo-sized output. Which layer belongs in Background?",
+      "q": "You connect a small logo and a full-screen shot to Merge. The output shrinks to logo size. What belongs in Background?",
       "choices": [
         "The full-screen shot",
         "The logo",
@@ -86,7 +92,7 @@
       "id": "u2-04",
       "type": "puzzle",
       "title": "Title over clip",
-      "text": "Put your title on top of the clip. Fill Background first, then Foreground.",
+      "text": "Build the composite from the bottom up. Lay down the clip, then add the title.",
       "slots": [
         "Background",
         "Foreground"
@@ -115,20 +121,20 @@
       "id": "u2-06",
       "type": "spot",
       "title": "Title hiding",
-      "text": "Your title vanished behind the clip. Tap a connection that's wrong.",
+      "text": "The clip covers your title. Tap the connection that places the clip on top.",
       "graph": {
         "nodes": [
           {
             "id": "in",
             "label": "MediaIn1",
             "x": 10,
-            "y": 40
+            "y": 145
           },
           {
             "id": "txt",
             "label": "Text1",
             "x": 10,
-            "y": 140
+            "y": 30
           },
           {
             "id": "mrg",
@@ -150,11 +156,8 @@
           }
         ]
       },
-      "answer": [
-        "l:0",
-        "l:1"
-      ],
-      "why": "The clip is in Foreground, so it covers the title. Swap the two inputs."
+      "answer": "l:0",
+      "why": "The clip feeds Foreground. Swap the inputs so the title sits on top."
     },
     {
       "id": "u2-07",

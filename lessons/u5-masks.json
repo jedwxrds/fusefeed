@@ -51,6 +51,24 @@
       "section": "Blur Nodes: Blur",
       "lines": "88396-88416",
       "facts": "Blur softens the input image and accepts a mask on its blue Effect Mask input."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Mask Inputs on Other Nodes / Ellipse Mask",
+      "lines": "73700-73707, 101564-101566, 101591-101599",
+      "facts": "With Blur selected and its Effect Mask input open, adding Ellipse wires it automatically. Use the onscreen center control to position the circle."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Ellipse Mask / Show View Controls",
+      "lines": "101589-101603",
+      "facts": "Show View Controls toggles onscreen controls. Level changes mask transparency."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Using the Tracker Node / Connecting to Tracker Position",
+      "lines": "76282-76288",
+      "facts": "An Ellipse mask instance is named Ellipse1."
     }
   ],
   "cards": [
@@ -77,41 +95,49 @@
     {
       "id": "u5-03",
       "type": "quiz",
-      "q": "What does a mask node create?",
+      "q": "You want the shot visible everywhere but softened only in one corner. What should the mask describe?",
       "choices": [
-        "A single-channel image",
-        "A full colour clip",
-        "A 3D box"
+        "Where Blur takes effect",
+        "Which frame plays",
+        "The shot’s new color"
       ],
       "answer": 0,
-      "why": "Masks make one channel, not a full RGBA image."
+      "why": "The shape limits the blur while the rest stays sharp.",
+      "anim": {
+        "kind": "mask",
+        "effect": true
+      }
     },
     {
       "id": "u5-04",
       "type": "concept",
       "title": "Effect Mask input",
-      "text": "Keep an effect where you want it. Connect a mask to a node’s blue Effect Mask input to choose which parts of the image change.",
+      "text": "Limit Blur to a circle. Select Blur with its blue Effect Mask input empty, then add Ellipse. Fusion connects the shape to that input.",
       "anim": {
-        "kind": "merge",
-        "mask": true
+        "kind": "mask",
+        "effect": true
       }
     },
     {
       "id": "u5-05",
       "type": "puzzle",
       "title": "Mask a blur",
-      "text": "Blur only part of the clip. Put the nodes in order.",
+      "text": "Blur is already in the clip path. Its blue input is empty. Build a circular blur, then move it onto the area to soften.",
       "nodes": [
-        "Blur",
-        "MediaIn",
-        "MediaOut"
+        "Move the circle",
+        "Add Ellipse",
+        "Select Blur"
       ],
       "answer": [
-        "MediaIn",
-        "Blur",
-        "MediaOut"
+        "Select Blur",
+        "Add Ellipse",
+        "Move the circle"
       ],
-      "preview": "chain"
+      "preview": "steps",
+      "anim": {
+        "kind": "mask",
+        "effect": true
+      }
     },
     {
       "id": "u5-06",
@@ -160,7 +186,7 @@
       "id": "u5-07",
       "type": "concept",
       "title": "Ellipse mask",
-      "text": "Stretch a circle into an oval. Ellipse starts round. Adjust its width and height separately, then change the angle to tilt it.",
+      "text": "Use Ellipse for a circle or oval. Adjust width and height to stretch it. For straight edges and corners, use Rectangle.",
       "anim": {
         "kind": "mask",
         "shape": "circle"
@@ -169,14 +195,18 @@
     {
       "id": "u5-08",
       "type": "quiz",
-      "q": "Which mask suits a box-shaped area?",
+      "q": "Only the windowpane needs treatment. Which mask fits its four straight edges?",
       "choices": [
         "Rectangle",
         "Ellipse",
-        "Wand"
+        "No mask"
       ],
       "answer": 0,
-      "why": "Rectangle makes square or box masks. Ellipse is round."
+      "why": "Rectangle makes square or box masks. Ellipse is round.",
+      "anim": {
+        "kind": "mask",
+        "shape": "rect"
+      }
     },
     {
       "id": "u5-09",

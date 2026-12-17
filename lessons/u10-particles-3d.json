@@ -105,13 +105,16 @@
         "pRender"
       ],
       "answer": 2,
-      "why": "pEmitter makes a particle set, not an image. pRender renders it."
+      "why": "pEmitter makes a particle set, not an image. pRender renders it.",
+      "anim": {
+        "kind": "particles"
+      }
     },
     {
       "id": "u10-04",
       "type": "puzzle",
-      "title": "First particles",
-      "text": "Build the smallest particle system. One node isn't needed.",
+      "title": "Render your first sparks",
+      "text": "Start with the source of the sparks, then make them visible. One node is extra.",
       "nodes": [
         "pRender",
         "pMerge",

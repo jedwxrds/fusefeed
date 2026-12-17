@@ -26,9 +26,11 @@ test('beginner and advanced get different starting points', () => {
   assert.ok(!advanced.some((u) => u.id === 'u0'), 'basics hidden when basics known');
 });
 
-test('weak only on keyframes gives just the keyframe units, starting at unit 3', () => {
+test('one correct answer keeps a topic in the plan, after the earlier weak keyframes unit', () => {
   const ans = Object.fromEntries(questions.map((q) => [q.id, q.topic === 'keyframes' ? 'unsure' : q.answer]));
-  assert.deepEqual(planUnits(units, scoreSkillCheck(questions, ans)).map((u) => u.id), units.filter((u) => u.topic === 'keyframes').map((u) => u.id));
+  const scores = scoreSkillCheck(questions, ans);
+  assert.equal(scores.tracking.known, false);
+  assert.ok(planUnits(units, scores).some((u) => u.topic === 'tracking'));
   assert.equal(planUnits(units, scoreSkillCheck(questions, ans))[0].id, 'u3');
 });
 
@@ -124,16 +126,18 @@ test('a full week banks a rest day that covers a missed day', () => {
 });
 
 test('daily goal counts today and resets tomorrow', () => {
-  let s = countToday({}, '2026-12-17');
-  s = countToday(s, '2026-12-17');
+  let s = countToday({}, '2026-12-17', 'first');
+  s = countToday(s, '2026-12-17', 'second');
   assert.equal(s.daily.count, 2);
-  assert.equal(countToday(s, '2026-12-18').daily.count, 1);
+  assert.equal(countToday(s, '2026-12-17', 'first'), s);
+  assert.equal(countToday(s, '2026-12-18', 'first'), s);
+  assert.equal(countToday(s, '2026-12-18', 'third').daily.count, 1);
 });
 
 test('feed continues into skipped units after the weak ones', () => {
   const right = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
   const order = feedUnits(units, scoreSkillCheck(questions, right)).map((u) => u.id);
-  assert.equal(order[0], units.at(-1).id, 'knows everything: starts at the last unit');
+  assert.ok(order.indexOf('u8') < order.indexOf('u1'), 'tracking remains in the suggested path');
   assert.deepEqual([...order].sort(), units.map((u) => u.id).sort());
 });
 

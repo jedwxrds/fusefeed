@@ -57,6 +57,12 @@
       "section": "Keyframing in the Inspector",
       "lines": "64576-64582",
       "facts": "Changing an animated parameter on another frame adds a keyframe."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Disconnecting and Reconnecting Nodes",
+      "lines": "73028-73035",
+      "facts": "The Text+ node instance is named Text1 and connects to the Merge foreground."
     }
   ],
   "cards": [
@@ -64,9 +70,9 @@
       "id": "u4-01",
       "type": "concept",
       "title": "The Text+ node",
-      "text": "Get a headline over your shot. Select MediaIn and click Text+ in the toolbar. Fusion connects the new title to the Foreground of a Merge.",
+      "text": "Add a headline. Select MediaIn, then click Text+ in the Fusion toolbar. The new title feeds Merge’s Foreground while the clip stays underneath.",
       "anim": {
-        "kind": "result"
+        "kind": "merge"
       }
     },
     {
@@ -136,7 +142,7 @@
       "id": "u4-07",
       "type": "spot",
       "title": "Title not showing",
-      "text": "The title won't appear over the clip. Tap the wrong connection.",
+      "text": "Your clip plays without the headline. Tap the wire sending the title into Effect Mask.",
       "graph": {
         "nodes": [
           {

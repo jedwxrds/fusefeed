@@ -69,8 +69,8 @@
     {
       "id": "u6-03",
       "type": "concept",
-      "title": "Glow node",
-      "text": "Give highlights a halo. Glow softens and brightens a copy, then blends it over the original. Glow Size sets the spread. Glow sets the intensity.",
+      "title": "Give lettering a halo",
+      "text": "Make bright lettering bloom into the dark around it. Glow Size controls the halo’s spread. Glow controls its intensity.",
       "anim": {
         "kind": "glow"
       }

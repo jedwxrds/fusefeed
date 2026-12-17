@@ -72,3 +72,16 @@ home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minu
 From the repo root, run `node tools/check-words.js` and `node --test tests/*.test.js`.
 (check-words reads lessons/units.json — temporarily you may test your file with: node -e "import('./logic.js').then(({wordCount})=>{const u=JSON.parse(require('fs').readFileSync('lessons/<file>','utf8'));for(const c of u.cards){const n=wordCount(c);if(n>40)console.log(c.id,n)}})" )
 Do NOT edit lessons/units.json, app.js, style.css, logic.js or any file other than your own unit files.
+
+## First run and effect previews
+
+`skillcheck.json` includes an `intro` tweak for the pre-placement punch-in. Use its starting value, range, step and target for the vertical simulation. The numbers are exercise settings. Show the crop as Size changes and enable replay once the crop changes. Keep the placement check optional. The intro card sits outside the scored questions and the course queue.
+
+A single multiple-choice result can suggest where to start. Require hands-on evidence before marking that topic as tested out.
+
+- Keep the picture visible at entry. When a connection is rejected, show its consequence in the same preview and keep prior correct placements. Preview, controls and compact feedback each keep their position while answering.
+- A step puzzle may use `anim` as a target picture. In u5-05, the animation shows the goal: a circular patch of blur within an otherwise sharp shot. The exercise starts with Blur already in the image path, and selecting Blur before adding Ellipse connects the mask.
+- Use two views of the same shot in u1-07, sharp at MediaIn1 and soft at Blur1. u1-09 starts with the sharp image and u1-13 starts with the soft image.
+- In u4-01, pair the title composite with a Text+ toolbar cue and show Text+ branching into Merge Foreground. For u2-06, keep the wires separated and show the plain clip while the title sits underneath.
+- The u6-03 preview needs bright lettering against a dark backdrop. In u8-04, keep the caption attached to the moving subject and show the nested tracking boxes. In u10-04, show the particles only after pRender is placed.
+- For a reward, replay the last effect the learner built and tease the next unit’s effect. The opener, first blur, Merge title, Glow halo, moving caption and sparks provide distinct replay material.

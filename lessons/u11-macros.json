@@ -169,13 +169,7 @@
       "title": "Groups vs macros",
       "text": "Tidy a busy graph in one move. Select nodes, right-click, and choose Group. For an effect you’ll use across compositions, save a macro.",
       "anim": {
-        "kind": "flow",
-        "nodes": [
-          "Blur1",
-          "ColorCorrector1",
-          "Macro1"
-        ],
-        "badge": "Bundled"
+        "kind": "macro"
       }
     },
     {

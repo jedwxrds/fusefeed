@@ -34,6 +34,18 @@
       "section": "Introduction to Compositing / Loading Nodes into Viewers / Single vs. Dual Viewers",
       "lines": "54511-54515, 54912-54930, 59401-59410, 62103-62108, 56738-56751, 140146-140149",
       "facts": "Open the Fusion page over a clip. In dual-viewer mode, MediaOut1 normally starts in viewer 2. Select a node and press 1 for the left viewer or 2 for the right. The Single/Dual Viewer button switches layouts. A toolbar click adds a node after the selection or creates a separate node with nothing selected. A clip opens as MediaIn connected to MediaOut, usually named MediaIn1 and MediaOut1."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Transform / Size",
+      "lines": "118548-118554",
+      "facts": "Transform Size changes image scale."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Adding connections / Renaming nodes",
+      "lines": "59809-59815, 60574-60580",
+      "facts": "Blur1 is the first Blur node’s instance name."
     }
   ],
   "cards": [
@@ -41,7 +53,7 @@
       "id": "u1-01",
       "type": "concept",
       "title": "Soften a shot",
-      "text": "Turn sharp footage into a soft backdrop. In Fusion, MediaIn supplies the clip, Blur softens it, and MediaOut sends the result onward.",
+      "text": "Turn a sharp shot into a soft backdrop. Follow the clip from MediaIn through Blur to MediaOut.",
       "anim": {
         "kind": "flow",
         "nodes": [
@@ -50,8 +62,8 @@
           "MediaOut1"
         ],
         "scene": true,
-        "blur": true,
-        "badge": "Sharp to soft"
+        "static": true,
+        "badge": "Soft backdrop"
       }
     },
     {
@@ -79,19 +91,16 @@
       "answer": 0,
       "why": "MediaOut passes on the image at the end of the node graph.",
       "anim": {
-        "kind": "flow",
-        "nodes": [
-          "MediaIn1",
-          "Blur",
-          "MediaOut1"
-        ]
+        "kind": "scene",
+        "blur": 5,
+        "caption": "Finished shot"
       }
     },
     {
       "id": "u1-04",
       "type": "puzzle",
       "title": "First graph",
-      "text": "Send a soft shot back to the edit. Start with the source, then place the effect before the output.",
+      "text": "Build the soft backdrop. Connect the raw shot, soften it, then send the result back to the edit.",
       "nodes": [
         "MediaOut",
         "Blur",
@@ -157,10 +166,9 @@
       "id": "u1-07",
       "type": "concept",
       "title": "Viewers 1 and 2",
-      "text": "Compare two stages side by side. Select a node and press 1 for the left viewer or 2 for the right. Press the same number again to clear it.",
+      "text": "Compare a sharp source with its softened output. Select MediaIn1 and press 1. Select Blur1 and press 2. Press the same number again to clear that viewer.",
       "anim": {
-        "kind": "viewers",
-        "show": 2
+        "kind": "viewers"
       }
     },
     {
@@ -183,36 +191,30 @@
     {
       "id": "u1-09",
       "type": "quiz",
-      "q": "Which key loads the selected node into the right viewer?",
+      "q": "The left viewer already shows the sharp source. With Blur1 selected, which key puts the softened shot beside it?",
       "choices": [
         "1",
         "2",
         "V"
       ],
       "answer": 1,
-      "why": "1 is the left viewer, 2 is the right.",
+      "why": "Press 2 to load Blur1 on the right and keep the source on the left.",
       "anim": {
-        "kind": "viewers",
-        "show": 2,
-        "static": true
+        "kind": "scene",
+        "caption": "Sharp source"
       }
     },
     {
       "id": "u1-10",
       "type": "concept",
-      "title": "Find any node fast",
-      "text": "Find a node by name. Press Shift-Spacebar to open Select Tool, type part of its name, select it, then press Return to add it.",
+      "title": "Find Transform",
+      "text": "Add a punch-in. Open Select Tool with Shift-Spacebar, find Transform, then press Return. Its Size control scales the shot.",
       "anim": {
         "kind": "keys",
         "keys": [
           "Shift + Space",
-          "Type",
+          "Transform",
           "Return"
-        ],
-        "labels": [
-          "Open box",
-          "Node name",
-          "Add it"
         ]
       }
     },
@@ -280,16 +282,18 @@
     {
       "id": "u1-13",
       "type": "quiz",
-      "q": "Blur fills the right viewer. You want that viewer empty. What do you do?",
+      "q": "You want both viewers to show the sharp source. The right shows Blur1. With MediaIn1 selected, what replaces it?",
       "choices": [
-        "Select Blur and press 2 again",
-        "Select Blur and press 1",
-        "Increase Blur Size"
+        "Press 2",
+        "Press 1",
+        "Raise Blur Size"
       ],
       "answer": 0,
-      "why": "Pressing the same viewer key again clears that node from the viewer.",
+      "why": "Press 2 to load the selected node into the right viewer.",
       "anim": {
-        "kind": "viewers"
+        "kind": "scene",
+        "blur": 5,
+        "caption": "Right viewer"
       }
     },
     {

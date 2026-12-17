@@ -21,6 +21,46 @@
     <button data-tab="feed" class="on">Feed</button>
     <button data-tab="progress">Progress</button>
   </nav>
+  <style>
+    .check.intro { gap: 8px; }
+    .check.intro .art { flex: 0 0 clamp(144px, 30dvh, 270px); min-height: 0; }
+    .intro .choices { margin-top: 0; }
+    .check.result .choices { position: static; }
+    .result .scroll { overscroll-behavior: contain; }
+    .card:has(> .next, > .check) { overflow-y: auto; }
+    .card > :is(.next, .check) { flex: none; min-height: 48px; margin: auto 0 0; --accent: var(--lime); }
+    .card.t-tweak > .next { --button-fill: var(--lime); }
+    .card:is(.t-quiz, .t-tweak, .t-puzzle, .t-spot) > .visual {
+      flex: 0 0 auto; min-height: 0; height: var(--preview-height, 148px); padding-top: 0;
+      justify-content: flex-start;
+    }
+    .card.t-tweak > .visual { --preview-height: 168px; }
+    .card.t-quiz:not(:has(.visual > *)) > .visual { display: none; }
+    .card.t-puzzle > .visual { --preview-height: 152px; }
+    .card.t-spot:has(.wire-choices) > .visual { --preview-height: 208px; }
+    .card.t-spot:has(.wire-choices) .visual > .scene { height: 66px; width: 118px; flex: none; }
+    .card .feedback-slot { box-sizing: border-box; scrollbar-gutter: stable; }
+    .wire-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .wire-choices button { min-height: 44px; padding-inline: 4px; }
+    .card.t-stop > .reward {
+      align-items: stretch; justify-content: start; flex: 1 1 auto;
+      container-type: normal; overflow-y: auto; padding: 4px 0;
+    }
+    .card:is(.unitdone, .end) > .reward::before { content: none; }
+    .reward-mark { text-align: center; color: var(--lime); font-size: clamp(1.75rem, 7dvh, 3.5rem); }
+    .reward-mark strong { display: inline-grid; place-items: center; width: 1.45em; aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle at top, #50673a, #242c22); border: 1px solid currentColor; }
+    .reward-output .scene { width: min(100%, 235px); height: auto; aspect-ratio: 16/9; }
+    .reward-teaser { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; }
+    .reward-teaser > div { height: 42px; overflow: hidden; }
+    .reward-teaser .scene { width: 72px; height: 42px; }
+    @media (max-height: 730px) {
+      .card:is(.t-quiz, .t-spot) > .visual { --preview-height: 104px; }
+      .card.t-tweak > .visual { --preview-height: 152px; }
+      .card.t-puzzle > .visual { --preview-height: 133px; }
+      .card.t-spot:has(.wire-choices) > .visual { --preview-height: 160px; }
+    }
+  </style>
   <script type="module" src="app.js"></script>
 </body>
 </html>

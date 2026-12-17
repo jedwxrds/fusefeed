@@ -25,8 +25,8 @@
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Edit page: Splitting and Joining Clips",
-      "facts": "Timeline > Split Clip is Command-\\ (backslash); Timeline > Razor is Command-B; both split at the playhead; Command = Control on Windows",
-      "lines": "2969-2976, 37050-37056"
+      "facts": "Timeline > Split Clips (Command-backslash) cuts at the playhead. Use Control in place of Command on Windows and Linux.",
+      "lines": "2969-2976, 37051-37053"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
@@ -52,8 +52,8 @@
     {
       "id": "u0-01",
       "type": "concept",
-      "title": "Seven pages",
-      "text": "Know where to jump next. Resolve’s page buttons run along the bottom in workflow order: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver.",
+      "title": "Cut here. Add effects there.",
+      "text": "Start your cut on Edit. Switch to Fusion when a shot needs an effect. Both page buttons sit along the bottom.",
       "anim": {
         "kind": "pages"
       }
@@ -61,14 +61,14 @@
     {
       "id": "u0-02",
       "type": "quiz",
-      "q": "Skimming a clip, you want to mark where your shot starts. Which key?",
+      "q": "Your clip rolls before the action starts. Which key marks the first frame you want to keep?",
       "choices": [
         "I",
         "O",
         "K"
       ],
       "answer": 0,
-      "why": "I sets the In point, O sets the Out point.",
+      "why": "I marks the In point. O marks where the selection ends.",
       "anim": {
         "kind": "skim"
       }
@@ -144,14 +144,14 @@
     {
       "id": "u0-06",
       "type": "quiz",
-      "q": "Playhead on the cut point. Cmd/Ctrl + B (Razor) splits the clip. Which other shortcut splits it?",
+      "q": "You want a cut at the playhead. Which shortcut runs Split Clips?",
       "choices": [
         "Cmd/Ctrl + \\",
-        "Shift + S",
-        "I"
+        "I",
+        "O"
       ],
       "answer": 0,
-      "why": "Command-\\ is Split Clip, Command-B is Razor. Both split at the playhead. Use Control on Windows.",
+      "why": "Split Clips cuts at the playhead. Use Command on Mac or Control on Windows.",
       "anim": {
         "kind": "split"
       }
@@ -180,13 +180,13 @@
     {
       "id": "u0-08",
       "type": "home",
-      "title": "Mini edit",
-      "text": "Cut three clips.",
+      "title": "Frame the action",
+      "text": "Play back. Keep the action in frame.",
       "steps": [
-        "Mark In and Out with I and O",
-        "Add three clips and adjust Inspector Zoom",
-        "Park on that clip and open the Fusion page",
-        "MediaIn1 to viewer 1, MediaOut1 to viewer 2"
+        "Mark a range with I and O",
+        "Add the shot. Raise Inspector Zoom.",
+        "Open the Fusion page over the shot",
+        "MediaIn1 → viewer 1. MediaOut1 → viewer 2."
       ]
     }
   ]

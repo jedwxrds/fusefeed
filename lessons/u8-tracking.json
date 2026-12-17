@@ -142,8 +142,8 @@
     {
       "id": "u8-04",
       "type": "concept",
-      "title": "Pattern box",
-      "text": "Track a distinct, high-contrast detail that stays visible. The inner box holds that pattern. The dotted outer box sets where Tracker searches next.",
+      "title": "Give Tracker a detail to follow",
+      "text": "Box a high-contrast detail that stays visible, such as a car’s tail light. The inner box holds the pattern. The outer box limits the search.",
       "anim": {
         "kind": "track"
       }

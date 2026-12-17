@@ -36,6 +36,18 @@
       "section": "Editing Parameters in the Inspector",
       "lines": "64760-64775",
       "facts": "The parameter label contextual menu offers Expression."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Transform / Size",
+      "lines": "118548-118554",
+      "facts": "Transform Size scales the image. The intro slider uses example values for its simulation."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Using the Tracker Node / Match Moving",
+      "lines": "75384-75398",
+      "facts": "Match moving applies the tracked motion of one image to another, such as a caption over a shot."
     }
   ],
   "questions": [
@@ -57,11 +69,11 @@
     {
       "id": "q9",
       "topic": "tracking",
-      "q": "Text must stick to a moving car. Which node family helps most?",
+      "q": "You’ve tracked a moving car. The caption should follow that path. What do you do with the tracked motion?",
       "choices": [
-        "Tracker",
-        "Transform",
-        "Text+"
+        "Apply it to the caption",
+        "Use it to stabilize the shot",
+        "Leave the caption fixed"
       ],
       "answer": 0,
       "anim": {
@@ -189,5 +201,19 @@
         "kind": "slider"
       }
     }
-  ]
+  ],
+  "intro": {
+    "id": "intro-punch-in",
+    "type": "tweak",
+    "title": "Make a punch-in",
+    "text": "Drag Size to tighten the shot.",
+    "param": "size",
+    "min": 1,
+    "max": 1.3,
+    "step": 0.01,
+    "start": 1,
+    "target": 1.3,
+    "tol": 0,
+    "replayLabel": "Replay punch-in"
+  }
 }

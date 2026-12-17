@@ -11,7 +11,7 @@ export const addDays = (day, n) => {
   return today(d);
 };
 
-// answers: { questionId: choiceIndex | 'unsure' }. A topic is "known" only if every question on it was right.
+// answers: { questionId: choiceIndex | 'unsure' }. A topic is "known" only with at least two correct answers and no misses.
 export function scoreSkillCheck(questions, answers) {
   const out = {};
   for (const q of questions) {
@@ -19,7 +19,7 @@ export function scoreSkillCheck(questions, answers) {
     t.total++;
     if (answers[q.id] === q.answer) t.right++;
   }
-  for (const t of Object.values(out)) t.known = t.right === t.total;
+  for (const t of Object.values(out)) t.known = t.total >= 2 && t.right === t.total;
   return out;
 }
 
@@ -80,7 +80,7 @@ export function buildQueue(orderedUnits, state, day) {
 // Put a wrong card back REVIEW_GAP cards after `pos`. Cards before `rendered` are already on screen and stay put.
 // A card already back for practice is not put back again today (it is scheduled for tomorrow instead).
 export function insertReview(queue, pos, card, rendered = pos + 1) {
-  if (card.review) return queue;
+  if (card.review || queue.some((c) => c.id === card.id && c.review)) return queue;
   const q = queue.slice();
   q.splice(Math.min(Math.max(pos + REVIEW_GAP, rendered), q.length), 0, { ...card, review: true });
   return fixRuns(q, rendered);
@@ -124,10 +124,11 @@ export function migrate(saved) {
   return { seen: {}, mistakes: {}, right: {}, saved: [], homeDone: {}, ...s };
 }
 
-// Cards finished today, for the daily goal.
-export function countToday(state, day) {
-  const d = state.daily?.day === day ? state.daily.count : 0;
-  return { ...state, daily: { day, count: d + 1 } };
+// Count each lesson on its first view, including across sessions and days.
+export function countToday(state, day, id) {
+  if (state.shown?.[id] || state.seen?.[id]) return state;
+  const count = state.daily?.day === day ? state.daily.count : 0;
+  return { ...state, shown: { ...state.shown, [id]: true }, daily: { day, count: count + 1 } };
 }
 
 // The feed anchor may already be completed, or may have been an early review.

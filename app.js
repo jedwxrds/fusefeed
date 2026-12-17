@@ -26,7 +26,7 @@ const todayCount = () => (state.daily?.day === today() ? state.daily.count : 0);
 function drawStreak() {
   const n = state.streak?.count ?? 0, t = todayCount();
   document.getElementById('streak').innerHTML = `<span class="ring" style="--p:${Math.min(t, DAILY_GOAL) / DAILY_GOAL}" aria-hidden="true"></span>
-    <span><b>${t}/${DAILY_GOAL}</b> today${n ? ` · <b>${n}</b>-day streak` : ''}</span>`;
+    <span><b>${Math.min(t, DAILY_GOAL)}/${DAILY_GOAL}</b> today${n ? ` · <b>${n}</b>-day streak` : ''}</span>`;
 }
 
 async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
@@ -47,6 +47,7 @@ async function boot() {
 }
 
 function show(tab) {
+  document.querySelector('.toast')?.remove();
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   io?.disconnect();
   if (tab === 'progress') return drawProgress();
@@ -63,22 +64,34 @@ function toast(html, sticky = false) {
   t.className = sticky ? 'toast sticky' : 'toast';
   t.setAttribute('role', 'status');
   t.innerHTML = html;
+  Object.assign(t.style, { top: 'calc(var(--top) + 8px)', bottom: 'auto', pointerEvents: 'none' });
   document.body.append(t);
   setTimeout(() => t.remove(), 2600);
 }
 
-// Small diagrams grow to fill their card instead of floating in empty space.
+// Measure at the available width before scaling, so container units and text wrap stay stable.
 function fit(root = document) {
-  root.querySelectorAll('.visual > .anim').forEach((a) => {
-    const vis = a.parentElement;
-    a.style.zoom = 1;
+  root.querySelectorAll('.visual > .anim, .visual > .preview-fit').forEach((child) => {
+    const vis = child.parentElement;
+    const frame = child.matches('.preview-fit') ? child : document.createElement('div');
+    if (frame !== child) {
+      frame.className = 'preview-fit';
+      child.replaceWith(frame);
+      frame.append(child);
+    }
+    const preview = frame.firstElementChild;
     const visualStyle = getComputedStyle(vis);
-    const gap = parseFloat(visualStyle.rowGap) || 0;
-    const others = [...vis.children].filter((x) => x !== a).reduce((h, x) => h + x.offsetHeight + gap, 0);
-    const room = vis.clientHeight - parseFloat(visualStyle.paddingTop) - parseFloat(visualStyle.paddingBottom) - others - 4;
-    const width = vis.clientWidth - parseFloat(visualStyle.paddingLeft) - parseFloat(visualStyle.paddingRight);
-    const z = Math.min((width - 4) / Math.max(a.offsetWidth, a.scrollWidth), room / a.offsetHeight, 1.5);
-    if (z < 1 || z > 1.05) a.style.zoom = Math.max(z, 0.5).toFixed(2);
+    const others = [...vis.children].filter((element) => element !== frame && element.getClientRects().length);
+    const reserved = others.reduce((height, element) => height + element.offsetHeight, 0);
+    const gaps = others.length * (parseFloat(visualStyle.rowGap) || 0);
+    const room = vis.clientHeight - parseFloat(visualStyle.paddingTop)
+      - parseFloat(visualStyle.paddingBottom) - reserved - gaps;
+    const width = frame.clientWidth;
+    const height = Math.max(preview.offsetHeight, preview.scrollHeight);
+    const contentWidth = Math.max(preview.offsetWidth, preview.scrollWidth);
+    const scale = Math.min(1, Math.max(0, room - 1) / (height || 1), width / (contentWidth || 1));
+    frame.style.height = `${Math.ceil(height * scale)}px`;
+    preview.style.transform = `translateX(${Math.max(0, (width - contentWidth * scale) / 2)}px) scale(${scale})`;
   });
 }
 addEventListener('resize', () => fit());
@@ -88,22 +101,6 @@ function streakNews(st) {
   const n = st.count;
   if (st.used) toast(`<div><b>Streak saved!</b> A rest day covered ${st.used > 1 ? `${st.used} missed days` : 'yesterday'}. ${n}-day streak.</div>`);
   else if ([7, 14, 30, 50, 100, 365].includes(n)) toast(`<span class="ring big" style="--p:1"></span><div><b>${n}-day streak!</b>${n % 7 === 0 && st.rest ? ' Rest day earned.' : ''}</div>`);
-}
-
-// One count per card the learner actually finished (answered, or tapped "Got it").
-function tally(el) {
-  if (!el.dataset.id || el.dataset.tallied) return;
-  el.dataset.tallied = 1;
-  const before = todayCount();
-  state = countToday(state, today());
-  save();
-  drawStreak();
-  if (before < DAILY_GOAL && todayCount() === DAILY_GOAL) {
-    const header = document.querySelector('.topbar');
-    header.classList.add('goalburst');
-    setTimeout(() => header.classList.remove('goalburst'), 1800);
-    toast('<div><b>Daily goal reached!</b> Keep creating.</div>', true);
-  }
 }
 
 /* ---------- Visual building blocks (all simplified, not real Fusion) ---------- */
@@ -117,7 +114,7 @@ function scene(o = {}) {
 const LAYER = { MediaIn: (v) => clipDiv({ v }), Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
 
 function node(label, x, y, w = 84, cls = '', style = '') {
-  return `<g class="node ${cls}" transform="translate(${x},${y})" style="${style}"><rect width="${w}" height="40" rx="10"/><text x="${w / 2}" y="25">${esc(label)}</text></g>`;
+  return `<g class="node ${cls}" transform="translate(${x},${y})" style="${style}"><rect width="${w}" height="40" rx="10"/><text x="${w / 2}" y="25"${label.length * 7 > w - 12 ? ` textLength="${w - 12}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(label)}</text></g>`;
 }
 const PORT_POS = { bg: [0, 10], fg: [0, 30], mask: [40, 40] };
 
@@ -169,6 +166,15 @@ function playTransform(clip, from, to) {
 }
 
 const mon = (v, label, rest) => `<div class="mon" style="--rest:${rest}px">${scene({ v, badge: `<span class="badge on">${label}</span>` })}</div>`;
+function glowScene(intensity) {
+  return `<div class="scene" role="img" aria-label="Magenta neon sign" style="display:grid;place-items:center;background:repeating-linear-gradient(90deg,transparent 0 26px,#41223e 27px 28px),linear-gradient(#171124,#2e1630)">
+    <span style="color:#ffb8e9;font-size:clamp(1rem,5vw,2.4rem);font-weight:800;letter-spacing:.18em;text-shadow:0 0 ${intensity * 35}px #ff48b9;filter:drop-shadow(0 0 ${intensity * 12}px #ff48b9)">NIGHT</span></div>`;
+}
+
+function particleScene(active, label = '') {
+  return `<div class="scene sparks" style="background:radial-gradient(ellipse at bottom,#174a52,#101124 70%)">${active ? '<i></i>'.repeat(14) : ''}${label ? `<span class="badge">${label}</span>` : ''}</div>`;
+}
+
 function anim(a, v = 0) {
   if (!a) return '';
   const st = a.static ? ' static' : '';
@@ -206,9 +212,22 @@ function anim(a, v = 0) {
     case 'scene': return `<div class="anim"><figure class="cap">${scene({ v, blur: a.blur, scale: a.scale })}<figcaption>${esc(a.caption ?? '')}</figcaption></figure></div>`;
     case 'skim': return `<div class="anim${st}">${mon(v, a.end ? 'Out point' : 'In point', 90)}<div class="film ${a.end ? 'end' : ''}">${'<i></i>'.repeat(8)}<b class="ph"></b><span class="mark"></span></div></div>`;
     case 'split': return `<div class="anim">${mon(v, 'Split at playhead', 90)}<div class="splitclip"><i></i><i></i><b class="ph"></b></div></div>`;
-    case 'viewers': return `<div class="anim viewers${st}"><div class="vw"><span>Left viewer</span></div><div class="vw on"><span>Right viewer</span><em>Blur1</em></div></div>`;
-    case 'track': return `<div class="anim"><div class="scene trackscene"><div class="clip v2"></div><div class="car"></div><div class="tag">SALE</div></div></div>`;
-    case 'glow': return `<div class="anim">${scene({ v, title: true, cls: 'glowing' })}</div>`;
+    case 'viewers': return `<div class="anim viewers${st}">${[0, 5].map((blur, i) => `<figure class="vw" style="margin:0;height:auto;min-width:0"><figcaption>${i ? 'Blur1' : 'Original'}</figcaption>${scene({ v, blur })}</figure>`).join('')}</div>`;
+    case 'track': return `<div class="anim"><div class="scene" style="background:linear-gradient(#356276 62%,#172233 62%)">
+      <svg viewBox="0 0 320 140" width="100%" height="100%" role="img" aria-label="Caption and tracking box follow a moving car">
+        <path d="M0 117H320" stroke="#8498ac" stroke-dasharray="10 13"/>
+        <g transform="translate(96 0)">
+          ${reduced() ? '' : '<animateTransform attributeName="transform" type="translate" values="46 0;194 0;46 0" dur="5s" repeatCount="indefinite"/>'}
+          <path d="M0 91v-9l15-6 13-14h26l14 14 10 5v10z" fill="#ff9d69"/>
+          <path d="M24 76l8-10h19l9 10z" fill="#263b60"/>
+          <circle cx="17" cy="91" r="8" fill="#111526"/><circle cx="62" cy="91" r="8" fill="#111526"/>
+          <rect x="3" y="70" width="33" height="30" fill="none" stroke="#e1ff82" stroke-dasharray="4 3"/>
+          <rect x="8" y="82" width="18" height="18" fill="none" stroke="#e1ff82"/>
+          <rect x="-8" y="29" width="74" height="24" rx="6" fill="#101726"/>
+          <text x="29" y="46" fill="#fff" text-anchor="middle" font-size="12">LEAD CAR</text>
+        </g>
+      </svg></div></div>`;
+    case 'glow': return `<div class="anim">${glowScene(.8)}</div>`;
     case 'textanim': return `<div class="anim">${scene({ v, extra: '<div class="title writeon">FUSE</div>' })}</div>`;
     case 'mask': if (a.effect) return `<div class="anim"><div class="scene">${clipDiv({ v })}<div class="masked-circle" style="position:absolute;inset:0;background:none">${clipDiv({ v, blur: 6 })}</div></div></div>`;
       return `<div class="anim">${scene({ v, cls: `masked-${a.shape === 'rect' ? 'rect' : 'circle'}` })}</div>`;
@@ -219,7 +238,7 @@ function anim(a, v = 0) {
       <g fill="var(--soft)" font-size="12" text-anchor="middle"><text x="162" y="86">0.70</text><text x="204" y="86">0.90</text></g>
       </svg></div></div>`;
     case 'shake': return `<div class="anim">${scene({ v, cls: 'shaking', title: true })}</div>`;
-    case 'particles': return `<div class="anim"><div class="scene sparks">${'<i></i>'.repeat(14)}</div></div>`;
+    case 'particles': return `<div class="anim">${particleScene(true)}</div>`;
     case 'cube': return `<div class="anim"><div class="scene stage3d"><div class="cube">${'<i></i>'.repeat(6)}</div></div></div>`;
     case 'macro': return `<div class="anim"><div class="macro"><span>Blur1</span><span>Glow1</span><span>Merge1</span><b>MyMacro</b></div></div>`;
     case 'slider': return `<div class="anim"><div class="insp big"><span>Size</span><i class="fake"><b></b></i><span class="kbtn"></span></div></div>`;
@@ -248,18 +267,18 @@ function drawIntro() {
     <div class="art"><div class="scene" style="aspect-ratio:9/16;height:100%;width:auto">${clipDiv({ v: variant('u3-02') })}</div></div>
     <div class="slider"><label for="first-size">Drag Size to 1.30 <output>1.00</output></label>
     <input id="first-size" type="range" min="1" max="1.3" step=".01" value="1"></div>
-    <div class="choices"><button class="go" id="skip">Start learning</button>
+    <div class="choices"><button class="ghost" id="replay" disabled>Replay punch-in</button><button class="go" id="skip">Start learning</button>
     <button class="ghost" id="next">Find my starting point</button></div>${SIMPLIFIED}</section>`;
   const clip = view.querySelector('.art .clip');
   const size = view.querySelector('#first-size');
   const output = view.querySelector('output');
-  if (!reduced()) clip.animate([
-    { transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' },
-  ], { duration: 1800, easing: 'ease-in-out' });
+  const replay = view.querySelector('#replay');
+  replay.onclick = () => playTransform(clip, 'scale(1)', `scale(${size.value})`);
   size.oninput = () => {
     clip.getAnimations().forEach((animation) => animation.cancel());
     clip.style.transform = `scale(${size.value})`;
     output.textContent = Number(size.value).toFixed(2);
+    replay.disabled = +size.value === 1;
     const matched = +size.value === 1.3;
     size.labels[0].firstChild.textContent = matched ? '✓ Punch-in matched ' : 'Drag Size to 1.30 ';
     document.getElementById('skip').textContent = matched ? 'Take the first lesson' : 'Start learning';
@@ -304,10 +323,10 @@ function drawSkillCheck() {
     view.innerHTML = `<section class="check result"><div class="checktop"><p class="kicker"><span>Your starting point</span></p>
       <h2 class="big">Start with ${esc(unitName(plan[0]))}</h2><p class="text sub">${esc(plan[0].title)}</p></div>
       <div class="scroll"><ul class="topics">${TOPICS.map((t) => !state.skill[t] || !hasUnits(t) ? ''
-        : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><button class="flip" data-t="${t}">${state.skill[t].known ? 'Skipping · learn anyway' : 'Learning this'}</button></li>`).join('')}</ul>
+        : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><button class="flip" data-t="${t}" aria-pressed="${!state.skill[t].known}">${state.skill[t].known ? 'Later' : 'Learn now'}</button></li>`).join('')}</ul>
       <details><summary style="min-height:44px;align-content:center">Preview node foundations</summary>
         ${anim({ kind: 'flow', nodes: ['MediaIn', 'Blur', 'MediaOut'] })}
-        <p class="text">The effect sits between the incoming shot and the output. Choose Learning beside Nodes &amp; Merge to start with these units.</p>
+        <p class="text">The effect sits between the incoming shot and the output. Choose Learn now beside Nodes &amp; Merge to start with these units.</p>
         ${SIMPLIFIED}</details>
       ${missed.length ? `<h3>Worth knowing</h3><ul class="missed">${missed.map((q) => `<li><span>${esc(q.q)}</span><b>${esc(q.choices[q.answer])}</b></li>`).join('')}</ul>` : ''}
       <p class="text">Skipped units still come later in your feed, and you can open any unit from Progress.</p></div>
@@ -315,7 +334,8 @@ function drawSkillCheck() {
     view.querySelectorAll('.flip').forEach((b) => b.onclick = () => {
       const k = state.skill[b.dataset.t];
       k.known = !k.known; save();
-      b.textContent = k.known ? 'Skipping · learn anyway' : 'Learning this';
+      b.setAttribute('aria-pressed', String(!k.known));
+      b.textContent = k.known ? 'Later' : 'Learn now';
       b.closest('li').classList.toggle('known', k.known);
       const first = planUnits(units, state.skill)[0];
       view.querySelector('.checktop h2').textContent = `Start with ${unitName(first)}`;
@@ -329,9 +349,15 @@ function drawSkillCheck() {
 /* ---------- Feed ---------- */
 
 let queue = [], rendered = 0, io;
+const sessionViews = new Set();
 
 function drawFeed() {
   queue = focus ? fixRuns(focus.cards) : resumeQueue(orderedUnits(), state, today());
+  queue = fixRuns(queue.flatMap((card, index) => {
+    if (card.review || !sessionViews.has(card.id)) return [card];
+    if (focus) return [{ ...card, review: true }];
+    return index === 0 && state.resume?.id === card.id ? [{ ...card, resumed: true }] : [];
+  }));
   rendered = 0;
   view.innerHTML = `${focus ? `<div class="focusbar"><span>Studying ${esc(unitName(focus))}</span><button id="exitfocus">Exit</button></div>` : ''}<div class="feed ${focus ? 'withbar' : ''}" id="feed"></div>`;
   document.getElementById('exitfocus')?.addEventListener('click', () => { focus = null; drawFeed(); });
@@ -339,12 +365,16 @@ function drawFeed() {
   io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting || !e.target.isConnected) return;
     const el = e.target;
-    if (+el.dataset.qi > 0) document.querySelector('.toast:not(.sticky)')?.remove();
-    if (el.dataset.id && !focus) {
+    document.querySelector('.toast')?.remove();
+    if (el.dataset.id) {
       const card = queue[+el.dataset.qi];
-      state.resume = { id: card.id, review: Boolean(card.review) };
-      state.shown = { ...state.shown, [card.id]: true };
+      sessionViews.add(card.id);
+      const before = todayCount();
+      if (!card.review) state = countToday(state, today(), card.id);
+      if (!focus) state.resume = { id: card.id, review: Boolean(card.review) };
       save();
+      drawStreak();
+      if (before < DAILY_GOAL && todayCount() === DAILY_GOAL) appendGoal(el);
     }
     if (el.dataset.passive) finishPassive(el);
     const qi = +(el.dataset.qi ?? -1);
@@ -358,7 +388,7 @@ function drawFeed() {
   if (!focus && st?.last && st.last !== today() && state.greeted !== today()) {
     state.greeted = today(); save();
     toast(st.last === addDays(today(), -1)
-      ? `<div><b>Welcome back!</b><br>Finish a card to make it a ${st.count + 1}-day streak.</div>`
+      ? `<div><b>Welcome back!</b><br>Complete a card to make it a ${st.count + 1}-day streak.</div>`
       : `<div><b>Welcome back!</b><br>Fresh cards first. Finish one to start a new streak.</div>`, true);
   }
   if (!queue.length) appendEnd();
@@ -372,7 +402,7 @@ function shell(c, qi) {
   el.dataset.qi = qi;
   el.dataset.id = c.id;
   if (!c.review && state.seen?.[c.id]) el.dataset.previouslySeen = 1;
-  el.innerHTML = `<div class="top"><p class="kicker"><span>${steps ? 'Put in order' : TYPE_LABEL[c.type]}${c.review ? ' · <span class="again">Practice again</span>' : ''}</span>
+  el.innerHTML = `<div class="top"><p class="kicker"><span>${steps ? 'Put in order' : TYPE_LABEL[c.type]}${c.review ? ' · <span class="again">Practice again</span>' : c.resumed ? ' · Resuming' : ''}</span>
       <span class="where">${esc(unitName(where.u))}${c.review ? '' : ` · ${where.ci + 1}/${where.u.cards.length}`}</span></p>
     <i class="unitbar" aria-hidden="true"><b style="width:${(100 * (where.ci + 1)) / where.u.cards.length}%"></b></i>
     ${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.text ? `<p class="text">${esc(c.text)}</p>` : ''}${c.q ? `<h2>${esc(c.q)}</h2>` : ''}</div>
@@ -387,9 +417,11 @@ function appendCard() {
   const c = queue[qi];
   const el = shell(c, qi);
   // The Next button is always there (hidden until the card is done) so nothing moves when it appears.
-  if (c.type !== 'tweak') el.querySelector('.bottom').append(nextButton(el, 'Next card'));
-  if (['puzzle', 'quiz', 'tweak', 'spot'].includes(c.type)) reserveFeedback(el, c.type === 'tweak' ? 2 : 3);
+  if (c.type !== 'tweak') el.append(nextButton(el, 'Next card'));
+  if (['puzzle', 'quiz', 'tweak', 'spot'].includes(c.type)) reserveFeedback(el);
   RENDER[c.type](el, c, el.querySelector('.visual'), el.querySelector('.controls'));
+  if (c.type === 'tweak') el.append(el.querySelector('button.check'));
+  if (c.type === 'quiz') el.querySelector('.bottom').prepend(el.querySelector('.top h2:last-child'));
   feed.querySelector('.last')?.classList.remove('last');
   el.classList.add('last');
   feed.append(el);
@@ -397,8 +429,52 @@ function appendCard() {
   io.observe(el);
   const unit = unitOf.get(c.id).u;
   const next = queue[rendered];
-  if (!focus && !c.review && next && unitOf.get(next.id).u !== unit &&
+  if (!focus && !c.review && (!next || unitOf.get(next.id).u !== unit) &&
       !queue.slice(rendered).some((card) => !card.review && unitOf.get(card.id).u === unit)) appendUnitDone(unit);
+}
+
+let lastEffect;
+
+function reward(el, next) {
+  const visual = el.querySelector('.visual');
+  visual.classList.add('reward');
+  const upcoming = next ? unitOf.get(next.id)?.u.id : 'u8';
+  const teaser = TOPIC_ANIM[upcoming] ?? { kind: upcoming === 'u3' ? 'transform' : 'result' };
+  visual.innerHTML = `<div class="reward-mark" aria-hidden="true">✧ <strong>✓</strong> ✦</div>
+    <div class="reward-output"></div><button class="ghost">Replay effect</button>
+    <div class="reward-teaser"><div aria-hidden="true">${anim(teaser, variant(next?.id))}</div>
+      <p class="text">Up next · ${esc(next?.title ?? next?.q ?? 'Caption tracking')}</p></div>${SIMPLIFIED}`;
+  const output = visual.querySelector('.reward-output');
+  const replay = visual.querySelector('button');
+  const render = (play) => {
+    const current = lastEffect;
+    output.innerHTML = current?.html ?? scene({ v: variant('u3-02'), scale: 1.3 });
+    const clip = output.querySelector('.clip');
+    if (play && clip && !reduced()) {
+      clip.animate([{ transform: 'scale(1)', opacity: .35 }, { transform: clip.style.transform || 'scale(1)', opacity: 1 }], 850);
+    }
+  };
+  replay.onclick = () => render(true);
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    render(false);
+    observer.disconnect();
+    if (!reduced()) visual.querySelector('.reward-mark').animate([
+      { transform: 'scale(.64)', opacity: .3 }, { transform: 'scale(1.08)', opacity: 1 }, { transform: 'scale(1)' },
+    ], { duration: 460, easing: 'ease-out' });
+  }, { threshold: .6 });
+  observer.observe(el);
+  render(false);
+}
+
+function appendGoal(cardElement) {
+  const el = document.createElement('section');
+  el.className = 'card t-stop daily-reward';
+  el.innerHTML = '<div class="top"><p class="kicker">Daily goal</p><h2 class="big">10 new cards today!</h2></div><div class="visual"></div><div class="bottom"></div>';
+  reward(el, queue[+cardElement.dataset.qi + 1]);
+  el.querySelector('.bottom').append(nextButton(el, 'Keep learning'));
+  unlock(el);
+  cardElement.after(el);
 }
 
 // A clear "unit finished" moment when the last card of a unit has gone by.
@@ -408,10 +484,11 @@ function appendUnitDone(u) {
   const next = queue[rendered] && unitOf.get(queue[rendered].id).u;
   el.innerHTML = `<div class="top"><p class="kicker"><span>Unit complete</span><span class="where">${esc(unitName(u))}</span></p><h2 class="big">${esc(unitName(u))} done!</h2>
     <p class="text">${esc(u.title)}</p><p class="donecount" style="text-align:start;margin-block:1rem"></p></div>
-    <div class="visual" aria-hidden="true">${anim(TOPIC_ANIM[u.id] ?? { kind: 'result' }, variant(u.id))}</div><div class="bottom"></div>`;
+    <div class="visual"></div><div class="bottom"></div>`;
+  reward(el, queue[rendered]);
   const refresher = next && next !== u && state.skill?.[next.topic]?.known;
   if (refresher) el.querySelector('.top').insertAdjacentHTML('beforeend', `<p class="text">That's your path for now. Next up is ${esc(unitName(next))}, which you tested out of, as a quick refresher. Or pick any unit in Progress.</p>`);
-  el.querySelector('.bottom').append(nextButton(el, refresher ? `Refresher: ${unitName(next)}` : next && next !== u ? `Start ${unitName(next)}` : 'Keep going'));
+  el.querySelector('.bottom').append(nextButton(el, refresher ? `Refresher: ${unitName(next)}` : next && next !== u ? `Start ${unitName(next)}` : 'Session recap'));
   unlock(el);
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
@@ -422,7 +499,16 @@ function appendUnitDone(u) {
     if (seen < u.cards.length) {
       el.classList.add('partial');
       el.querySelector('.kicker span').textContent = 'End of unit';
-      el.querySelector('h2').textContent = `${unitName(u)}: ${u.cards.length - seen} left`;
+      el.querySelector('h2').textContent = `${unitName(u)} · ${u.cards.length - seen} left`;
+      const left = u.cards.filter((card) => !state.seen?.[card.id]);
+      const retry = document.createElement('button');
+      retry.className = 'ghost';
+      retry.textContent = 'Finish remaining cards';
+      retry.onclick = () => {
+        focus = { ...u, cards: left };
+        drawFeed();
+      };
+      el.querySelector('.bottom').prepend(retry);
     }
   }, { threshold: 0.6 }).observe(el);
   document.getElementById('feed').append(el);
@@ -452,18 +538,23 @@ function appendEnd() {
   const el = document.createElement('section');
   el.className = 'card end t-stop';
   const reviews = Object.keys(state.mistakes ?? {}).length;
-  el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} done` : 'You\'ve seen every card'}</h2>
-    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'} That's the whole course for now: replay any unit from Progress.</p></div>
-    <div class="visual"><div class="goal"><span class="ring big" style="--p:${Math.min(todayCount(), DAILY_GOAL) / DAILY_GOAL}"></span><p><b class="endcount">${todayCount()}</b> cards today</p></div></div>
+  const unseen = units.some((u) => u.cards.some((card) => !state.shown?.[card.id] && !state.seen?.[card.id]));
+  el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} recap` : unseen ? 'Session complete' : 'You’ve seen every card'}</h2>
+    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'}</p></div>
+    <div class="visual"></div>
     <div class="bottom"><button class="go" data-act="progress">Pick a unit to replay</button></div>`;
   el.querySelector('[data-act]').onclick = () => { focus = null; show('progress'); };
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) el.querySelector('.endcount').textContent = todayCount(); }).observe(el);
+  reward(el);
   document.getElementById('feed').append(el);
 }
 
 // Called once a card is finished. ok=false sends it back later.
 function done(el, ok) {
   const c = queue[+el.dataset.qi];
+  if (['tweak', 'puzzle'].includes(c.type)) {
+    const result = el.querySelector('.mine > *') ?? el.querySelector('.visual .scene');
+    if (result) lastEffect = { html: result.outerHTML };
+  }
   if (el.dataset.previouslySeen && !focus) return;
   const before = state.streak?.last;
   state = touchStreak(recordAnswer(state, c.id, ok, today()), today());
@@ -481,16 +572,15 @@ function finishPassive(el) {
   el.dataset.done = 1;
   if (state.seen?.[el.dataset.id] && !focus) return;
   done(el, true);
-  tally(el);
 }
 
-function reserveFeedback(el, lines = 3) {
+function reserveFeedback(el) {
   const slot = document.createElement('div');
   slot.className = 'fb feedback-slot';
   slot.setAttribute('role', 'status');
   Object.assign(slot.style, {
     position: 'static', animation: 'none', boxShadow: 'none',
-    lineHeight: '1.25', height: `calc(${lines * 1.25}em + var(--s2) * 2 + 2px)`,
+    lineHeight: '1.25', height: '54px', flex: '0 0 54px',
     padding: 'var(--s2) var(--s3)', overflowY: 'auto', border: '1px solid transparent',
   });
   el.querySelector('.controls').after(slot);
@@ -499,12 +589,11 @@ function reserveFeedback(el, lines = 3) {
 function feedback(el, kind, title, why, { final = true } = {}) {
   const slot = el.querySelector('.feedback-slot');
   slot.className = 'fb feedback-slot ' + kind;
-  slot.style.borderColor = '';
+  slot.style.removeProperty('border-color');
   slot.innerHTML = `<strong>${esc(title)}</strong> ${esc(why ?? '')}`;
   slot.scrollTop = 0;
   if (!final) return;
   unlock(el);
-  if (!el.dataset.previouslySeen || focus) tally(el);
 }
 const cheer = (el) => CHEERS[+el.dataset.qi % CHEERS.length];
 
@@ -530,20 +619,24 @@ const RENDER = {
         mask.replaceChildren(...template.content.firstElementChild.childNodes);
       };
     }
+    if (c.id === 'u4-01') {
+      vis.querySelector('.anim')?.insertAdjacentHTML('afterbegin', '<div class="insp"><span>Fusion toolbar</span><strong>Text+</strong></div>');
+      vis.querySelector('.graph')?.setAttribute('aria-label', 'Text+ feeds Merge Foreground, clip feeds Background');
+    }
     if (c.id === 'u3-01') {
       const frame = vis.querySelector('.frame');
       if (frame) frame.replaceWith(frame.querySelector('.scene'));
     }
     const clip = vis.querySelector('.scene .clip');
     if (c.id === 'u1-01' && clip) {
-      bot.innerHTML = '<button class="ghost" aria-pressed="false">Preview output</button>';
+      bot.innerHTML = '<button class="ghost" aria-pressed="true">Show original</button>';
       const button = bot.querySelector('button');
-      vis.querySelector('.scene .badge')?.remove();
-      clip.style.opacity = '0';
+      clip.style.filter = 'blur(5px)';
       button.onclick = () => {
-        const showOutput = button.getAttribute('aria-pressed') === 'false';
-        button.setAttribute('aria-pressed', showOutput);
-        clip.style.opacity = showOutput ? '1' : '0';
+        const output = button.getAttribute('aria-pressed') === 'false';
+        button.setAttribute('aria-pressed', output);
+        clip.style.filter = output ? 'blur(5px)' : 'none';
+        button.textContent = output ? 'Show original' : 'Show softened shot';
       };
       vis.insertAdjacentHTML('beforeend', SIMPLIFIED);
     }
@@ -554,7 +647,7 @@ const RENDER = {
     const trackerControls = c.id === 'u8-07' ? `<div class="insp" style="justify-content:space-between;white-space:nowrap" role="img"
       aria-label="Tracker Inspector transport. Reverse from end, reverse from playhead, stop, forward from playhead, forward from start.">
       <span>Tracker</span><span data-reverse>|◀</span><span>◀</span><span>■</span><span>▶</span><span>▶|</span></div>` : '';
-    vis.insertAdjacentHTML('beforeend', anim(c.anim ?? TOPIC_ANIM[unitOf.get(c.id).u.id], variant(c.id)));
+    vis.insertAdjacentHTML('beforeend', anim(c.id === 'u5-08' ? { kind: 'mask', shape: 'rect' } : c.anim ?? TOPIC_ANIM[unitOf.get(c.id).u.id], variant(c.id)));
     if (trackerControls) vis.querySelector('.anim')?.insertAdjacentHTML('beforeend', trackerControls);
     if (c.id === 'u3-13') vis.querySelector('.clip')?.style.setProperty('animation', 'none');
     // On a review, shuffle the options so it's the idea being practised, not the button position.
@@ -580,11 +673,21 @@ const RENDER = {
     bot.hidden = true;
     vis.innerHTML = `<p class="tapnote">Tap the part that's wrong</p>${graphSVG(c.graph, true)}${simplified(c)}`;
     vis.classList.add('noswipe');
+    if (c.id === 'u2-06') {
+      vis.insertAdjacentHTML('beforeend', scene({ v: variant(c.id) }));
+      bot.hidden = false;
+      bot.innerHTML = '<div class="wire-choices"><button class="ghost" data-wire="0">Clip → Foreground</button><button class="ghost" data-wire="1">Title → Background</button></div>';
+      bot.querySelectorAll('[data-wire]').forEach((button) => button.onclick = () => vis.querySelector(`[data-hit="l:${button.dataset.wire}"]`).onclick());
+    }
     vis.querySelectorAll('[data-hit]').forEach((h) => h.onclick = () => {
       if (el.dataset.done) return;
       el.dataset.done = 1;
       const answers = [c.answer].flat();
       const ok = answers.includes(h.dataset.hit);
+      if (c.id === 'u2-06') {
+        if (ok) vis.querySelector('.scene').insertAdjacentHTML('beforeend', titleDiv());
+        bot.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+      }
       if (ok) h.classList.add('right');
       else { h.classList.add('miss'); vis.querySelector(`[data-hit="${answers[0]}"]`).classList.add('wrong'); }
       feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The problem is marked in red.', c.why);
@@ -601,9 +704,8 @@ const RENDER = {
     const slots = [...top.querySelectorAll('[data-pick]')];
     top.insertAdjacentHTML('beforeend', `<div class="pool noswipe">${c.nodes.map((n) => `<button data-n="${esc(n)}" style="min-height:44px;padding:4px 6px">${esc(n)}</button>`).join('')}</div>`);
     const status = el.querySelector('.feedback-slot');
-    top.append(status);
     const preview = PREVIEW[c.preview] ?? PREVIEW.chain;
-    const useTopicVisual = c.preview === 'steps' && c.id !== 'u4-12';
+    const useTopicVisual = c.preview === 'steps' && !['u4-12', 'u5-05'].includes(c.id);
     if (c.preview === 'pages') vis.innerHTML = scene({ v }) + simplified(c);
     if (useTopicVisual) {
       const picture = anim(c.anim ?? TOPIC_ANIM[unitOf.get(c.id).u.id], v);
@@ -627,16 +729,20 @@ const RENDER = {
         if (n !== c.answer[picks.length]) {
           missed = true;
           b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+          if (c.preview === 'merge' || c.preview === 'chain') {
+            vis.innerHTML = preview(c, picks, v, n) + simplified(c);
+          }
           const hint = PUZZLE_HINTS[c.id]?.[picks.length] ?? `Try “${c.answer[picks.length]}” next.`;
-          feedback(el, 'no', 'Try again.', hint, { final: false });
+          feedback(el, 'no', `${n} doesn’t fit.`, hint, { final: false });
           return;
         }
         picks.push(n);
         b.disabled = true;
-        b.style.visibility = 'hidden';
+        b.style.opacity = '.45';
         if (status.classList.contains('no')) {
           status.replaceChildren();
           status.classList.remove('no');
+          status.style.borderColor = 'transparent';
         }
         draw();
         const nextOption = [...top.querySelectorAll('.pool button')].find((option) => !option.disabled);
@@ -682,6 +788,7 @@ const RENDER = {
         el.dataset.done = 1;
         input.disabled = true;
         match.textContent = 'Matched';
+        check.classList.add('next');
         check.textContent = 'Next card ↓';
         const exact = +input.value === c.target;
         feedback(el, 'ok', exact ? cheer(el) : 'Close enough.', `${exact ? '' : `You had ${input.value}. `}Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
@@ -698,14 +805,16 @@ const RENDER = {
     vis.innerHTML = `<ol class="steps">${c.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol><p class="mins">About 5 minutes in Resolve</p>`;
     if (c.id === 'u3-14') {
       vis.insertAdjacentHTML('beforeend', `<div class="home-preview">${scene({ v: variant('u3-02') })}${SIMPLIFIED}</div>`);
-      bot.insertAdjacentHTML('afterend', '<button class="ghost replay">Replay zoom</button>');
-      el.querySelector('.replay').onclick = () => playTransform(vis.querySelector('.clip'), 'scale(1)', 'scale(1.3)');
     }
     const saved = () => (state.saved ?? []).includes(c.id);
     bot.innerHTML = `<button class="ghost save">${saved() ? '✓ Saved to my list' : 'Save to my list'}</button>`;
     const b = bot.querySelector('button');
     b.disabled = saved();
     b.onclick = () => { if (saved()) return; state.saved = [...new Set([...(state.saved ?? []), c.id])]; save(); b.textContent = '✓ Saved to my list'; b.disabled = true; };
+    if (vis.querySelector('.home-preview')) {
+      bot.insertAdjacentHTML('beforeend', '<button class="ghost replay">Replay zoom</button>');
+      bot.querySelector('.replay').onclick = () => playTransform(vis.querySelector('.clip'), 'scale(1)', 'scale(1.3)');
+    }
     unlock(el);
   },
 };
@@ -754,8 +863,9 @@ function tweakDiagram(c, v) {
 function tweakView(c, v) {
   const diagram = tweakDiagram(c, v);
   if (diagram) return `<div class="scene"><svg viewBox="0 0 240 100" width="100%" height="100%" aria-hidden="true">${diagram}</svg></div>`;
+  if (c.param === 'glow') return glowScene(v);
   if (c.param === 'ease') return curveSVG('smooth', v, true);
-  const t = c.subject === 'title' || c.param === 'glow';
+  const t = c.subject === 'title';
   return scene({
     v: variant(c.id), title: t, scale: { zoom: v, size: t ? 1 : v }[c.param] ?? 1, blur: c.param === 'blur' ? v : 0,
     angle: c.param === 'angle' ? v : 0, titleScale: t && c.param === 'size' ? v : 1, titleX: c.param === 'centerx' ? v : 0.5,
@@ -766,19 +876,26 @@ function tweakView(c, v) {
 
 const PREVIEW = {
   steps(c, picks, v) {
+    if (c.id === 'u5-05') {
+      const mask = picks.length < 2 ? '' : `<div style="position:absolute;inset:0;clip-path:circle(21% at ${picks.length === 3 ? '68%' : '50%'} 50%)">${clipDiv({ v, blur: 6 })}</div>`;
+      return scene({ v, blur: picks.length < 2 ? 6 : 0, extra: mask });
+    }
     if (c.id === 'u4-12') return scene({ v, extra: picks.length >= 3 ? '<div class="title writeon">FUSE</div>' : '' });
     return '';
   },
-  merge(c, picks, v) {
+  merge(c, picks, v, rejected) {
     // Layers stack in slot order: first slot is the bottom.
-    return `<div class="scene"><div class="checker"></div>${picks.map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Merge output: empty until Background is filled'}</span></div>`;
+    return `<div class="scene"><div class="checker"></div>${(rejected ? picks.filter((p) => p !== 'Text+') : picks).map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${rejected ? 'Title hidden' : picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Add Background'}</span></div>`;
   },
-  chain(c, picks, v) {
+  chain(c, picks, v, rejected) {
+    if (c.id === 'u10-04') {
+      return particleScene(!rejected && picks.includes('pRender'), picks.includes('pEmitter') ? 'Render particles' : 'Add an emitter');
+    }
     // The clip is shown from the start (dimmed) so the card has something to look at before the first tap.
     const has = (n) => picks.includes(n);
     const out = has('MediaOut'), last = picks.at(-1);
-    const msg = out ? 'Reaches MediaOut: in your edit' : last === 'MediaIn' ? 'Clip loaded' : last ? `${last} applied` : 'Your clip, waiting for MediaIn';
-    return scene({ v, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, title: has('Text+') || has('Glow'), glow: has('Glow') ? 0.8 : 0, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
+    const msg = rejected ? 'Output disconnected' : out ? 'Reaches MediaOut: in your edit' : last === 'MediaIn' ? 'Clip loaded' : last ? `${last} applied` : 'Your clip, waiting for MediaIn';
+    return scene({ v, clipOpacity: rejected ? .22 : 1, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, title: has('Text+') || has('Glow'), glow: has('Glow') ? 0.8 : 0, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
   },
   zoom(c, picks, v) {
     const n = picks.length;
@@ -805,9 +922,8 @@ function drawProgress() {
   const current = nextCard && unitOf.get(nextCard.id).u;
   const unitRows = units.map((u) => {
     const n = seenIn(u), all = u.cards.length;
-    const tested = state.skill?.[u.topic]?.known;
-    const action = u === current ? 'Resume' : n === all ? 'Replay' : n ? 'Open' : 'Start';
-    return `<li class="${u === current ? 'current' : ''}"><div><b>${esc(unitName(u))}${u === current ? ' <small class="chip">In feed</small>' : tested ? ' <small class="chip dim">Tested out</small>' : ''}</b><span>${esc(u.title)}</span><i class="meter"><b style="width:${(100 * n) / all}%"></b></i><small>${n}/${all} cards</small></div>
+    const action = 'Open';
+    return `<li class="${u === current ? 'current' : ''}"><div><b>${esc(unitName(u))}</b><span>${esc(u.title)}</span><i class="meter"><b style="width:${(100 * n) / all}%"></b></i><small>${n}/${all} cards</small></div>
       <button data-unit="${u.id}" class="${u === current ? '' : 'ghostbtn'}" aria-label="${action} ${esc(unitName(u))}">${action}</button></li>`;
   }).join('');
   const all = new Map(units.flatMap((u) => u.cards.map((c) => [c.id, c])));
@@ -816,7 +932,7 @@ function drawProgress() {
   const t = todayCount();
   view.innerHTML = `<section class="progress">
     <div class="stats"><div class="stat"><b>${state.streak?.count ?? 0}</b><span>day streak${state.streak?.rest ? ` · ${state.streak.rest} rest day${state.streak.rest > 1 ? 's' : ''}` : ''}</span></div>
-    <div class="stat"><b>${t}/${DAILY_GOAL}</b><span>cards today</span></div>
+    <div class="stat"><b>${Math.min(t, DAILY_GOAL)}/${DAILY_GOAL}</b><span>cards today${t > DAILY_GOAL ? ` · +${t - DAILY_GOAL} extra` : ''}</span></div>
     <div class="stat"><b>${reviews.length}</b><span>to practise</span></div></div>
     ${reviews.length ? `<button class="go review" id="review">Practise ${reviews.length} card${reviews.length > 1 ? 's' : ''} now</button>` : ''}
     <h3>Units</h3><ul class="units">${unitRows}</ul>
