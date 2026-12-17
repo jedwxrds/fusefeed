@@ -1,5 +1,5 @@
 // Precache everything so the app works offline after the first load. Bump VERSION when files change.
-const VERSION = 'fusefeed-v2';
+const VERSION = 'fusefeed-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'lessons/units.json', 'lessons/skillcheck.json', 'lessons/u0-basics.json',

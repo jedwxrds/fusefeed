@@ -61,8 +61,7 @@
       "answer": 1,
       "anim": {
         "kind": "merge",
-        "static": true,
-        "nolabels": true
+        "static": true
       }
     },
     {
@@ -121,9 +120,9 @@
         "static": true
       },
       "choices": [
-        "Blue Effect Mask",
-        "Orange Background",
-        "Green Foreground"
+        "Effect Mask",
+        "Background",
+        "Foreground"
       ],
       "answer": 0
     },
@@ -133,8 +132,8 @@
       "q": "Text must stick to a moving car. Which node family helps most?",
       "choices": [
         "Tracker",
-        "Blur",
-        "Background"
+        "Transform",
+        "Text+"
       ],
       "answer": 0,
       "anim": {

@@ -31,13 +31,15 @@
       "id": "u1-01",
       "type": "concept",
       "title": "Fusion = compositing",
-      "text": "Fusion is Resolve's compositing page. Park the playhead on a clip, click the Fusion page button, and that clip opens as a tiny node graph.",
+      "text": "Fusion is Resolve's compositing page: where you layer and combine images. Park the playhead on a clip, click the Fusion page button, and it opens as a node graph.",
       "anim": {
         "kind": "flow",
         "nodes": [
           "MediaIn1",
           "MediaOut1"
-        ]
+        ],
+        "scene": true,
+        "badge": "Your clip, inside Fusion"
       }
     },
     {
@@ -51,7 +53,10 @@
           "MediaIn1",
           "Your effect",
           "MediaOut1"
-        ]
+        ],
+        "scene": true,
+        "badge": "Effect added between them",
+        "blur": true
       }
     },
     {

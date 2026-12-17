@@ -78,7 +78,7 @@
       "id": "u3-05",
       "type": "concept",
       "title": "Keyframe button",
-      "text": "Each animatable control in the Inspector has a gray Keyframe button. Click it: a keyframe is set at the playhead and the button turns orange.",
+      "text": "Each animatable control has a gray Keyframe button. Click it: a keyframe is set at the playhead and it turns orange. Click orange to delete that keyframe.",
       "anim": {
         "kind": "keyframe"
       }
@@ -116,7 +116,7 @@
         "Move playhead later",
         "Change Size"
       ],
-      "preview": "steps"
+      "preview": "zoom"
     },
     {
       "id": "u3-08",
@@ -132,7 +132,7 @@
       "id": "u3-09",
       "type": "tweak",
       "title": "Ease it",
-      "text": "Slide from Linear toward Smooth. Smooth eases in and out of keyframes. Match the target motion.",
+      "text": "Slide from Linear toward Smooth. Smooth eases in and out of keyframes. In the Spline Editor, Shift-S makes selected keys Smooth. Match the target.",
       "param": "ease",
       "min": 0,
       "max": 1,

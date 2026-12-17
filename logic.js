@@ -1,7 +1,7 @@
 // Pure logic shared by the app and the tests. No DOM here.
 export const TOPICS = ['basics', 'nodes', 'keyframes', 'masks', 'tracking', 'expressions'];
 export const REVIEW_DAYS = [1, 3, 7]; // wait before each later-day review
-export const REVIEW_GAP = 3; // a wrong card comes back this many cards later
+export const REVIEW_GAP = 4; // a wrong card comes back this many cards later
 
 export const today = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -31,7 +31,7 @@ export function planUnits(units, scores) {
   return plan.length ? plan : units.filter((u) => u.topic !== 'basics').slice(-1);
 }
 
-const textOf = (c) => [c.title, c.text, c.q, ...(c.choices ?? []), c.why, ...(c.steps ?? []), ...(c.slots ?? []), ...(c.anim?.labels ?? [])]
+const textOf = (c) => [c.title, c.text, c.q, ...(c.choices ?? []), c.why, ...(c.steps ?? []), ...(c.slots ?? []), ...(c.anim?.labels ?? []), c.anim?.badge]
   .filter((s) => typeof s === 'string');
 export const wordCount = (card) => textOf(card).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
@@ -48,14 +48,23 @@ export function fixRuns(queue, from = 0) {
   return q;
 }
 
-// Reviews due today first, then unseen cards of the planned units.
-export function buildQueue(plannedUnits, state, day) {
-  const all = new Map(plannedUnits.flatMap((u) => u.cards.map((c) => [c.id, c])));
+// Weak units first, then the rest of the path, so the feed never dead-ends.
+export function feedUnits(units, scores) {
+  const plan = planUnits(units, scores);
+  return [...plan, ...units.filter((u) => !plan.includes(u))];
+}
+
+// Unseen cards, with reviews due today spread in one at a time (never a wall of reviews on opening).
+export function buildQueue(orderedUnits, state, day) {
+  const all = new Map(orderedUnits.flatMap((u) => u.cards.map((c) => [c.id, c])));
   const due = Object.entries(state.mistakes ?? {})
     .filter(([id, m]) => m.due <= day && all.has(id))
     .map(([id]) => ({ ...all.get(id), review: true }));
   const fresh = [...all.values()].filter((c) => !state.seen?.[c.id] && !state.mistakes?.[c.id]);
-  return fixRuns([...due, ...fresh]);
+  const out = [];
+  let d = 0;
+  fresh.forEach((c, i) => { out.push(c); if (d < due.length && i % 2 === 0) out.push(due[d++]); });
+  return fixRuns([...out, ...due.slice(d)]);
 }
 
 // Put a wrong card back REVIEW_GAP cards after `pos`. Cards before `rendered` are already on screen and stay put.

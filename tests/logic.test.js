@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday } from '../logic.js';
+import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday, feedUnits } from '../logic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../lessons/' + f, import.meta.url)));
 const units = read('units.json').units.map(read);
@@ -59,8 +59,9 @@ test('wrong answers return on later days, then retire after spaced reviews', () 
   s = recordAnswer(s, id, true, d); // right in the same session: still due tomorrow
   assert.equal(s.mistakes[id].due, addDays(d, 1));
   const tomorrow = buildQueue(units, s, addDays(d, 1));
-  assert.equal(tomorrow[0].id, id);
-  assert.ok(tomorrow[0].review);
+  const at = tomorrow.findIndex((c) => c.id === id);
+  assert.ok(at === 1, `review spread in after the first new card, got ${at}`);
+  assert.ok(tomorrow[at].review);
   let day = addDays(d, 1);
   for (let i = 0; i < 3; i++) { s = recordAnswer(s, id, true, day); day = s.mistakes[id]?.due ?? day; }
   assert.equal(s.mistakes[id], undefined);
@@ -95,7 +96,7 @@ test('an old Phase 1 save loads with nothing lost', () => {
   for (const [k, v] of Object.entries(old)) assert.deepEqual(m[k], v, k);
   assert.deepEqual(migrate(null).seen, {});
   const q = buildQueue(units.filter((u) => u.topic === 'nodes'), m, '2026-12-17');
-  assert.equal(q[0].id, 'u1-03', 'due review still comes first');
+  assert.equal(q[1].id, 'u1-03', 'due review still comes early');
   assert.ok(!q.some((c) => c.id === 'u1-01'), 'seen card stays seen');
 });
 
@@ -104,4 +105,18 @@ test('daily goal counts today and resets tomorrow', () => {
   s = countToday(s, '2026-12-17');
   assert.equal(s.daily.count, 2);
   assert.equal(countToday(s, '2026-12-18').daily.count, 1);
+});
+
+test('feed continues into skipped units after the weak ones', () => {
+  const right = Object.fromEntries(questions.map((q) => [q.id, q.answer]));
+  const order = feedUnits(units, scoreSkillCheck(questions, right)).map((u) => u.id);
+  assert.equal(order[0], 'u3');
+  assert.deepEqual([...order].sort(), units.map((u) => u.id).sort());
+});
+
+test('several due reviews never come back to back', () => {
+  const s = { mistakes: Object.fromEntries(units[1].cards.slice(0, 4).map((c) => [c.id, { step: 0, due: '2026-01-01' }])) };
+  const q = buildQueue(units, s, '2026-01-02');
+  assert.ok(!q[0].review, 'opens on something new');
+  assert.ok(q.every((c, i) => !(c.review && q[i + 1]?.review)), 'no two reviews in a row');
 });

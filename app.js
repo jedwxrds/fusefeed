@@ -1,4 +1,4 @@
-import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, TOPICS, DAILY_GOAL } from './logic.js';
+import { scoreSkillCheck, planUnits, feedUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, TOPICS, DAILY_GOAL } from './logic.js';
 
 const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
@@ -8,6 +8,7 @@ const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
 const CHEERS = ['Nailed it.', 'Yes!', 'Spot on.', 'Clean.', 'Exactly.'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const variant = (id = '') => [...id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 3; // which stand-in footage a card shows
 
 let state = migrate(load());
 let units = [], skill = null, unitOf = new Map(), focus = null;
@@ -16,12 +17,11 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-function bump() { state = countToday(touchStreak(state, today()), today()); save(); drawStreak(); }
 const todayCount = () => (state.daily?.day === today() ? state.daily.count : 0);
 function drawStreak() {
-  const n = state.streak?.count ?? 0, t = Math.min(todayCount(), DAILY_GOAL);
-  document.getElementById('streak').innerHTML = `<span class="ring" style="--p:${t / DAILY_GOAL}" aria-hidden="true"></span>
-    <span><b>${t}/${DAILY_GOAL}</b> today${n ? ` · <b>${n}</b>-day streak` : ''}</span>`;
+  const n = state.streak?.count ?? 0, t = todayCount();
+  document.getElementById('streak').innerHTML = `<span class="ring" style="--p:${Math.min(t, DAILY_GOAL) / DAILY_GOAL}" aria-hidden="true"></span>
+    <span>${t >= DAILY_GOAL ? `<b>✓ ${t}</b> today` : `<b>${t}/${DAILY_GOAL}</b> today`}${n ? ` · <b>${n}</b>-day streak` : ''}</span>`;
 }
 
 async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
@@ -44,20 +44,43 @@ function show(tab) {
   drawFeed();
 }
 
-const unitName = (u) => u.id === 'u0' ? 'Basics' : `Unit ${u.id.slice(1)}`;
+const unitName = (u) => u.id === 'u0' ? 'Basics' : u.id === 'review' ? 'Review' : `Unit ${u.id.slice(1)}`;
 const go = (el) => el?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+
+function toast(html) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.setAttribute('role', 'status');
+  t.innerHTML = html;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// One count per card the learner actually finished (answered, or tapped "Got it").
+function tally(el) {
+  if (el.dataset.tallied) return;
+  el.dataset.tallied = 1;
+  const before = todayCount();
+  state = countToday(state, today());
+  save();
+  drawStreak();
+  if (before < DAILY_GOAL && todayCount() === DAILY_GOAL) {
+    toast(`<span class="ring big" style="--p:1"></span><div><b>Daily goal hit!</b><br>${state.streak?.count ?? 1}-day streak. Keep going or call it a day.</div>`);
+  }
+}
 
 /* ---------- Visual building blocks (all simplified, not real Fusion) ---------- */
 
-const clipDiv = (o = {}) => `<div class="clip" style="transform:scale(${o.scale ?? 1}) rotate(${-(o.angle ?? 0)}deg);filter:blur(${(o.blur ?? 0) * 0.6}px)"></div>`;
+const clipDiv = (o = {}) => `<div class="clip v${o.v ?? 0}" style="transform:scale(${o.scale ?? 1}) rotate(${-(o.angle ?? 0)}deg);filter:blur(${o.blur ?? 0}px)"></div>`;
 const titleDiv = (x = 0.5, s = 1) => `<div class="title" style="left:${x * 100}%;transform:translateX(-50%) scale(${s})">FUSE</div>`;
 function scene(o = {}) {
   const clip = o.clip !== false ? clipDiv(o) : '';
   return `<div class="scene ${o.cls ?? ''}">${o.clip === false ? '<div class="checker"></div>' : ''}${clip}${o.bar ? '<div class="bar"></div>' : ''}${o.title ? titleDiv(o.titleX, o.titleScale) : ''}${o.extra ?? ''}${o.badge ?? ''}</div>`;
 }
-const LAYER = { MediaIn: () => clipDiv(), Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
+const LAYER = { MediaIn: (v) => clipDiv({ v }), Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
 
-function node(label, x, y, w = 80, cls = '', style = '') {
+function node(label, x, y, w = 84, cls = '', style = '') {
   return `<g class="node ${cls}" transform="translate(${x},${y})" style="${style}"><rect width="${w}" height="40" rx="10"/><text x="${w / 2}" y="25">${esc(label)}</text></g>`;
 }
 const PORT_POS = { bg: [0, 10], fg: [0, 30], mask: [40, 40] };
@@ -79,9 +102,12 @@ function graphSVG(g, tappable) {
       return `<circle class="port ${p}${id ? ' empty' : ''}" cx="${n.x + px}" cy="${n.y + py}" r="7"/>` +
         (id && tappable ? `<circle class="hit" data-hit="p:${id}" cx="${n.x + px}" cy="${n.y + py}" r="22"/>` : '');
     }).join('');
-    return node(n.label, n.x, n.y, n.w) + (tappable ? `<rect class="hit" data-hit="n:${n.id}" x="${n.x}" y="${n.y - 2}" width="${n.w ?? 80}" height="44" rx="10"/>` : '') + dots;
+    return node(n.label, n.x, n.y, n.w ?? 80) + (tappable ? `<rect class="hit" data-hit="n:${n.id}" x="${n.x}" y="${n.y - 2}" width="${n.w ?? 80}" height="44" rx="10"/>` : '') + dots;
   }).join('');
-  return `<svg class="graph" viewBox="0 0 300 200" role="img" aria-label="Node graph">${links}${nodes}</svg>`;
+  // Frame the drawing tightly so every graph is centred and drawn at the same scale.
+  const xs = g.nodes.flatMap((n) => [n.x, n.x + (n.w ?? 80)]), ys = g.nodes.flatMap((n) => [n.y, n.y + 40]);
+  const x0 = Math.min(...xs) - 26, y0 = Math.min(...ys) - 26, w = Math.max(...xs) - x0 + 26, h = Math.max(...ys) - y0 + 26;
+  return `<svg class="graph" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Node graph">${links}${nodes}</svg>`;
 }
 
 const EASE = { smooth: 'ease-in-out', linear: 'linear', step: 'steps(1, end)' };
@@ -90,45 +116,49 @@ function curveSVG(shape, ease = 0.6, moving = true) {
     : shape === 'linear' ? 'M10,90 L230,20'
     : `M10,90 C${10 + 220 * ease},90 ${230 - 220 * ease},20 230,20`;
   const fn = shape === 'smooth' ? `cubic-bezier(${(0.9 * ease).toFixed(2)},0,${(1 - 0.9 * ease).toFixed(2)},1)` : EASE[shape];
-  return `<div class="curvebox"><svg class="curve" viewBox="0 0 240 110" role="img" aria-label="Animation curve: ${shape}"><path class="grid" d="M10,100 H230 M10,10 V100"/><path class="spline" d="${d}"/><rect class="kf" x="4" y="84" width="12" height="12" transform="rotate(45 10 90)"/><rect class="kf" x="224" y="14" width="12" height="12" transform="rotate(45 230 20)"/>${moving ? `<circle class="rider" r="6" style="offset-path:path('${d}');animation-timing-function:linear"/>` : ''}</svg>
+  return `<div class="curvebox"><svg class="curve" viewBox="0 0 240 118" role="img" aria-label="Animation curve: ${shape}"><path class="grid" d="M10,100 H230 M10,10 V100"/><text class="ax" x="226" y="114">time</text><path class="spline" d="${d}"/><rect class="kf" x="4" y="84" width="12" height="12" transform="rotate(45 10 90)"/><rect class="kf" x="224" y="14" width="12" height="12" transform="rotate(45 230 20)"/>${moving ? '<line class="now" x1="10" x2="10" y1="10" y2="100"/>' : ''}</svg>
     <div class="strip" aria-hidden="true"><i style="animation-timing-function:${fn}"></i></div></div>`;
 }
 
-function anim(a) {
+function anim(a, v = 0) {
   if (!a) return '';
   const st = a.static ? ' static' : '';
   switch (a.kind) {
-    case 'pages': return `<div class="anim pages">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p, i) => `<span style="--i:${i}" class="${/Edit|Fusion/.test(p) ? 'hot' : ''}">${p}</span>`).join('<b aria-hidden="true">›</b>')}</div>`;
-    case 'keys': return `<div class="anim keys">${a.keys.map((k, i) => `<div class="key" style="--i:${i};--n:${a.keys.length}"><kbd>${esc(k)}</kbd>${a.labels ? `<small>${esc(a.labels[i])}</small>` : ''}</div>`).join('')}</div>`;
+    case 'pages': return `<div class="anim pages" role="img" aria-label="Page bar: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p, i) => `<span style="--i:${i}" class="${/Edit|Fusion/.test(p) ? 'hot' : ''}"><i></i>${p}</span>`).join('')}</div>`;
+    case 'keys': return `<div class="anim keys${a.film ? ' jkl' : ''}"><div class="keyrow">${a.keys.map((k, i) => `<div class="key" style="--i:${i};--n:${a.keys.length}"><kbd>${esc(k)}</kbd>${a.labels ? `<small>${esc(a.labels[i])}</small>` : ''}</div>`).join('')}</div>
+      ${a.film ? `<div class="film">${'<i></i>'.repeat(8)}<b class="ph"></b></div>` : ''}</div>`;
     case 'flow': {
-      const n = a.nodes.length, w = n > 3 ? 64 : 80, gap = (300 - w * n) / (n + 1);
+      const n = a.nodes.length, w = n > 3 ? 66 : 84, gap = (300 - w * n) / (n + 1);
       const xs = a.nodes.map((_, i) => gap + i * (w + gap));
       const lines = xs.slice(1).map((x, i) => `<path d="M${xs[i] + w},40 H${x}"/>`).join('');
-      return `<div class="anim${st}"><svg class="graph flow" viewBox="0 0 300 80" role="img" aria-label="${esc(a.nodes.join(' to '))}">${lines}<circle class="rider" r="6" style="offset-path:path('M${xs[0] + w},40 H${xs.at(-1)}');animation-duration:${n * 0.8}s"/>${a.nodes.map((t, i) => node(t, xs[i], 20, w, 'lit', `--i:${i};--n:${n};--nf:${n > 3 ? 10.5 : 12}px`)).join('')}</svg></div>`;
+      const svg = `<svg class="graph flow" viewBox="0 0 300 80" role="img" aria-label="${esc(a.nodes.join(' to '))}">${lines}<circle class="rider" r="6" style="offset-path:path('M${xs[0] + w},40 H${xs.at(-1)}');animation-duration:${n * 0.8}s"/>${a.nodes.map((t, i) => node(t, xs[i], 20, w, 'lit', `--i:${i};--n:${n};--nf:${n > 3 ? 10.5 : 12}px`)).join('')}</svg>`;
+      return `<div class="anim flowbox${st}">${svg}${a.scene ? scene({ v, cls: a.blur ? 'pulseblur' : '', badge: `<span class="badge on">${esc(a.badge ?? '')}</span>` }) : ''}</div>`;
     }
-    case 'stack': return `<div class="anim stack"><div class="tl">${a.tracks.map((t, i) => `<div class="track ${i ? 'dim' : 'top'}"><span>${esc(t)}</span></div>`).join('')}<i class="ph"></i></div>
+    case 'stack': return `<div class="anim stack"><div class="tl">${a.tracks.map((t, i) => `<div class="track ${i ? 'dim' : 'top'}"><span>${esc(t)}</span></div>`).join('')}<i class="ph"></i><small class="phl">Playhead</small></div>
       <div class="into"><span>${esc(a.tracks[0])}</span><em>opens in Fusion</em></div></div>`;
     case 'merge': {
-      const mask = a.mask || a.order, lab = !a.nolabels;
-      const svg = `<svg class="graph merge ${a.order ? 'order' : ''}" viewBox="0 0 300 150" role="img" aria-label="Merge node with Background, Foreground${mask ? ' and Effect Mask' : ''} inputs">
+      const mask = a.mask || a.order;
+      const svg = `<svg class="graph merge ${a.order ? 'order' : ''}" viewBox="0 10 290 145" role="img" aria-label="Merge node with Background, Foreground${mask ? ' and Effect Mask' : ''} inputs">
         <g class="link bg"><path d="M20,45 H120"/></g><g class="link fg"><path d="M20,95 C80,95 90,75 120,75"/></g>${mask ? '<g class="link mask"><path d="M160,145 V80"/></g>' : ''}
-        ${node('Merge1', 120, 40, 80)}<circle class="port bg" cx="120" cy="50" r="7"/><circle class="port fg" cx="120" cy="70" r="7"/>${mask ? '<circle class="port mask" cx="160" cy="80" r="7"/>' : ''}<g class="link"><path d="M200,60 H260"/></g>
-        ${lab ? `<text class="lab bg" x="20" y="36">${a.order ? '1 ' : ''}Background</text><text class="lab fg" x="20" y="115">${a.order ? '2 ' : ''}Foreground</text>${mask ? `<text class="lab mask" x="172" y="140">${a.order ? '3 ' : ''}Effect Mask</text>` : ''}` : ''}</svg>`;
+        ${node('Merge1', 120, 40, 80)}<circle class="port bg" cx="120" cy="50" r="7"/><circle class="port fg" cx="120" cy="70" r="7"/>${mask ? '<circle class="port mask" cx="160" cy="80" r="7"/>' : ''}<g class="link"><path d="M200,60 H260"/></g><text class="lab" x="236" y="48">out</text>
+        <text class="lab bg" x="20" y="36">${a.order ? '1 ' : ''}Background</text><text class="lab fg" x="20" y="115">${a.order ? '2 ' : ''}Foreground</text>${mask ? `<text class="lab mask" x="172" y="140">${a.order ? '3 ' : ''}Effect Mask</text>` : ''}</svg>`;
       if (a.static || a.order) return `<div class="anim${st}">${svg}</div>`;
       const extra = a.mask ? '<div class="fgfill">FOREGROUND</div><div class="maskring"></div>' : a.apply ? '<div class="leak normal"></div><div class="leak screen"></div>' : '';
-      return `<div class="anim mergebox">${svg}${scene({ title: !a.apply && !a.mask, cls: a.mask ? 'masked' : a.apply ? 'apply' : 'fgdrop', extra })}
+      return `<div class="anim mergebox">${svg}${scene({ v, title: !a.apply && !a.mask, cls: a.mask ? 'masked' : a.apply ? 'apply' : 'fgdrop', extra })}
         ${a.apply ? '<div class="modes"><span>Normal</span><span>Screen</span></div>' : ''}</div>`;
     }
-    case 'transform': return `<div class="anim"><div class="frame">${scene({ cls: a.pivot ? 'xf pivot' : 'xf', extra: a.pivot ? '<i class="pv"></i>' : '' })}</div></div>`;
+    case 'transform': return `<div class="anim"><div class="frame">${scene({ v, cls: a.pivot ? 'xf pivot' : 'xf', extra: a.pivot ? '<i class="pv"></i>' : '' })}<span class="flab">Frame</span></div>
+      ${a.pivot ? '<div class="modes"><span>Pivot 0.5, 0.5 (centre)</span><span>Pivot moved</span></div>' : ''}</div>`;
     case 'keyframe': return `<div class="anim kfrow${st}"><div class="insp"><span>Size</span><span class="val"></span><span class="kbtn" aria-label="Keyframe button"></span></div>
-      <div class="kftrack"><i class="d d1"></i><i class="d d2"></i><b class="ph"></b></div></div>`;
+      <p class="kfcap"><span>↑ Keyframe button</span></p>
+      <div class="kftrack"><i class="d d1"></i><i class="d d2"></i><b class="ph"></b></div><p class="kfcap"><span><b class="lp"></b> Playhead</span><span><b class="ld"></b> Keyframe</span></p></div>`;
     case 'curve': return `<div class="anim${st}">${curveSVG(a.shape, 0.6, !a.static)}</div>`;
-    case 'result': return `<div class="anim">${scene({ title: true })}</div>`;
-    case 'scene': return `<div class="anim"><figure class="cap">${scene({ blur: a.blur, scale: a.scale })}<figcaption>${esc(a.caption ?? '')}</figcaption></figure></div>`;
+    case 'result': return `<div class="anim">${scene({ v, title: true })}</div>`;
+    case 'scene': return `<div class="anim"><figure class="cap">${scene({ v, blur: a.blur, scale: a.scale })}<figcaption>${esc(a.caption ?? '')}</figcaption></figure></div>`;
     case 'skim': return `<div class="anim${st}"><div class="film ${a.end ? 'end' : ''}">${'<i></i>'.repeat(8)}<b class="ph"></b><span class="mark"></span></div></div>`;
     case 'split': return `<div class="anim"><div class="splitclip"><i></i><i></i><b class="ph"></b></div></div>`;
     case 'viewers': return `<div class="anim viewers${st}"><div class="vw"><span>Left viewer</span></div><div class="vw on"><span>Right viewer</span><em>Blur1</em></div></div>`;
-    case 'track': return `<div class="anim"><div class="scene trackscene"><div class="clip"></div><div class="car"></div><div class="tag">SALE</div></div></div>`;
+    case 'track': return `<div class="anim"><div class="scene trackscene"><div class="clip v2"></div><div class="car"></div><div class="tag">SALE</div></div></div>`;
     case 'slider': return `<div class="anim"><div class="insp big"><span>Size</span><i class="fake"><b></b></i><span class="kbtn"></span></div></div>`;
   }
   return '';
@@ -138,22 +168,30 @@ function anim(a) {
 
 function drawIntro() {
   const slides = [
-    ['Learn Fusion one swipe at a time', 'Short cards, no wall of text. Swipe up for the next one.', 'swipe'],
-    ['Learn by doing', 'Connect nodes, drag sliders and spot mistakes. All right here on your phone.', 'do'],
-    ['Find your level', 'A 2-minute skill check skips what you already know.', 'check'],
+    ['Make edits that pop', 'Punch-in zooms, titles, glows. Learn the Fusion tricks behind them, one swipe at a time.', scene({ v: 1, cls: 'xf hero', title: true })],
+    ['Learn by doing', 'Connect nodes, drag sliders and spot mistakes. All on your phone, no Resolve needed.', anim({ kind: 'flow', nodes: ['MediaIn1', 'Blur1', 'MediaOut1'], scene: true, blur: true, badge: 'Live preview' }, 2)],
+    ['Start at your level', 'A 2-minute skill check skips what you already know.', '<div class="art-check"><i></i><i></i><i></i><i></i><i></i></div>'],
   ];
   let i = 0;
   const finish = () => { state.introDone = true; save(); drawSkillCheck(); };
   const step = () => {
     const [h, p, art] = slides[i];
-    view.innerHTML = `<section class="check intro"><div class="checktop"><p class="kicker">Welcome to FuseFeed</p>
-      <div class="dots">${slides.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="art art-${art}" aria-hidden="true">${art === 'swipe' ? '<i></i><i></i><i></i>' : art === 'do' ? anim({ kind: 'flow', nodes: ['MediaIn1', 'Blur1', 'MediaOut1'] }) : '<i></i><i></i><i></i><i></i><i></i>'}</div>
-      <h2 class="big">${h}</h2><p class="text">${p}</p></div>
+    view.innerHTML = `<section class="check intro"><div class="checktop"><p class="kicker"><span>Welcome to FuseFeed</span><span class="where">${i + 1}/${slides.length}</span></p>
+      <div class="dots">${slides.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div></div>
+      <div class="art" aria-hidden="true">${art}</div>
+      <div><h2 class="big">${h}</h2><p class="text">${p}</p></div>
       <div class="choices"><button class="go" id="next">${i < slides.length - 1 ? 'Next' : 'Start skill check'}</button>
-      ${i < slides.length - 1 ? '<button class="ghost" id="skip">Skip intro</button>' : ''}</div></section>`;
+      <button class="ghost" id="skip">${i < slides.length - 1 ? 'Skip intro' : 'Skip check, start from the beginning'}</button></div></section>`;
     document.getElementById('next').onclick = () => (++i < slides.length ? step() : finish());
-    document.getElementById('skip')?.addEventListener('click', finish);
+    document.getElementById('skip').onclick = () => {
+      if (i < slides.length - 1) return finish();
+      // No check: treat every topic as new, so the feed starts at Basics.
+      state.introDone = true;
+      state.skill = scoreSkillCheck(skill.questions, {});
+      state.checkedOn = today();
+      save();
+      show('feed');
+    };
   };
   step();
 }
@@ -167,14 +205,16 @@ function drawSkillCheck() {
     if (i === qs.length) return finish();
     const q = qs[i];
     view.innerHTML = `<section class="check">
-      <div class="checktop"><p class="kicker">Skill check · ${i + 1} of ${qs.length} · ${TOPIC_LABEL[q.topic]}</p>
+      <div class="checktop"><p class="kicker"><span>Skill check · ${TOPIC_LABEL[q.topic]}</span><span class="where">${i + 1}/${qs.length}</span></p>
       <div class="dots">${qs.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('')}</div>
-      <h2>${esc(q.q)}</h2></div><div class="visual">${anim(q.anim)}</div>
+      <h2>${esc(q.q)}</h2></div><div class="visual">${anim(q.anim, i % 3)}</div>
       <div class="choices">${q.choices.map((c, k) => `<button data-k="${k}">${esc(c)}</button>`).join('')}
       <button data-k="unsure" class="unsure">Not sure</button></div></section>`;
     view.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      if (view.querySelector('.picked')) return;
+      b.classList.add('picked');
       answers[q.id] = b.dataset.k === 'unsure' ? 'unsure' : +b.dataset.k;
-      i++; step();
+      setTimeout(() => { i++; step(); }, reduced() ? 0 : 180);
     });
   };
   const finish = () => {
@@ -182,10 +222,14 @@ function drawSkillCheck() {
     state.checkedOn = today();
     save();
     const plan = planUnits(units, state.skill);
-    view.innerHTML = `<section class="check"><div class="checktop"><p class="kicker">Your starting point</p>
-      <h2 class="big">Start with ${esc(unitName(plan[0]))}: ${esc(plan[0].title)}</h2>
-      <ul class="topics">${TOPICS.map((t) => state.skill[t] ? `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]}</span><b>${state.skill[t].known ? 'You know this' : 'We\'ll teach this'}</b></li>` : '').join('')}</ul>
-      <p class="text">You can open any unit later from Progress.</p></div>
+    const hasUnits = (t) => units.some((u) => u.topic === t);
+    const missed = qs.filter((q) => answers[q.id] !== q.answer);
+    view.innerHTML = `<section class="check result"><div class="checktop"><p class="kicker"><span>Your starting point</span></p>
+      <h2 class="big">Start with ${esc(unitName(plan[0]))}: ${esc(plan[0].title)}</h2></div>
+      <div class="scroll"><ul class="topics">${TOPICS.map((t) => !state.skill[t] ? '' : !hasUnits(t) ? `<li class="soon"><span>${TOPIC_LABEL[t]}</span><b>Coming soon</b></li>`
+        : `<li class="${state.skill[t].known ? 'known' : ''}"><span>${TOPIC_LABEL[t]} <small>${state.skill[t].right}/${state.skill[t].total}</small></span><b>${state.skill[t].known ? 'Skipped for now' : 'Learn this'}</b></li>`).join('')}</ul>
+      ${missed.length ? `<h3>Worth knowing</h3><ul class="missed">${missed.map((q) => `<li><span>${esc(q.q)}</span><b>${esc(q.choices[q.answer])}</b></li>`).join('')}</ul>` : ''}
+      <p class="text">Skipped units still come later in your feed, and you can open any unit from Progress.</p></div>
       <div class="choices"><button class="go" id="go">Start my feed</button></div></section>`;
     document.getElementById('go').onclick = () => show('feed');
   };
@@ -194,16 +238,12 @@ function drawSkillCheck() {
 
 /* ---------- Feed ---------- */
 
-let queue = [], rendered = 0, sinceStop = [], io;
+let queue = [], rendered = 0, batch = [], io;
 
 function drawFeed() {
-  if (focus) {
-    queue = fixRuns(focus.cards);
-  } else {
-    queue = buildQueue(planUnits(units, state.skill), state, today());
-  }
-  rendered = 0; sinceStop = [];
-  view.innerHTML = `${focus ? `<div class="focusbar"><span>Studying ${esc(unitName(focus))}: ${esc(focus.title)}</span><button id="exitfocus">Exit</button></div>` : ''}<div class="feed ${focus ? 'withbar' : ''}" id="feed"></div>`;
+  queue = focus ? fixRuns(focus.cards) : buildQueue(feedUnits(units, state.skill), state, today());
+  rendered = 0; batch = [];
+  view.innerHTML = `${focus ? `<div class="focusbar"><span>Studying ${esc(unitName(focus))}${focus.id === 'review' ? '' : `: ${esc(focus.title)}`}</span><button id="exitfocus">Exit</button></div>` : ''}<div class="feed ${focus ? 'withbar' : ''}" id="feed"></div>`;
   document.getElementById('exitfocus')?.addEventListener('click', () => { focus = null; drawFeed(); });
   io?.disconnect();
   io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -222,16 +262,17 @@ function drawFeed() {
 function shell(c, qi) {
   const el = document.createElement('section');
   const where = unitOf.get(c.id);
+  const steps = c.type === 'puzzle' && c.preview && !['chain', 'merge'].includes(c.preview);
   el.className = `card t-${c.type}`;
   el.dataset.qi = qi;
   el.dataset.id = c.id;
   const bigQ = c.q && !c.anim;
-  el.innerHTML = `<div class="top"><p class="kicker"><span>${TYPE_LABEL[c.type]}${c.review ? ' · <span class="again">Again</span>' : ''}</span>
-      <span class="where">${esc(unitName(where.u))} · ${where.ci + 1}/${where.u.cards.length}</span></p>
+  el.innerHTML = `<div class="top"><p class="kicker"><span>${steps ? 'Put in order' : TYPE_LABEL[c.type]}${c.review ? ' · <span class="again">Practice again</span>' : ''}</span>
+      <span class="where">${esc(unitName(where.u))}${c.review ? '' : ` · ${where.ci + 1}/${where.u.cards.length}`}</span></p>
     <i class="unitbar" aria-hidden="true"><b style="width:${(100 * (where.ci + 1)) / where.u.cards.length}%"></b></i>
     ${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.text ? `<p class="text">${esc(c.text)}</p>` : ''}${c.q && !bigQ ? `<h2>${esc(c.q)}</h2>` : ''}</div>
     <div class="visual">${bigQ ? `<h2 class="bigq">${esc(c.q)}</h2>` : ''}</div>
-    <div class="bottom"></div>`;
+    <div class="bottom"><div class="controls"></div></div>`;
   return el;
 }
 
@@ -240,42 +281,57 @@ function appendCard() {
   const qi = rendered++;
   const c = queue[qi];
   const el = shell(c, qi);
-  RENDER[c.type](el, c, el.querySelector('.visual'), el.querySelector('.bottom'));
+  // The Next button is always there (hidden until the card is done) so nothing moves when it appears.
+  el.querySelector('.bottom').append(nextButton(el, c.type === 'concept' ? 'Got it' : 'Next card'));
+  RENDER[c.type](el, c, el.querySelector('.visual'), el.querySelector('.controls'));
   feed.querySelector('.last')?.classList.remove('last');
   el.classList.add('last');
   feed.append(el);
   io.observe(el);
-  sinceStop.push(c);
-  if (sinceStop.length === 10) appendStop();
+  batch.push(c);
+  if (batch.length === 10) appendStop();
 }
 
-function nextButton(el, label = 'Next card') {
+function nextButton(el, label) {
   const b = document.createElement('button');
-  b.className = 'go next';
+  b.className = 'go next locked';
+  b.tabIndex = -1;
+  b.setAttribute('aria-hidden', 'true');
   b.innerHTML = `${label} <span aria-hidden="true">↓</span>`;
-  b.onclick = () => go(el.nextElementSibling);
+  b.onclick = () => { tally(el); go(el.nextElementSibling); };
   return b;
+}
+function unlock(el) {
+  const b = el.querySelector('.next');
+  b.classList.remove('locked');
+  b.removeAttribute('tabindex');
+  b.removeAttribute('aria-hidden');
 }
 
 function appendStop() {
-  const titles = [...new Set(sinceStop.map((c) => c.title ?? c.q))];
-  sinceStop = [];
+  const cards = batch;
+  batch = [];
   const el = document.createElement('section');
   el.className = 'card t-stop';
-  el.innerHTML = `<div class="top"><p class="kicker"><span>Nice stopping point</span></p><h2 class="big">10 cards down</h2>
-    <p class="text">You just covered:</p></div>
-    <div class="visual"><ul class="learned">${titles.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><div class="goal"></div></div>
+  el.innerHTML = `<div class="top"><p class="kicker"><span>Nice stopping point</span></p><h2 class="big"></h2></div>
+    <div class="visual stopvis"></div>
     <div class="bottom"><button class="ghost" data-act="progress">See my progress</button></div>`;
   el.querySelector('[data-act]').onclick = () => show('progress');
-  el.querySelector('.bottom').append(nextButton(el, 'Keep going'));
-  // Filled when shown, so the count is current.
+  const nb = nextButton(el, 'Keep going');
+  el.querySelector('.bottom').append(nb);
+  unlock(el);
+  // Filled when shown, so it reflects what actually happened on those cards.
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
     o.disconnect();
-    const t = todayCount(), hit = t >= DAILY_GOAL;
-    el.querySelector('.goal').innerHTML = `<span class="ring big" style="--p:${Math.min(t, DAILY_GOAL) / DAILY_GOAL}"></span>
-      <p>${hit ? `<b>Daily goal hit!</b> ${state.streak?.count ?? 1}-day streak. Come back tomorrow to keep it.` : `<b>${t}/${DAILY_GOAL}</b> cards today`}</p>`;
-    if (hit) el.classList.add('celebrate');
+    const learned = cards.filter((c) => state.seen?.[c.id] && !state.mistakes?.[c.id]);
+    const practise = cards.filter((c) => state.mistakes?.[c.id]);
+    const line = (c) => esc(c.type === 'quiz' ? c.why : c.title);
+    el.querySelector('h2').textContent = learned.length ? `You learned ${learned.length} thing${learned.length > 1 ? 's' : ''}` : 'Quick breather';
+    const t = todayCount();
+    el.querySelector('.stopvis').innerHTML = `${learned.length ? `<ul class="learned">${[...new Set(learned.map(line))].map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+      ${practise.length ? `<p class="practise"><b>${practise.length} to practise</b> they'll come back in your feed.</p>` : ''}
+      <div class="goal"><span class="ring big" style="--p:${Math.min(t, DAILY_GOAL) / DAILY_GOAL}"></span><p>${t >= DAILY_GOAL ? `<b>Daily goal done.</b> ${state.streak?.count ?? 1}-day streak.` : `<b>${t}/${DAILY_GOAL}</b> cards today. ${DAILY_GOAL - t} more for your daily goal.`}</p></div>`;
   }, { threshold: 0.6 }).observe(el);
   document.getElementById('feed').append(el);
 }
@@ -284,45 +340,52 @@ function appendEnd() {
   const el = document.createElement('section');
   el.className = 'card end t-stop';
   const reviews = Object.keys(state.mistakes ?? {}).length;
-  el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} done` : 'That\'s every card for now'}</h2>
-    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for review on later days.` : 'No reviews waiting.'} Units 4 to 11 arrive in the next update.</p></div>
+  el.innerHTML = `<div class="top"><p class="kicker"><span>All caught up</span></p><h2 class="big">${focus ? `${esc(unitName(focus))} done` : 'You\'ve seen every card'}</h2>
+    <p class="text">${reviews ? `${reviews} card${reviews > 1 ? 's' : ''} will come back for practice on later days.` : 'Nothing waiting for practice.'} Units 4 to 11 arrive in the next update.</p></div>
     <div class="visual"><div class="goal"><span class="ring big" style="--p:${Math.min(todayCount(), DAILY_GOAL) / DAILY_GOAL}"></span><p><b>${todayCount()}</b> cards today</p></div></div>
     <div class="bottom"><button class="go" data-act="progress">Pick a unit to replay</button></div>`;
-  el.querySelector('[data-act]').onclick = () => show('progress');
+  el.querySelector('[data-act]').onclick = () => { focus = null; show('progress'); };
   document.getElementById('feed').append(el);
 }
 
 // Called once a card is finished. ok=false sends it back later.
 function done(el, ok) {
   const c = queue[+el.dataset.qi];
-  state = recordAnswer(state, c.id, ok, today());
-  bump();
+  state = touchStreak(recordAnswer(state, c.id, ok, today()), today());
+  save();
+  drawStreak();
   if (ok) return;
   queue = insertReview(queue, +el.dataset.qi, c, rendered);
   const end = document.querySelector('.card.end');
   if (end) { end.remove(); while (rendered < queue.length) appendCard(); }
 }
 
-// One result per card: a clear verdict, the reason, and a way on.
-function feedback(el, ok, why, { next = true } = {}) {
+// Feedback floats above the controls, so answering never shifts the card.
+function feedback(el, kind, title, why, { final = true } = {}) {
   const bot = el.querySelector('.bottom');
   bot.querySelector('.fb')?.remove();
   const f = document.createElement('div');
-  f.className = 'fb ' + (ok ? 'ok' : 'no');
+  f.className = 'fb ' + kind;
   f.setAttribute('role', 'status');
-  f.innerHTML = `<b>${ok ? CHEERS[+el.dataset.qi % CHEERS.length] : 'Not quite.'}</b> ${esc(why ?? '')}${!ok && next ? ' <em>This one comes back in a few cards.</em>' : ''}`;
+  f.innerHTML = `<b>${esc(title)}</b> ${esc(why ?? '')}`;
   bot.prepend(f);
+  if (!final) { setTimeout(() => f.classList.add('fade'), 2200); return; }
   el.classList.remove('won', 'lost'); void el.offsetWidth;
-  el.classList.add(ok ? 'won' : 'lost');
-  if (next && !bot.querySelector('.next')) bot.append(nextButton(el));
+  el.classList.add(kind === 'no' ? 'lost' : 'won');
+  unlock(el);
+  tally(el);
 }
+const cheer = (el) => CHEERS[+el.dataset.qi % CHEERS.length];
 
 const RENDER = {
-  concept(el, c, vis, bot) { el.dataset.passive = 1; vis.innerHTML = anim(c.anim); bot.append(nextButton(el, 'Got it')); },
+  concept(el, c, vis) { el.dataset.passive = 1; vis.innerHTML = anim(c.anim, variant(c.id)); unlock(el); },
 
   quiz(el, c, vis, bot) {
-    vis.insertAdjacentHTML('beforeend', anim(c.anim));
-    bot.innerHTML = `<div class="choices">${c.choices.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+    vis.insertAdjacentHTML('beforeend', anim(c.anim, variant(c.id)));
+    // On a review, shuffle the options so it's the idea being practised, not the button position.
+    const order = c.choices.map((_, k) => k);
+    if (c.review) order.sort(() => Math.random() - 0.5);
+    bot.innerHTML = `<div class="choices">${order.map((k) => `<button data-k="${k}">${esc(c.choices[k])}</button>`).join('')}</div>`;
     bot.querySelectorAll('.choices button').forEach((b) => b.onclick = () => {
       const ok = +b.dataset.k === c.answer;
       bot.querySelectorAll('.choices button').forEach((x) => {
@@ -331,13 +394,13 @@ const RENDER = {
         else if (x !== b) x.classList.add('faded');
       });
       if (!ok) b.classList.add('wrong');
-      feedback(el, ok, c.why);
+      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite.', ok ? c.why : `${c.why} It comes back in a few cards.`);
       done(el, ok);
     });
   },
 
   spot(el, c, vis) {
-    vis.innerHTML = `<p class="tapnote">Tap a node, line or input</p>${graphSVG(c.graph, true)}${SIMPLIFIED}`;
+    vis.innerHTML = `<p class="tapnote">Tap the part that's wrong</p>${graphSVG(c.graph, true)}${SIMPLIFIED}`;
     vis.classList.add('noswipe');
     vis.querySelectorAll('[data-hit]').forEach((h) => h.onclick = () => {
       if (el.dataset.done) return;
@@ -345,7 +408,7 @@ const RENDER = {
       const ok = h.dataset.hit === c.answer;
       h.classList.add(ok ? 'right' : 'wrong');
       vis.querySelector(`[data-hit="${c.answer}"]`).classList.add('right');
-      feedback(el, ok, c.why);
+      feedback(el, ok ? 'ok' : 'no', ok ? cheer(el) : 'Not quite. The green one is the problem.', ok ? c.why : `${c.why} It comes back in a few cards.`);
       done(el, ok);
     });
   },
@@ -353,58 +416,69 @@ const RENDER = {
   puzzle(el, c, vis, bot) {
     const picks = [];
     let missed = false;
+    const v = variant(c.id);
     const draw = (flash) => {
       const slotted = c.slots ?? c.answer.map((_, k) => `${k + 1}`);
       const chain = `<ol class="chain ${c.slots ? 'slots' : ''}">${slotted.map((s, k) => `<li class="${picks[k] ? 'filled' : k === picks.length ? 'nextslot' : ''}${k === picks.length - 1 && flash ? ' pop' : ''}">${c.slots ? `<small>${esc(s)}</small>` : ''}<b>${esc(picks[k] ?? (k === picks.length ? 'tap next' : '·'))}</b></li>`).join('')}</ol>`;
-      vis.innerHTML = chain + (c.preview === 'steps' ? previewSteps(c, picks) : previewPuzzle(c, picks) + SIMPLIFIED);
+      vis.innerHTML = chain + (PREVIEW[c.preview] ?? PREVIEW.chain)(c, picks, v) + (c.preview === 'pages' ? '' : SIMPLIFIED);
     };
     bot.innerHTML = `<div class="pool noswipe">${c.nodes.map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
-    bot.querySelectorAll('.pool button').forEach((b) => b.onclick = () => {
-      if (el.dataset.done) return;
-      const n = b.dataset.n;
-      if (n !== c.answer[picks.length]) {
-        missed = true;
-        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-        feedback(el, false, c.answer.includes(n) ? `${n} goes later.` : `${n} isn't part of this one.`, { next: false });
-        return;
-      }
-      picks.push(n);
-      b.disabled = true;
-      b.classList.add('used');
-      bot.querySelector('.fb')?.remove();
-      draw(true);
-      if (picks.length === c.answer.length) {
-        el.dataset.done = 1;
-        feedback(el, !missed, missed ? 'You got there.' : 'Connected in the right order.');
-        done(el, !missed);
-      }
+    bot.querySelectorAll('.pool button').forEach((b) => {
+      b.addEventListener('animationend', () => b.classList.remove('shake'));
+      b.onclick = () => {
+        if (el.dataset.done) return;
+        const n = b.dataset.n;
+        if (n !== c.answer[picks.length]) {
+          missed = true;
+          b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+          feedback(el, 'no', 'Not that one yet.', c.answer.includes(n) ? `${n} comes later.` : `${n} isn't needed here.`, { final: false });
+          return;
+        }
+        picks.push(n);
+        b.disabled = true;
+        b.classList.add('used');
+        bot.closest('.bottom').querySelector('.fb')?.remove();
+        draw(true);
+        if (picks.length === c.answer.length) {
+          el.dataset.done = 1;
+          const what = c.preview === 'chain' || c.preview === 'merge' ? 'Connected in the right order.' : 'All in the right order.';
+          feedback(el, missed ? 'meh' : 'ok', missed ? 'Solved!' : cheer(el), missed ? `${what} You had a slip, so it comes back for practice.` : what);
+          done(el, !missed);
+        }
+      };
     });
     draw();
   },
 
   tweak(el, c, vis, bot) {
-    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours</figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${SIMPLIFIED}`;
+    vis.innerHTML = `<div class="pair"><figure><figcaption>Target</figcaption>${tweakView(c, c.target)}</figure><figure><figcaption>Yours <span class="meter match" aria-hidden="true"><b></b></span></figcaption><div class="mine">${tweakView(c, c.start)}</div></figure></div>${SIMPLIFIED}`;
     bot.innerHTML = `<div class="slider noswipe"><label for="s-${c.id}"><span>${esc(PARAM_LABEL[c.param])}</span><output>${c.start}</output></label>
       <input id="s-${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.start}"></div><button class="go check">Check match</button>`;
-    const input = bot.querySelector('input'), out = bot.querySelector('output'), mine = vis.querySelector('.mine');
+    const input = bot.querySelector('input'), out = bot.querySelector('output'), mine = vis.querySelector('.mine'), meter = vis.querySelector('.match');
     let missed = false, raf = 0;
     const close = () => Math.abs(+input.value - c.target) <= c.tol;
-    input.oninput = () => {
+    const sync = () => {
       out.textContent = input.value;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => { mine.innerHTML = tweakView(c, +input.value); mine.classList.toggle('near', close()); });
+      mine.innerHTML = tweakView(c, +input.value);
+      const m = Math.max(0, 1 - Math.abs(+input.value - c.target) / (c.max - c.min));
+      meter.querySelector('b').style.width = `${m * 100}%`;
+      meter.classList.toggle('near', close());
+      mine.classList.toggle('near', close());
     };
-    bot.querySelector('.check').onclick = (e) => {
+    input.oninput = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); };
+    sync();
+    const check = bot.querySelector('.check');
+    check.onclick = () => {
       if (el.dataset.done) return;
       if (close()) {
         el.dataset.done = 1;
-        e.target.remove();
+        check.disabled = true;
         input.disabled = true;
-        feedback(el, true, `Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
+        feedback(el, 'ok', cheer(el), `Target was ${c.target}. ${PARAM_TIP[c.param] ?? ''}`);
         done(el, !missed);
       } else {
         missed = true;
-        feedback(el, false, +input.value < c.target ? 'Go higher.' : 'Go lower.', { next: false });
+        feedback(el, 'no', 'Not quite.', +input.value < c.target ? 'Go higher.' : 'Go lower.', { final: false });
       }
     };
   },
@@ -416,8 +490,8 @@ const RENDER = {
     bot.innerHTML = `<button class="ghost save">${saved() ? '✓ Saved to my list' : 'Save to my list'}</button>`;
     const b = bot.querySelector('button');
     b.disabled = saved();
-    b.onclick = () => { state.saved = [...new Set([...(state.saved ?? []), c.id])]; save(); b.textContent = '✓ Saved to my list'; b.disabled = true; };
-    bot.append(nextButton(el));
+    b.onclick = () => { state.saved = [...new Set([...(state.saved ?? []), c.id])]; save(); b.textContent = '✓ Saved to my list'; b.disabled = true; toast('Saved. Find it under Progress → Try it at home.'); };
+    unlock(el);
   },
 };
 
@@ -428,56 +502,62 @@ function tweakView(c, v) {
   if (c.param === 'ease') return curveSVG('smooth', v, true);
   const t = c.subject === 'title';
   return scene({
-    title: t, scale: { zoom: v, size: t ? 1 : v }[c.param] ?? 1, blur: c.param === 'blur' ? v : 0,
+    v: variant(c.id), title: t, scale: { zoom: v, size: t ? 1 : v }[c.param] ?? 1, blur: c.param === 'blur' ? v : 0,
     angle: c.param === 'angle' ? v : 0, titleScale: t && c.param === 'size' ? v : 1, titleX: c.param === 'centerx' ? v : 0.5,
   });
 }
 
-function previewPuzzle(c, picks) {
-  if (c.preview === 'merge') {
+const PREVIEW = {
+  merge(c, picks, v) {
     // Layers stack in slot order: first slot is the bottom.
-    return `<div class="scene"><div class="checker"></div>${picks.map((p) => LAYER[p]?.() ?? '').join('')}${picks.length ? '' : '<span class="badge">Empty canvas: fill Background first</span>'}</div>`;
-  }
-  const has = (n) => picks.includes(n);
-  const out = has('MediaOut');
-  const last = picks.at(-1);
-  const msg = out ? 'Reaches MediaOut: in your edit' : last === 'MediaIn' ? 'Clip loaded' : last ? `${last} applied` : 'No image yet';
-  return scene({
-    clip: has('MediaIn') ? undefined : false, blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1,
-    badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>`,
-  });
-}
-
-function previewSteps(c, picks) {
-  return `<div class="stepbar" aria-hidden="true"><b style="width:${(100 * picks.length) / c.answer.length}%"></b></div>
-    <p class="stepnote">${picks.length ? `✓ ${esc(picks.at(-1))}` : 'Tap the first step below'}</p>`;
-}
+    return `<div class="scene"><div class="checker"></div>${picks.map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Merge output: empty until Background is filled'}</span></div>`;
+  },
+  chain(c, picks, v) {
+    // The clip is shown from the start (dimmed) so the card has something to look at before the first tap.
+    const has = (n) => picks.includes(n);
+    const out = has('MediaOut'), last = picks.at(-1);
+    const msg = out ? 'Reaches MediaOut: in your edit' : last === 'MediaIn' ? 'Clip loaded' : last ? `${last} applied` : 'Your clip, waiting for MediaIn';
+    return scene({ v, cls: has('MediaIn') ? '' : 'idle', blur: has('Blur') ? 6 : 0, scale: has('Transform') ? 1.4 : 1, badge: `<span class="badge ${out ? 'on' : ''}">${msg}</span>` });
+  },
+  pages(c, picks) {
+    return `<div class="anim pages fill">${['Media', 'Cut', 'Edit', 'Fusion', 'Color', 'Fairlight', 'Deliver'].map((p) => `<span class="${picks.includes(p) ? 'lit' : c.answer.includes(p) ? '' : 'na'}"><i></i>${p}</span>`).join('')}</div>`;
+  },
+  zoom(c, picks, v) {
+    const n = picks.length;
+    return `${scene({ v, scale: n >= 4 ? 1.3 : 1, badge: `<span class="badge ${n >= 4 ? 'on' : ''}">Size ${n >= 4 ? '1.3' : '1.0'}</span>` })}
+      <div class="kftrack small"><i class="d" style="left:8%;opacity:${n >= 2 ? 1 : 0}"></i><i class="d" style="left:80%;opacity:${n >= 4 ? 1 : 0}"></i><b class="ph" style="left:${n >= 3 ? 82 : 10}%;animation:none"></b></div>`;
+  },
+};
 
 /* ---------- Progress ---------- */
 
 function drawProgress() {
-  const done = (c) => state.seen?.[c.id] && !state.mistakes?.[c.id];
+  const seenIn = (u) => u.cards.filter((c) => state.seen?.[c.id]).length;
   const cardsOf = (t) => units.filter((u) => u.topic === t).flatMap((u) => u.cards);
   const rows = TOPICS.map((t) => {
     const cs = cardsOf(t);
-    const pct = cs.length ? Math.round(100 * cs.filter(done).length / cs.length) : 0;
-    const known = state.skill?.[t]?.known;
-    const tag = !cs.length ? 'Coming soon' : known ? 'Tested out' : `${pct}%`;
-    return `<li class="${cs.length ? '' : 'soon'}"><span>${TOPIC_LABEL[t]}</span><i class="meter"><b style="width:${known && cs.length ? 100 : pct}%"></b></i><em>${tag}</em></li>`;
+    const pct = cs.length ? Math.round(100 * cs.filter((c) => state.seen?.[c.id] && !state.mistakes?.[c.id]).length / cs.length) : 0;
+    const known = state.skill?.[t]?.known && cs.length;
+    const tag = !cs.length ? 'Coming soon' : known ? `Tested out · ${pct}% done` : `${pct}%`;
+    return `<li class="${cs.length ? '' : 'soon'}"><span>${TOPIC_LABEL[t]}</span><i class="meter"><b style="width:${pct}%"></b></i><em>${tag}</em></li>`;
   }).join('');
+  const order = feedUnits(units, state.skill);
+  const current = order.find((u) => seenIn(u) < u.cards.length);
   const unitRows = units.map((u) => {
-    const n = u.cards.filter(done).length;
-    return `<li><div><b>${esc(unitName(u))}</b><span>${esc(u.title)}</span><i class="meter"><b style="width:${(100 * n) / u.cards.length}%"></b></i></div>
-      <button data-unit="${u.id}" aria-label="Study ${esc(unitName(u))}">${n ? (n === u.cards.length ? 'Replay' : 'Continue') : 'Start'}</button></li>`;
+    const n = seenIn(u), all = u.cards.length;
+    const tested = state.skill?.[u.topic]?.known;
+    return `<li class="${u === current ? 'current' : ''}"><div><b>${esc(unitName(u))}${u === current ? ' <small class="chip">Up next</small>' : tested ? ' <small class="chip dim">Tested out</small>' : ''}</b><span>${esc(u.title)}</span><i class="meter"><b style="width:${(100 * n) / all}%"></b></i><small>${n}/${all} cards</small></div>
+      <button data-unit="${u.id}" class="${u === current ? '' : 'ghostbtn'}" aria-label="${n === all ? 'Replay' : n ? 'Continue' : 'Start'} ${esc(unitName(u))}">${n === all ? 'Replay' : n ? 'Continue' : 'Start'}</button></li>`;
   }).join('');
   const all = new Map(units.flatMap((u) => u.cards.map((c) => [c.id, c])));
   const saved = (state.saved ?? []).filter((id) => all.has(id));
-  const reviews = Object.keys(state.mistakes ?? {}).length;
+  const reviews = Object.keys(state.mistakes ?? {}).filter((id) => all.has(id));
   const t = todayCount();
   view.innerHTML = `<section class="progress">
     <div class="stats"><div class="stat"><b>${state.streak?.count ?? 0}</b><span>day streak</span></div>
-    <div class="stat"><b>${t}</b><span>today · goal ${DAILY_GOAL}</span></div>
-    <div class="stat"><b>${reviews}</b><span>to review</span></div></div>
+    <div class="stat"><b>${Math.min(t, DAILY_GOAL)}/${DAILY_GOAL}</b><span>${t >= DAILY_GOAL ? `goal done · ${t} today` : 'daily goal'}</span></div>
+    <div class="stat"><b>${reviews.length}</b><span>to practise</span></div></div>
+    ${reviews.length ? `<button class="go review" id="review">Practise ${reviews.length} card${reviews.length > 1 ? 's' : ''} now</button>` : ''}
     <h3>Units</h3><ul class="units">${unitRows}</ul>
     <h3>Skill map</h3><ul class="skillmap">${rows}</ul>
     <h3>Try it at home</h3>
@@ -488,8 +568,12 @@ function drawProgress() {
     <p class="fine">Saved on this phone only. Lessons checked against the DaVinci Resolve 20 Reference Manual.</p></section>`;
   view.querySelectorAll('[data-unit]').forEach((b) => b.onclick = () => {
     const u = units.find((x) => x.id === b.dataset.unit);
-    const left = u.cards.filter((c) => !done(c));
+    const left = u.cards.filter((c) => !state.seen?.[c.id]);
     focus = { ...u, cards: left.length ? left : u.cards };
+    show('feed');
+  });
+  document.getElementById('review')?.addEventListener('click', () => {
+    focus = { id: 'review', title: 'Practice', cards: reviews.map((id) => ({ ...all.get(id), review: true })) };
     show('feed');
   });
   view.querySelectorAll('.homelist input').forEach((x) => x.onchange = () => { state.homeDone = { ...state.homeDone, [x.dataset.id]: x.checked }; save(); });

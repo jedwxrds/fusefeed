@@ -77,7 +77,8 @@
           "Back",
           "Stop",
           "Forward"
-        ]
+        ],
+        "film": true
       }
     },
     {
@@ -161,7 +162,7 @@
         "Color",
         "Deliver"
       ],
-      "preview": "steps"
+      "preview": "pages"
     },
     {
       "id": "u0-08",

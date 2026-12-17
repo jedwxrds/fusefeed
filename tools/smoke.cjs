@@ -22,8 +22,10 @@ async function touchDrag(page, sel, dx, dy) {
   const cdp = await page.context().newCDPSession(page);
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   const send = (type, px, py) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y: py }] });
-  await send('touchStart', x - dx / 2, y - dy / 2);
-  for (let i = 1; i <= 10; i++) await send('touchMove', x - dx / 2 + (dx * i) / 10, y - dy / 2 + (dy * i) / 10);
+  // Start inside the element (touch-action is decided by where the finger lands), then drag.
+  const sx = dx ? box.x + 10 : x;
+  await send('touchStart', sx, y);
+  for (let i = 1; i <= 10; i++) await send('touchMove', sx + (dx * i) / 10, y + (dy * i) / 10);
   await send('touchEnd');
   await page.waitForTimeout(600);
 }
@@ -34,6 +36,7 @@ async function skillCheck(page, pick) {
   for (const q of qs) {
     const k = pick(q);
     await page.locator(`.check [data-k="${k}"]`).tap();
+    await page.waitForTimeout(260); // the app shows the pick briefly before moving on
   }
   return page.locator('.check h2').innerText();
 }
