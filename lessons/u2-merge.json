@@ -69,14 +69,14 @@
     {
       "id": "u2-03",
       "type": "quiz",
-      "q": "Your title is hidden behind an opaque clip. What should feed Foreground?",
+      "q": "A small logo over a full-screen shot gives you a logo-sized output. Which layer belongs in Background?",
       "choices": [
-        "The title",
-        "The clip",
-        "Nothing"
+        "The full-screen shot",
+        "The logo",
+        "An Effect Mask"
       ],
       "answer": 0,
-      "why": "Foreground places the title over the clip.",
+      "why": "Background sets the Merge output dimensions.",
       "anim": {
         "kind": "merge",
         "static": true

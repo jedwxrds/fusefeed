@@ -2,7 +2,7 @@
 
 Read this first in any new session. **Update it before every push** (see CLAUDE.md).
 
-Last updated: 2026-12-17, by the round 6 part 1 push. Branch `main`, remote `jedwxrds/fusefeed` (private).
+Last updated: 2026-12-17, by the round 6 fixes push. Branch `main`, remote `jedwxrds/fusefeed` (private).
 
 ## What it is
 A phone-first offline PWA that teaches DaVinci Resolve Fusion with swipeable cards. Plain HTML/CSS/JS, lessons in JSON, no build step, no dependencies. 6 card types: concept, node puzzle, tweak slider, spot the mistake, quick quiz, try it at home. Skill check (10 questions, each with "Not sure") picks the starting unit. Resolve basics (u0) shows only if the check finds gaps.
@@ -33,7 +33,7 @@ python3 -m http.server 8080 &    # then:
 node tools/smoke.cjs             # 31 browser checks at 390x844
 node tools/tour.cjs tour-shots   # opens all 159 cards, reports overflow and console errors
 ```
-Last run: 15/15 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console errors, 0 overflow.
+Last run: 17/17 tests pass. Longest card 40 words. Smoke 31/31. Tour: 0 console errors, 0 overflow.
 `node tools/playthrough.cjs <dir>` records a scripted first run (screenshots + steps.md) for testers that can't drive a browser (GPT testers in Codex's sandbox).
 
 ## Files
@@ -52,10 +52,11 @@ Last run: 15/15 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console 
 - GitHub Pages: on, the repo is public. Live at https://jedwxrds.github.io/fusefeed/, built from `main`, so a change shows there only after it is merged. Repo description can't be edited from a cloud session (proxy blocks settings writes); the owner sets it under About.
 
 ## To do, in order (with suggested approach)
-1. **Finish rounds 6–8.** Round 6 tester reports: fix workers' input. Loop: Codex workers fix → lead runs checks → record playthrough → 3 GPT testers + 1 Sonnet Designer rate → repeat until all four are 8.5+ or round 8 is done.
+1. **Finish rounds 7–8.** Round 6 complaints were fixed by the Codex workers (reports in .testers/r6/reports.md, not in git). Loop: Codex workers fix → lead runs checks → record playthrough → 3 GPT testers + 1 Sonnet Designer rate → repeat until all four are 8.5+ or round 8 is done.
 2. **Top round 6 complaints**: layout jumps when answering (all card types), puzzle layout (duplicate answer row, dead gap), toast over the card header, Progress counts (concept cards swiped past), stopping-point card void, boredom hook in the first minute.
 
 ## Handover log (newest first)
+- 2026-12-17 · Round 6 fixes: no layout jump on answers, rebuilt puzzle layout, toasts below the header, feed resumes at the last viewed card (`state.resume`, optional), swiped concept cards count as seen, stopping-point and Progress cleanup, lesson hooks. Smoke checks the new resume. sw.js v10.
 - 2026-12-17 · Round 6 part 1: Codex workers (GPT 6.2 Sol) cleared the old to-do list (one-screen intro, Skip test → unit 1, daily-goal celebration, shared practise count + test, tracker/particle previews, u1-13/u2-03 rewritten, at-home viewer steps, u8/u9 puzzles) and restyled the app. Added tools/playthrough.cjs; smoke test taps the new intro. sw.js v9.
 - 2026-12-17 · Owner asked for pushes straight to `main` (rule added to CLAUDE.md). Dead-space fix and README link now on `main`, so they are live (PR #1 closes as merged).
 - 2026-12-17 · README links the live site; handover notes Pages is on and serves `main`.

@@ -1,83 +1,72 @@
 {
   "resolveVersion": "DaVinci Resolve 20",
-  "sources": "Same manual sections as the units; masks: Merge Effect Mask input; tracking: Tracker and PlanarTracker nodes; expressions: right-click a parameter label, choose Expression",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page: Setting In and Out points; Inspector Video panel",
+      "lines": "33575-33580, 35232-35239",
+      "facts": "O marks Out. Edit Zoom is in the Inspector."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Working on Single Clips; Blur node",
+      "lines": "56738-56751, 88396-88412",
+      "facts": "MediaIn supplies the shot and MediaOut passes the processed result onward. Blur must be in that path to affect the output."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Connecting Merge Nodes",
+      "lines": "60037-60051",
+      "facts": "Background defines resolution. Foreground is green. Effect Mask limits the merge."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion’s Keyframes Editor and Spline Editor",
+      "lines": "64891-64905, 66650-66702",
+      "facts": "Orange identifies a keyframe at the playhead. Smooth interpolation eases the change."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Using the Tracker Node",
+      "lines": "75351-75366, 75384-75395",
+      "facts": "Tracker follows a feature and can apply its motion to another image."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Editing Parameters in the Inspector",
+      "lines": "64760-64775",
+      "facts": "The parameter label contextual menu offers Expression."
+    }
+  ],
   "questions": [
-    {
-      "id": "q1",
-      "topic": "basics",
-      "q": "Skimming a clip, which key sets an Out point?",
-      "choices": [
-        "I",
-        "O",
-        "X"
-      ],
-      "answer": 1,
-      "anim": {
-        "kind": "skim",
-        "end": true
-      }
-    },
-    {
-      "id": "q2",
-      "topic": "basics",
-      "q": "Where do you change a clip's Zoom on the Edit page?",
-      "choices": [
-        "Inspector",
-        "Media Pool",
-        "Fairlight page"
-      ],
-      "answer": 0,
-      "anim": {
-        "kind": "scene",
-        "scale": 1.4,
-        "caption": "Zoomed shot"
-      }
-    },
     {
       "id": "q3",
       "topic": "nodes",
-      "q": "You added a Blur, but the edit still looks sharp. What's missing?",
+      "q": "Blur is disconnected. Your edit is sharp. Where should Blur go?",
       "choices": [
-        "Blur isn't linked into MediaOut",
-        "A second MediaIn",
-        "A keyframe on Blur Size"
+        "Between MediaIn and MediaOut",
+        "After MediaOut",
+        "On a separate branch with no output"
       ],
       "answer": 0,
       "anim": {
         "kind": "scene",
-        "blur": 6,
-        "caption": "Your edit"
+        "caption": "Current output: sharp"
       }
     },
     {
-      "id": "q4",
-      "topic": "nodes",
-      "q": "On a Merge node, which input sets the output resolution?",
+      "id": "q9",
+      "topic": "tracking",
+      "q": "Text must stick to a moving car. Which node family helps most?",
       "choices": [
-        "Background",
-        "Foreground",
-        "Effect Mask"
+        "Tracker",
+        "Transform",
+        "Text+"
       ],
       "answer": 0,
       "anim": {
-        "kind": "scene",
-        "caption": "Two clips stacked"
+        "kind": "track"
       }
-    },
-    {
-      "id": "q5",
-      "topic": "nodes",
-      "q": "In Fusion, what colour is a Merge node's Foreground input?",
-      "anim": {
-        "kind": "result",
-        "show": "title-over-clip"
-      },
-      "choices": [
-        "Green",
-        "Orange",
-        "Blue"
-      ],
-      "answer": 0
     },
     {
       "id": "q6",
@@ -96,17 +85,33 @@
       "answer": 0
     },
     {
-      "id": "q7",
-      "topic": "keyframes",
-      "q": "A control's Keyframe button is orange. What does that mean?",
+      "id": "q2",
+      "topic": "basics",
+      "q": "Where do you change a clip's Zoom on the Edit page?",
       "choices": [
-        "A keyframe sits at this frame",
-        "The control is locked",
-        "Animation is off"
+        "Inspector",
+        "Media Pool",
+        "Fairlight page"
       ],
       "answer": 0,
       "anim": {
-        "kind": "keyframe",
+        "kind": "scene",
+        "scale": 1.4,
+        "caption": "Zoomed shot"
+      }
+    },
+    {
+      "id": "q4",
+      "topic": "nodes",
+      "q": "On a Merge node, which input sets the output resolution?",
+      "choices": [
+        "Background",
+        "Foreground",
+        "Effect Mask"
+      ],
+      "answer": 0,
+      "anim": {
+        "kind": "merge",
         "static": true
       }
     },
@@ -127,17 +132,47 @@
       "answer": 0
     },
     {
-      "id": "q9",
-      "topic": "tracking",
-      "q": "Text must stick to a moving car. Which node family helps most?",
+      "id": "q1",
+      "topic": "basics",
+      "q": "Skimming a clip, which key sets an Out point?",
       "choices": [
-        "Tracker",
-        "Transform",
-        "Text+"
+        "I",
+        "O",
+        "X"
+      ],
+      "answer": 1,
+      "anim": {
+        "kind": "scene",
+        "caption": "Choose where the shot ends"
+      }
+    },
+    {
+      "id": "q5",
+      "topic": "nodes",
+      "q": "In Fusion, what colour is a Merge node's Foreground input?",
+      "anim": {
+        "kind": "result"
+      },
+      "choices": [
+        "Green",
+        "Orange",
+        "Blue"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "q7",
+      "topic": "keyframes",
+      "q": "A control's Keyframe button is orange. What does that mean?",
+      "choices": [
+        "A keyframe sits at this frame",
+        "The control is locked",
+        "Animation is off"
       ],
       "answer": 0,
       "anim": {
-        "kind": "track"
+        "kind": "keyframe",
+        "static": true
       }
     },
     {

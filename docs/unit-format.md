@@ -25,6 +25,14 @@ A unit is one JSON file in `lessons/`. Look at lessons/u1-fusion-intro.json, u2-
 - Quiz wrong choices must be clearly wrong per the manual (not another valid way to do it).
 - Spot cards must have exactly one problem; if two taps would both be fair, list both ids in "answer" as an array.
 
+## Lesson flow
+
+- Give the learner a visible result early. Follow the opening concept with an interaction where possible, then name the editing decision they just made.
+- Give quizzes an editing situation and ask for the next action or the visible result. Use the picture to show the stated starting state. Apply the same check to skill-check questions and cite their manual lines in `skillcheck.json`.
+- Teach the purpose and location of each unfamiliar control before a puzzle uses it. Keep option labels short enough to read on a phone. Prefer a preview that shows what each correct choice builds.
+- For masks, distinguish a transparency preview from an Effect Mask on an existing shot. Describe which pixels remain visible and which change.
+- In home cards, name the control to adjust, give an example value where it helps, and say what the learner should see on playback.
+
 ## Card types
 
 concept: { "id", "type": "concept", "title", "text", "anim": {...} }

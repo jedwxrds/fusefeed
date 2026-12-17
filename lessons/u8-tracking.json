@@ -143,29 +143,38 @@
       "id": "u8-04",
       "type": "concept",
       "title": "Pattern box",
-      "text": "Catch faster motion with a wider search. The inner rectangle holds the detail you’re tracking. The dotted outer box limits where Tracker looks next. A larger search takes longer.",
+      "text": "Track a distinct, high-contrast detail that stays visible. The inner box holds that pattern. The dotted outer box sets where Tracker searches next.",
       "anim": {
         "kind": "track"
       }
     },
     {
       "id": "u8-05",
-      "type": "puzzle",
-      "title": "Track a clip",
-      "text": "Put the basic workflow in order.",
-      "nodes": [
-        "Use the track data",
-        "Set the pattern box",
-        "Connect clip to Background",
-        "Run the track"
-      ],
-      "answer": [
-        "Connect clip to Background",
-        "Set the pattern box",
-        "Run the track",
-        "Use the track data"
-      ],
-      "preview": "steps"
+      "type": "spot",
+      "title": "Pick a stable detail",
+      "text": "Two details stay in view as the car moves. Tap the one likely to make the tracker drift.",
+      "graph": {
+        "panel": "Tracking candidates",
+        "nodes": [
+          {
+            "id": "flat",
+            "label": "Plain door",
+            "x": 12,
+            "y": 45,
+            "w": 115
+          },
+          {
+            "id": "sharp",
+            "label": "Bright badge",
+            "x": 165,
+            "y": 45,
+            "w": 115
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:flat",
+      "why": "A plain panel gives Tracker little to recognize. A distinct badge has edges it can follow."
     },
     {
       "id": "u8-06",
@@ -179,14 +188,14 @@
     {
       "id": "u8-07",
       "type": "quiz",
-      "q": "Which button tracks from the very end of the render range?",
+      "q": "The bumper is clearest at the end. Which control tracks backward from the end of the range?",
       "choices": [
         "Track Reverse",
         "Track Forward",
         "Stop Tracking"
       ],
       "answer": 0,
-      "why": "Track Reverse starts at the end and runs backward."
+      "why": "Track Reverse starts at the end and works toward the start."
     },
     {
       "id": "u8-08",

@@ -9,7 +9,7 @@
       "section": "Transform [XF] node reference (Chapter 120)",
       "page": 2809,
       "facts": "Moves, rotates, scales without changing resolution; Center and Pivot default 0.5, 0.5; Size; increasing Angle rotates counterclockwise",
-      "lines": "118496-118515, 118535-118550"
+      "lines": "118496-118515, 118535-118554, 118566-118568"
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
@@ -94,7 +94,7 @@
       "id": "u3-05",
       "type": "concept",
       "title": "Keyframe button",
-      "text": "Pin a value to a frame. Click the gray Keyframe button at the playhead to set a keyframe. It turns orange. Click it again to remove that keyframe.",
+      "text": "Pin Size at the playhead with its gray Keyframe button. It turns orange. Move to a later frame and change Size to add another keyframe automatically.",
       "anim": {
         "kind": "keyframe"
       }
@@ -102,35 +102,34 @@
     {
       "id": "u3-06",
       "type": "quiz",
-      "q": "The Keyframe button is orange. What does clicking it do?",
+      "q": "Size is already keyframed. You move later and change Size. What happens?",
       "choices": [
-        "Deletes the keyframe at this frame",
-        "Adds a second keyframe",
-        "Plays the animation"
+        "A keyframe records the new Size here",
+        "The earlier keyframe moves",
+        "Size stops animating"
       ],
       "answer": 0,
-      "why": "Orange means a keyframe is here. Clicking removes it.",
+      "why": "Once Size is animated, a value change on a new frame adds a keyframe.",
       "anim": {
-        "kind": "keyframe",
-        "static": true
+        "kind": "keyframe"
       }
     },
     {
       "id": "u3-07",
       "type": "puzzle",
       "title": "Animate a zoom",
-      "text": "Put the steps in order.",
+      "text": "Build a punch-in. Pin the starting Size before moving to the frame where the shot gets tighter.",
       "nodes": [
-        "Change Size",
-        "Click Size's Keyframe button",
-        "Playhead to start",
-        "Move playhead later"
+        "Raise Size",
+        "Keyframe Size",
+        "Go to start",
+        "Move later"
       ],
       "answer": [
-        "Playhead to start",
-        "Click Size's Keyframe button",
-        "Move playhead later",
-        "Change Size"
+        "Go to start",
+        "Keyframe Size",
+        "Move later",
+        "Raise Size"
       ],
       "preview": "zoom"
     },
@@ -221,29 +220,28 @@
     {
       "id": "u3-13",
       "type": "quiz",
-      "q": "You raise Angle from 0 to 20. Which way does the image turn?",
+      "q": "You raise Angle. Which way does the image turn?",
       "choices": [
         "Counter-clockwise",
         "Clockwise",
         "It flips"
       ],
       "answer": 0,
-      "why": "Increasing Angle rotates counter-clockwise.",
+      "why": "Watch the skyline tilt left: increasing Angle turns the image counter-clockwise.",
       "anim": {
-        "kind": "scene",
-        "caption": "Angle 0 → 20"
+        "kind": "transform"
       }
     },
     {
       "id": "u3-14",
       "type": "home",
-      "title": "Punch-in zoom",
-      "text": "Animate a zoom.",
+      "title": "Make the punch-in",
+      "text": "Play it back. The shot should close in smoothly.",
       "steps": [
-        "On a clip, open the Fusion page",
-        "Add Transform after MediaIn1",
-        "Keyframe Size at two frames",
-        "MediaIn1 to viewer 1, Transform to viewer 2"
+        "Open the Fusion page over your clip",
+        "Select MediaIn1 and add Transform",
+        "Set Size 1, click its diamond, move later, set 1.3",
+        "MediaIn1 → viewer 1. Transform → viewer 2."
       ]
     }
   ]

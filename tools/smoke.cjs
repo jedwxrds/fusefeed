@@ -125,7 +125,7 @@ async function skillCheck(page, pick) {
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('fusefeed.v1')));
   check(Object.keys(after.seen).length >= Object.keys(saved.seen).length && after.saved.length > 0, `progress kept after reload (${Object.keys(after.seen).length} cards seen, ${after.saved.length} saved)`);
   const firstId = await page.locator('.feed > .card').first().getAttribute('data-id');
-  check(!saved.seen[firstId] || saved.mistakes[firstId], 'feed resumes at an unseen card');
+  check(saved.resume ? firstId === saved.resume.id : (!saved.seen[firstId] || saved.mistakes[firstId]), `feed resumes where you left off (${firstId})`);
   await page.locator('[data-tab="progress"]').tap();
   if (shots) await page.screenshot({ path: `${shots}/progress.png`, fullPage: true });
   check(await page.locator('.homelist > li').count() > 0, 'saved Try it at home list shows in Progress');

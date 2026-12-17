@@ -57,8 +57,8 @@
     {
       "id": "u5-01",
       "type": "concept",
-      "title": "What a mask does",
-      "text": "Change one part of the shot. A mask lets the effect show inside a shape and keeps the original outside.",
+      "title": "A window into the shot",
+      "text": "Reveal a circle of footage. Here the checkerboard marks transparency. An Effect Mask on Blur works differently: the shot stays visible, and only the masked area softens.",
       "anim": {
         "kind": "mask",
         "shape": "circle"

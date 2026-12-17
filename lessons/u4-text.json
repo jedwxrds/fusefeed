@@ -32,12 +32,12 @@
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Text+ Write On control (Chapter 104)",
       "lines": "98429-98432; also 46368-46371",
-      "facts": "Write On range control: animate End from 1 to 0 for a Write On effect, Start from 0 to 1 for Write Off (as the manual states); Text+ has keyframable Write On/Write Off built in"
+      "facts": "Write On is an animatable range. Raising Start from 0 to 1 writes the title off."
     },
     {
       "doc": "DaVinci Resolve 20 Reference Manual",
       "section": "Text+ Modifiers: Follower (Chapter 104)",
-      "lines": "98369, 98934-98940",
+      "lines": "98369, 98934-98939, 98947-98964",
       "facts": "Follower is a Styled Text right-click modifier that ripples animation across each character; animate in Modifiers tab (changes show only once a keyframe is added), then set delay between characters in the Timing tab"
     },
     {
@@ -51,6 +51,12 @@
       "section": "Adding Text on the Edit Page",
       "lines": "46363-46371",
       "facts": "Text+ is also available as an Edit page title."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Keyframing in the Inspector",
+      "lines": "64576-64582",
+      "facts": "Changing an animated parameter on another frame adds a keyframe."
     }
   ],
   "cards": [
@@ -58,7 +64,7 @@
       "id": "u4-01",
       "type": "concept",
       "title": "The Text+ node",
-      "text": "Put words over your footage. Text+ makes 2D text in Fusion, and the same title is available on the Edit page.",
+      "text": "Get a headline over your shot. Select MediaIn and click Text+ in the toolbar. Fusion connects the new title to the Foreground of a Merge.",
       "anim": {
         "kind": "result"
       }
@@ -66,21 +72,21 @@
     {
       "id": "u4-02",
       "type": "puzzle",
-      "title": "Add a title",
-      "text": "With your clip's node selected, put the steps in order.",
+      "title": "Build the title composite",
+      "text": "Put the clip underneath the headline. Fill the bottom input first, then watch the words appear.",
       "nodes": [
-        "Type your text",
-        "Click Text+ button",
-        "Select MediaIn node",
-        "View the Merge"
+        "Text+",
+        "MediaIn"
       ],
       "answer": [
-        "Select MediaIn node",
-        "Click Text+ button",
-        "Type your text",
-        "View the Merge"
+        "MediaIn",
+        "Text+"
       ],
-      "preview": "steps"
+      "preview": "merge",
+      "slots": [
+        "Background",
+        "Foreground"
+      ]
     },
     {
       "id": "u4-03",
@@ -170,30 +176,33 @@
     },
     {
       "id": "u4-08",
-      "type": "concept",
-      "title": "Keyframe a control",
-      "text": "Give a title room to grow. Click the gray Keyframe button beside Size to record its value at the playhead. The button turns orange.",
+      "type": "quiz",
+      "q": "Your headline reads well on a small preview. The image gets wider at the same proportions. What does Text+ Size measure against?",
+      "choices": [
+        "Image width",
+        "Frame count",
+        "A fixed point size"
+      ],
+      "answer": 0,
+      "why": "Text+ Size is relative to image width.",
       "anim": {
-        "kind": "keyframe"
+        "kind": "result"
       }
     },
     {
       "id": "u4-09",
-      "type": "quiz",
-      "q": "Playhead is on a keyframe. Its button is orange. Clicking it does what?",
-      "choices": [
-        "Deletes that keyframe",
-        "Adds a second keyframe",
-        "Plays the clip"
-      ],
-      "answer": 0,
-      "why": "Orange means a keyframe is here. Clicking removes it."
+      "type": "concept",
+      "title": "Stagger the letters",
+      "text": "Right-click Styled Text and choose Follower. Keyframe the text in the Inspector’s Modifiers tab. In Timing, add delay so each character starts after the previous one.",
+      "anim": {
+        "kind": "textanim"
+      }
     },
     {
       "id": "u4-10",
       "type": "concept",
       "title": "Write On",
-      "text": "Reveal or erase a title letter by letter. In the Write On range, animate End from 1 to 0 for Write On, or Start from 0 to 1 for Write Off.",
+      "text": "Make a title disappear a letter at a time. In Write On, animate Start from 0 to 1 to write the text off.",
       "anim": {
         "kind": "textanim"
       }
@@ -201,44 +210,44 @@
     {
       "id": "u4-11",
       "type": "quiz",
-      "q": "Which Text+ control gives a Write On or Write Off effect?",
+      "q": "Your title should erase letter by letter as the shot ends. What would you animate?",
       "choices": [
-        "Write On",
-        "Line Spacing",
-        "Tracking"
+        "Write On Start from 0 to 1",
+        "Size down to 0",
+        "Color toward black"
       ],
       "answer": 0,
-      "why": "The Write On range control. Tracking and Line Spacing only change spacing."
+      "why": "Advancing Start removes characters from the visible range."
     },
     {
       "id": "u4-12",
       "type": "puzzle",
-      "title": "Follower setup",
-      "text": "Ripple an animation across each letter. Put the steps in order.",
+      "title": "Set up the ripple",
+      "text": "Give each letter a later start. Add the modifier, keyframe the motion, then space out the starts.",
       "nodes": [
-        "Set delay in Timing tab",
-        "Right-click Styled Text",
-        "Animate in Modifiers tab",
+        "Set Timing delay",
+        "Open Styled Text menu",
+        "Keyframe in Modifiers",
         "Choose Follower"
       ],
       "answer": [
-        "Right-click Styled Text",
+        "Open Styled Text menu",
         "Choose Follower",
-        "Animate in Modifiers tab",
-        "Set delay in Timing tab"
+        "Keyframe in Modifiers",
+        "Set Timing delay"
       ],
       "preview": "steps"
     },
     {
       "id": "u4-13",
       "type": "home",
-      "title": "Animated title at home",
-      "text": "Make a title grow.",
+      "title": "Grow a headline",
+      "text": "Play back. The headline should grow.",
       "steps": [
-        "On a clip, open the Fusion page",
-        "Select MediaIn1 and click Text+",
-        "Enter Styled Text and keyframe Size at two frames",
-        "Text+ to viewer 1, Merge to viewer 2"
+        "Open the Fusion page over your clip",
+        "Select MediaIn1, click Text+, enter Styled Text",
+        "Keyframe Size with its diamond, move later, raise Size",
+        "Text+ → viewer 1. Merge → viewer 2."
       ]
     }
   ]

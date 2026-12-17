@@ -40,53 +40,50 @@
     {
       "id": "u1-01",
       "type": "concept",
-      "title": "Fusion = compositing",
-      "text": "Put images together in Fusion. Park the playhead on a clip and open the Fusion page to see that clip as a node graph.",
+      "title": "Soften a shot",
+      "text": "Turn sharp footage into a soft backdrop. In Fusion, MediaIn supplies the clip, Blur softens it, and MediaOut sends the result onward.",
       "anim": {
         "kind": "flow",
         "nodes": [
           "MediaIn1",
+          "Blur",
           "MediaOut1"
         ],
         "scene": true,
-        "badge": "Your clip, inside Fusion"
+        "blur": true,
+        "badge": "Sharp to soft"
       }
     },
     {
       "id": "u1-02",
-      "type": "concept",
-      "title": "In and out",
-      "text": "Follow your shot from start to finish. MediaIn brings in the clip. Build your effects between it and MediaOut, which sends the result to the Color page.",
-      "anim": {
-        "kind": "flow",
-        "nodes": [
-          "MediaIn1",
-          "Your effect",
-          "MediaOut1"
-        ],
-        "scene": true,
-        "badge": "Effect added between them",
-        "blur": true
-      }
+      "type": "tweak",
+      "title": "Blur Size",
+      "text": "Drag Blur Size to soften the shot. Match the target so the skyline becomes a backdrop.",
+      "param": "blur",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "start": 0,
+      "target": 6,
+      "tol": 1
     },
     {
       "id": "u1-03",
       "type": "quiz",
-      "q": "What does MediaOut send onward?",
+      "q": "Your blur is ready. What does MediaOut pass to the Color page?",
       "choices": [
-        "The finished result, to the Color page",
-        "The original clip, untouched",
-        "Only the audio"
+        "The finished image",
+        "The untouched clip",
+        "Audio only"
       ],
       "answer": 0,
-      "why": "MediaOut is the final output of your Fusion work.",
+      "why": "MediaOut passes on the image at the end of the node graph.",
       "anim": {
         "kind": "flow",
         "nodes": [
           "MediaIn1",
-          "Blur1",
-          "MediaOut1",
-          "?"
+          "Blur",
+          "MediaOut1"
         ]
       }
     },
@@ -94,7 +91,7 @@
       "id": "u1-04",
       "type": "puzzle",
       "title": "First graph",
-      "text": "Blur your clip and send it back to the edit. Tap nodes in flow order.",
+      "text": "Send a soft shot back to the edit. Start with the source, then place the effect before the output.",
       "nodes": [
         "MediaOut",
         "Blur",
@@ -168,16 +165,20 @@
     },
     {
       "id": "u1-08",
-      "type": "tweak",
-      "title": "Blur Size",
-      "text": "A Blur node softens the image. Drag Blur Size to match the target.",
-      "param": "blur",
-      "min": 0,
-      "max": 10,
-      "step": 0.5,
-      "start": 0,
-      "target": 6,
-      "tol": 1
+      "type": "concept",
+      "title": "Follow the image",
+      "text": "Find your shot in Fusion. Park the playhead over the clip and open the Fusion page. MediaOut sends the finished image to the Color page.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "MediaIn1",
+          "Your effect",
+          "MediaOut1"
+        ],
+        "scene": true,
+        "badge": "Effect added between them",
+        "blur": true
+      }
     },
     {
       "id": "u1-09",
@@ -279,14 +280,14 @@
     {
       "id": "u1-13",
       "type": "quiz",
-      "q": "Which viewer assignment compares the original on the left with the finished shot on the right?",
+      "q": "Blur fills the right viewer. You want that viewer empty. What do you do?",
       "choices": [
-        "MediaIn left, MediaOut right",
-        "MediaOut left, MediaIn right",
-        "MediaOut in both"
+        "Select Blur and press 2 again",
+        "Select Blur and press 1",
+        "Increase Blur Size"
       ],
       "answer": 0,
-      "why": "MediaIn supplies the original and MediaOut carries the result.",
+      "why": "Pressing the same viewer key again clears that node from the viewer.",
       "anim": {
         "kind": "viewers"
       }

@@ -129,3 +129,23 @@ export function countToday(state, day) {
   const d = state.daily?.day === day ? state.daily.count : 0;
   return { ...state, daily: { day, count: d + 1 } };
 }
+
+// The feed anchor may already be completed, or may have been an early review.
+// Keep the remaining queue available even when the learner skipped ahead.
+export function resumeQueue(units, state, day) {
+  const anchor = state.resume;
+  const index = units.findIndex((u) => u.cards.some((c) => c.id === anchor?.id));
+  if (index < 0) return buildQueue(units, state, day);
+
+  const unit = units[index];
+  const position = unit.cards.findIndex((c) => c.id === anchor.id);
+  const card = unit.cards[position];
+  const order = [
+    { ...unit, cards: unit.cards.slice(position + 1) },
+    ...units.slice(index + 1),
+    ...units.slice(0, index),
+    { ...unit, cards: unit.cards.slice(0, position) },
+  ];
+  const queue = buildQueue(order, state, day);
+  return fixRuns([anchor.review ? { ...card, review: true } : card, ...queue]);
+}

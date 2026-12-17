@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreSkillCheck, planUnits, dueMistakeIds, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday, feedUnits } from '../logic.js';
+import { scoreSkillCheck, planUnits, dueMistakeIds, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday, feedUnits, resumeQueue } from '../logic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../lessons/' + f, import.meta.url)));
 const units = read('units.json').units.map(read);
@@ -164,4 +164,27 @@ test('practice counts only due mistakes for the supplied cards until they are re
   const wrong = recordAnswer(correct, 'overdue', false, day);
   assert.deepEqual(dueMistakeIds(cards, wrong, day), []);
   assert.deepEqual(dueMistakeIds(cards, {}, day), []);
+});
+
+test('resume opens the exact viewed card and continues its unit before returning to earlier cards', () => {
+  const day = '2026-12-17';
+  const maskIndex = units.findIndex((u) => u.id === 'u5');
+  const [, anchor] = units[maskIndex].cards;
+  const state = { resume: { id: anchor.id }, shown: { [anchor.id]: true }, seen: { [anchor.id]: true } };
+  const queue = resumeQueue(units, state, day);
+  assert.equal(queue[0].id, anchor.id);
+  assert.equal(queue.filter((c) => c.id === anchor.id).length, 1);
+  assert.ok(queue[1].id.startsWith('u5-'));
+  assert.ok(queue.findIndex((c) => c.id.startsWith('u6-')) < queue.findIndex((c) => c.id.startsWith('u4-')));
+  assert.ok(noTriple(queue));
+});
+
+test('resume keeps an early review and safely ignores an obsolete card ID', () => {
+  const day = '2026-12-17';
+  const id = units[0].cards[0].id;
+  const state = { mistakes: { [id]: { due: addDays(day, 1), step: 0 } } };
+  const queue = resumeQueue(units, { ...state, resume: { id, review: true } }, day);
+  assert.equal(queue[0].id, id);
+  assert.equal(queue[0].review, true);
+  assert.deepEqual(resumeQueue(units, { ...state, resume: { id: 'removed' } }, day), buildQueue(units, state, day));
 });
