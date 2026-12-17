@@ -186,7 +186,7 @@
       "type": "spot",
       "title": "Not linked",
       "text": "Size A is published. Size C should follow it, but doesn't. Tap the unlinked one.",
-      "graph": {
+      "graph": {"panel": "Inspector", 
         "nodes": [
           {
             "id": "a",

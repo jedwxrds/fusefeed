@@ -2,7 +2,7 @@
 
 Read this first in any new session. **Update it before every push** (see CLAUDE.md).
 
-Last updated: 2026-12-17, by the commit that adds this file. Branch `main`, remote `jedwxrds/fusefeed` (private).
+Last updated: 2026-12-17, by the dead-space fix (to-do #1). Branch `main`, remote `jedwxrds/fusefeed` (private).
 
 ## What it is
 A phone-first offline PWA that teaches DaVinci Resolve Fusion with swipeable cards. Plain HTML/CSS/JS, lessons in JSON, no build step, no dependencies. 6 card types: concept, node puzzle, tweak slider, spot the mistake, quick quiz, try it at home. Skill check (10 questions, each with "Not sure") picks the starting unit. Resolve basics (u0) shows only if the check finds gaps.
@@ -33,7 +33,7 @@ python3 -m http.server 8080 &    # then:
 node tools/smoke.cjs             # 31 browser checks at 390x844
 node tools/tour.cjs tour-shots   # opens all 159 cards, reports overflow and console errors
 ```
-Last run: 14/14 tests pass. Longest card 39 words. Smoke passes. Tour: 0 console errors; u2-11's picture overflows by 7px.
+Last run: 14/14 tests pass. Longest card 39 words. Smoke 31/31. Tour: 0 console errors; u2-11's picture overflows by 7px.
 
 ## Files
 - `lessons/units.json`: order of units. `lessons/uN-*.json`: one unit each. `lessons/skillcheck.json`: the skill check.
@@ -50,33 +50,31 @@ Last run: 14/14 tests pass. Longest card 39 words. Smoke passes. Tour: 0 console
 - GitHub Pages: not on. The owner must enable it under Settings → Pages. A private repo needs a paid plan, and the site would be public.
 
 ## To do, in order (with suggested approach)
-1. **Dead space on cards** (Designer's #1). Spot cards are floating buttons, some quizzes have no picture, and concept chains are tiny.
-   - Give every quiz an `anim`: add a fallback in `app.js` that picks one by unit topic when none is set.
-   - Draw spot-the-mistake options on a mini timeline or node graph instead of loose buttons.
-   - Centre `.visual` content vertically. Check with `tools/tour.cjs`.
-2. **"To practise" counts disagree** (Beginner's #3). The unit-done card and Progress count differently.
+1. **"To practise" counts disagree** (Beginner's #3). The unit-done card and Progress count differently.
    - Use one helper in `logic.js` (due mistakes not yet re-answered) for both screens, and add a test.
-3. **Feed repeats the skill check** (Beginner's #2). u1-13 and u2-03 ask the skill check's questions again.
+2. **Feed repeats the skill check** (Beginner's #2). u1-13 and u2-03 ask the skill check's questions again.
    - Rewrite those two cards with a new angle, verified in the manual.
    - Or skip a quiz whose answer the user got right in the skill check.
-4. **Boredom: long intro and skill check, weak reward** (Easily bored, stuck at 6.0).
+3. **Boredom: long intro and skill check, weak reward** (Easily bored, stuck at 6.0).
    - Cut the intro to 1 screen.
    - Let "Skip test" start at unit 1.
    - Make the daily goal end with a short celebration card, with a reduced-motion fallback.
    - Use ideas from `docs/research-similar-apps.md` top 10.
-5. **Slider polish** (Designer's #3).
+4. **Slider polish** (Designer's #3).
    - Make the track thicker and the thumb bigger.
    - Label the match meter.
    - Keep the panel height after a check, so there is no jump.
-6. **Try-it-at-home steps** (Beginner's #7). Say "open the Fusion page" and which node goes on viewer 1 and viewer 2. Verify the viewer keys in the manual.
-7. **Small fixes.**
+5. **Try-it-at-home steps** (Beginner's #7). Say "open the Fusion page" and which node goes on viewer 1 and viewer 2. Verify the viewer keys in the manual.
+6. **Small fixes.**
    - u2-11 overflows by 7px.
    - Use one alignment for all buttons (Skip intro and Next).
    - The unit-done "7/8" number is a thin weight.
    - Quiz buttons change height when answers wrap.
-8. **Stand-in visuals.** The u8/u9 sliders use Center X; the u10/u11 sliders use Size/Blur. Draw a tracker box, a particle spread, and so on.
-9. **Concept-heavy units.** u8 has 8 concept cards and u9 has 7. Turn 2–3 of each into puzzles or spot cards.
-10. **Tester round 6.** Run all three from `docs/tester-prompts.md` (Sonnet). Fix the top 3 from each, then repeat until all three rate 8.5+.
+   - Left over from dead space: wide 3-node rows (u8-03, concept `flow` chains) are width-limited and small. Try wrapping long rows onto two lines in the data, or less frame padding in `graphSVG`.
+7. **Stand-in visuals.** The u8/u9 sliders use Center X; the u10/u11 sliders use Size/Blur. Draw a tracker box, a particle spread, and so on.
+8. **Concept-heavy units.** u8 has 8 concept cards and u9 has 7. Turn 2–3 of each into puzzles or spot cards.
+9. **Tester round 6.** Run all three from `docs/tester-prompts.md` (Sonnet). Fix the top 3 from each, then repeat until all three rate 8.5+.
 
 ## Handover log (newest first)
+- 2026-12-17 · To-do #1 dead space: quizzes without a picture borrow a topic picture by unit (`TOPIC_ANIM` in app.js), link-less spot cards (u0-05, u3-12, u7-12, u9-12) draw inside a labelled panel (`graph.panel`), spot visuals are centred. sw.js v8.
 - 2026-12-17 · Phase 2 (units 4–11) and round 5 fixes pushed (04e1011). Added this handover, CLAUDE.md, tour tool, tester prompts, unit-format brief.

@@ -41,7 +41,7 @@ tweak (drag a slider to match a target): { "type": "tweak", "title", "text", "pa
   P is one of: zoom, blur, size, angle, centerx, ease, glow (0..1 glow strength on the title), opacity (0..1).
   Use the real control name from the manual in "text". The value range may be simplified but say "Match the target".
 
-spot: { "type": "spot", "title", "text", "graph": { "nodes": [{"id","label","x","y","w"(opt)}], "links": [{"from","to","port":"bg|fg|mask"(opt)}], "ports": [{"node","port","id"}] (opt, empty input dots) }, "answer": "n:<nodeId>" | "l:<linkIndex>" | "p:<portId>" | [..several..], "why" }
+spot: { "type": "spot", "title", "text", "graph": { "nodes": [{"id","label","x","y","w"(opt)}], "links": [{"from","to","port":"bg|fg|mask"(opt)}], "ports": [{"node","port","id"}] (opt, empty input dots), "panel": "Timeline" (opt, frames link-less items as a labelled panel) }, "answer": "n:<nodeId>" | "l:<linkIndex>" | "p:<portId>" | [..several..], "why" }
   Layout: x 10..240, y 20..180, nodes 80 wide (w up to 130), 40 tall; leave >= 20px between nodes; keep it tidy and left-to-right.
 
 home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minute task in Resolve at home.

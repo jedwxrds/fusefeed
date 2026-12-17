@@ -172,7 +172,7 @@
       "type": "spot",
       "title": "Zoom snaps",
       "text": "Your zoom should glide, but it jumps. Tap the culprit keyframe.",
-      "graph": {
+      "graph": {"panel": "Spline Editor", 
         "nodes": [
           {
             "id": "k1",

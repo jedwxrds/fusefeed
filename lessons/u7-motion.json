@@ -184,7 +184,7 @@
       "type": "spot",
       "title": "Bad shake value",
       "text": "Deviation only accepts 0.0 to 1.0. Tap the setting that breaks it.",
-      "graph": {
+      "graph": {"panel": "Inspector", 
         "nodes": [
           {
             "id": "x",

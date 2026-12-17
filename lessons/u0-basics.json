@@ -99,7 +99,7 @@
       "type": "spot",
       "title": "Wrong clip in Fusion",
       "text": "You clicked Fusion to edit the skate clip, but the title opened instead. Tap the cause.",
-      "graph": {
+      "graph": {"panel": "Timeline", 
         "nodes": [
           {
             "id": "v2",

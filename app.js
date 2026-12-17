@@ -2,6 +2,8 @@ import { scoreSkillCheck, planUnits, feedUnits, buildQueue, fixRuns, insertRevie
 
 const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
+// A quiz with no picture of its own borrows its unit's topic picture, so the card has no dead space.
+const TOPIC_ANIM = { u4: { kind: 'textanim' }, u5: { kind: 'mask' }, u6: { kind: 'glow' }, u7: { kind: 'shake' }, u8: { kind: 'track' }, u9: { kind: 'slider' }, u10: { kind: 'cube' }, u11: { kind: 'macro' } };
 const TYPE_LABEL = { concept: 'Concept', puzzle: 'Node puzzle', tweak: 'Tweak it', spot: 'Spot the mistake', quiz: 'Quick quiz', home: 'Try it at home' };
 const TOPIC_LABEL = { basics: 'Resolve basics', nodes: 'Nodes & Merge', keyframes: 'Keyframes', masks: 'Masks', tracking: 'Tracking', expressions: 'Expressions' };
 const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
@@ -133,8 +135,11 @@ function graphSVG(g, tappable) {
   }).join('');
   // Frame the drawing tightly so every graph is centred and drawn at the same scale.
   const xs = g.nodes.flatMap((n) => [n.x, n.x + (n.w ?? 80)]), ys = g.nodes.flatMap((n) => [n.y, n.y + 40]);
-  const x0 = Math.min(...xs) - 26, y0 = Math.min(...ys) - 26, w = Math.max(...xs) - x0 + 26, h = Math.max(...ys) - y0 + 26;
-  return `<svg class="graph" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Node graph">${links}${nodes}</svg>`;
+  const top = g.panel ? 56 : 26;
+  const x0 = Math.min(...xs) - 26, y0 = Math.min(...ys) - top, w = Math.max(...xs) - x0 + 26, h = Math.max(...ys) - y0 + 26;
+  // Items with no links (timeline clips, keyframes, Inspector fields) sit inside a labelled panel, not loose on the card.
+  const panel = g.panel ? `<rect class="panel" x="${x0 + 6}" y="${y0 + 6}" width="${w - 12}" height="${h - 12}" rx="14"/><text class="panelname" x="${x0 + 22}" y="${y0 + 32}">${esc(g.panel)}</text>` : '';
+  return `<svg class="graph" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="${esc(g.panel ?? 'Node graph')}">${panel}${links}${nodes}</svg>`;
 }
 
 const EASE = { smooth: 'ease-in-out', linear: 'linear', step: 'steps(1, end)' };
@@ -328,7 +333,7 @@ function shell(c, qi) {
   el.className = `card t-${c.type}`;
   el.dataset.qi = qi;
   el.dataset.id = c.id;
-  const bigQ = c.q && !c.anim;
+  const bigQ = c.q && !c.anim && !TOPIC_ANIM[where.u.id];
   el.innerHTML = `<div class="top"><p class="kicker"><span>${steps ? 'Put in order' : TYPE_LABEL[c.type]}${c.review ? ' · <span class="again">Practice again</span>' : ''}</span>
       <span class="where">${esc(unitName(where.u))}${c.review ? '' : ` · ${where.ci + 1}/${where.u.cards.length}`}</span></p>
     <i class="unitbar" aria-hidden="true"><b style="width:${(100 * (where.ci + 1)) / where.u.cards.length}%"></b></i>
@@ -494,7 +499,7 @@ const RENDER = {
   concept(el, c, vis) { el.dataset.passive = 1; vis.innerHTML = anim(c.anim, variant(c.id)); unlock(el); },
 
   quiz(el, c, vis, bot) {
-    vis.insertAdjacentHTML('beforeend', anim(c.anim, variant(c.id)));
+    vis.insertAdjacentHTML('beforeend', anim(c.anim ?? TOPIC_ANIM[unitOf.get(c.id).u.id], variant(c.id)));
     // On a review, shuffle the options so it's the idea being practised, not the button position.
     const order = shuffle(c.choices.map((_, k) => k));
     bot.innerHTML = `<div class="choices">${order.map((k) => `<button data-k="${k}">${esc(c.choices[k])}</button>`).join('')}</div>`;

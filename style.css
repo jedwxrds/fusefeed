@@ -627,3 +627,7 @@ button.wrong::after { content: ' ✗'; font-weight: 900; }
 /* Same button width, so every progress bar lines up. */
 .units li button { width: 104px; min-width: 104px; }
 .result .scroll { padding-bottom: var(--s5, 32px); }
+/* Spot cards: the drawing sits in the middle of the free space; link-less items get a panel frame. */
+.card.t-spot .visual { justify-content: center; padding-top: 0; }
+.graph .panel { fill: rgba(255,255,255,.03); stroke: var(--line); stroke-width: 2; }
+.graph .panelname { fill: var(--soft); font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
