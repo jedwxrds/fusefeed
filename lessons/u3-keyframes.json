@@ -4,58 +4,230 @@
   "topic": "keyframes",
   "resolveVersion": "DaVinci Resolve 20",
   "sources": [
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Transform [XF] node reference (Chapter 120)", "page": 2809, "facts": "Moves, rotates, scales without changing resolution; Center and Pivot default 0.5, 0.5; Size; increasing Angle rotates counterclockwise" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Animating in Fusion's Keyframes Editor: Keyframing in the Inspector (Chapter 71)", "page": 1459, "facts": "Gray Keyframe button sets a keyframe at the playhead and turns orange; clicking orange deletes it" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Spline Editor animation example", "facts": "After the first keyframe, changing the value at another frame sets a new keyframe" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Animating in Fusion's Spline Editor: Interpolation (Chapter 72)", "page": 1498, "facts": "Smooth = Shift-S, Linear = Shift-L, Step In = I, Step Out = O, also toolbar buttons" }
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Transform [XF] node reference (Chapter 120)",
+      "page": 2809,
+      "facts": "Moves, rotates, scales without changing resolution; Center and Pivot default 0.5, 0.5; Size; increasing Angle rotates counterclockwise"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion's Keyframes Editor: Keyframing in the Inspector (Chapter 71)",
+      "page": 1459,
+      "facts": "Gray Keyframe button sets a keyframe at the playhead and turns orange; clicking orange deletes it"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Spline Editor animation example",
+      "facts": "After the first keyframe, changing the value at another frame sets a new keyframe"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Animating in Fusion's Spline Editor: Interpolation (Chapter 72)",
+      "page": 1498,
+      "facts": "Smooth = Shift-S, Linear = Shift-L, Step In = I, Step Out = O, also toolbar buttons"
+    }
   ],
   "cards": [
-    { "id": "u3-01", "type": "concept", "title": "Transform node",
+    {
+      "id": "u3-01",
+      "type": "concept",
+      "title": "Transform node",
       "text": "Transform moves, rotates and scales an image, without changing its resolution. It's your go-to node for zooms and slides.",
-      "anim": { "kind": "transform" } },
-    { "id": "u3-02", "type": "tweak", "title": "Size",
+      "anim": {
+        "kind": "transform"
+      }
+    },
+    {
+      "id": "u3-02",
+      "type": "tweak",
+      "title": "Size",
       "text": "Size scales the image. 1 is normal size. Match the punch-in.",
-      "param": "size", "min": 0.5, "max": 2, "step": 0.05, "start": 1, "target": 1.4, "tol": 0.08 },
-    { "id": "u3-03", "type": "concept", "title": "Pivot",
+      "param": "size",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "start": 1,
+      "target": 1.4,
+      "tol": 0.08
+    },
+    {
+      "id": "u3-03",
+      "type": "concept",
+      "title": "Pivot",
       "text": "Pivot is the point an image rotates and scales around. Default is 0.5, 0.5: the centre. Move it for off-centre zooms.",
-      "anim": { "kind": "transform", "pivot": true } },
-    { "id": "u3-04", "type": "tweak", "title": "Angle",
+      "anim": {
+        "kind": "transform",
+        "pivot": true
+      }
+    },
+    {
+      "id": "u3-04",
+      "type": "tweak",
+      "title": "Angle",
       "text": "Angle rotates the image. Higher values turn it counter-clockwise. Match the tilt.",
-      "param": "angle", "min": -30, "max": 30, "step": 1, "start": 0, "target": 12, "tol": 2 },
-    { "id": "u3-05", "type": "concept", "title": "Keyframe button",
+      "param": "angle",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "start": 0,
+      "target": 12,
+      "tol": 2
+    },
+    {
+      "id": "u3-05",
+      "type": "concept",
+      "title": "Keyframe button",
       "text": "Each animatable control in the Inspector has a gray Keyframe button. Click it: a keyframe is set at the playhead and the button turns orange.",
-      "anim": { "kind": "keyframe" } },
-    { "id": "u3-06", "type": "quiz", "q": "The Keyframe button is orange. What does clicking it do?",
-      "choices": ["Deletes the keyframe at this frame", "Adds a second keyframe", "Plays the animation"], "answer": 0,
-      "why": "Orange means a keyframe is here. Clicking removes it." },
-    { "id": "u3-07", "type": "puzzle", "title": "Animate a zoom",
+      "anim": {
+        "kind": "keyframe"
+      }
+    },
+    {
+      "id": "u3-06",
+      "type": "quiz",
+      "q": "The Keyframe button is orange. What does clicking it do?",
+      "choices": [
+        "Deletes the keyframe at this frame",
+        "Adds a second keyframe",
+        "Plays the animation"
+      ],
+      "answer": 0,
+      "why": "Orange means a keyframe is here. Clicking removes it.",
+      "anim": {
+        "kind": "keyframe",
+        "static": true
+      }
+    },
+    {
+      "id": "u3-07",
+      "type": "puzzle",
+      "title": "Animate a zoom",
       "text": "Put the steps in order.",
-      "nodes": ["Change Size", "Click Size's Keyframe button", "Playhead to start", "Move playhead later"],
-      "answer": ["Playhead to start", "Click Size's Keyframe button", "Move playhead later", "Change Size"], "preview": "steps" },
-    { "id": "u3-08", "type": "concept", "title": "Spline Editor",
+      "nodes": [
+        "Change Size",
+        "Click Size's Keyframe button",
+        "Playhead to start",
+        "Move playhead later"
+      ],
+      "answer": [
+        "Playhead to start",
+        "Click Size's Keyframe button",
+        "Move playhead later",
+        "Change Size"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u3-08",
+      "type": "concept",
+      "title": "Spline Editor",
       "text": "The Spline Editor shows animation as curves. Flat means no change. Steep means fast change. Shape the curve, shape the motion.",
-      "anim": { "kind": "curve", "shape": "smooth" } },
-    { "id": "u3-09", "type": "tweak", "title": "Ease it",
+      "anim": {
+        "kind": "curve",
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "u3-09",
+      "type": "tweak",
+      "title": "Ease it",
       "text": "Slide from Linear toward Smooth. Smooth eases in and out of keyframes. Match the target motion.",
-      "param": "ease", "min": 0, "max": 1, "step": 0.05, "start": 0, "target": 0.7, "tol": 0.12 },
-    { "id": "u3-10", "type": "quiz", "q": "In the Spline Editor, which shortcut makes selected keyframes Smooth?",
-      "choices": ["Shift-S", "Shift-L", "S"], "answer": 0,
-      "why": "Shift-S is Smooth. Shift-L is Linear." },
-    { "id": "u3-11", "type": "concept", "title": "Step In",
+      "param": "ease",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.7,
+      "tol": 0.12
+    },
+    {
+      "id": "u3-10",
+      "type": "quiz",
+      "q": "In the Spline Editor, which shortcut makes selected keyframes Smooth?",
+      "choices": [
+        "Shift-S",
+        "Shift-L",
+        "S"
+      ],
+      "answer": 0,
+      "why": "Shift-S is Smooth. Shift-L is Linear.",
+      "anim": {
+        "kind": "curve",
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "u3-11",
+      "type": "concept",
+      "title": "Step In",
       "text": "Step In holds the previous value, then jumps straight to the next. Snappy, stop-motion pops. Press I for Step In, O for Step Out.",
-      "anim": { "kind": "curve", "shape": "step" } },
-    { "id": "u3-12", "type": "spot", "title": "Zoom snaps",
+      "anim": {
+        "kind": "curve",
+        "shape": "step"
+      }
+    },
+    {
+      "id": "u3-12",
+      "type": "spot",
+      "title": "Zoom snaps",
       "text": "Your zoom should glide, but it jumps. Tap the culprit keyframe.",
-      "graph": { "nodes": [
-        { "id": "k1", "label": "Key 1: Smooth", "x": 10, "y": 40, "w": 130 },
-        { "id": "k2", "label": "Key 2: Step In", "x": 150, "y": 90, "w": 130 },
-        { "id": "k3", "label": "Key 3: Smooth", "x": 10, "y": 140, "w": 130 } ], "links": [] },
-      "answer": "n:k2", "why": "Step In holds a value, then jumps. Set it to Smooth." },
-    { "id": "u3-13", "type": "quiz", "q": "You raise Angle from 0 to 20. Which way does the image turn?",
-      "choices": ["Counter-clockwise", "Clockwise", "It flips"], "answer": 0,
-      "why": "Increasing Angle rotates counter-clockwise." },
-    { "id": "u3-14", "type": "home", "title": "Punch-in zoom",
+      "graph": {
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "Key 1: Smooth",
+            "x": 10,
+            "y": 40,
+            "w": 130
+          },
+          {
+            "id": "k2",
+            "label": "Key 2: Step In",
+            "x": 150,
+            "y": 90,
+            "w": 130
+          },
+          {
+            "id": "k3",
+            "label": "Key 3: Smooth",
+            "x": 10,
+            "y": 140,
+            "w": 130
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:k2",
+      "why": "Step In holds a value, then jumps. Set it to Smooth."
+    },
+    {
+      "id": "u3-13",
+      "type": "quiz",
+      "q": "You raise Angle from 0 to 20. Which way does the image turn?",
+      "choices": [
+        "Counter-clockwise",
+        "Clockwise",
+        "It flips"
+      ],
+      "answer": 0,
+      "why": "Increasing Angle rotates counter-clockwise.",
+      "anim": {
+        "kind": "scene",
+        "caption": "Angle 0 → 20"
+      }
+    },
+    {
+      "id": "u3-14",
+      "type": "home",
+      "title": "Punch-in zoom",
       "text": "The classic short-form zoom.",
-      "steps": ["Add a Transform after MediaIn1", "Keyframe Size at 1", "Ten frames later, set Size to 1.3", "In the Spline Editor, select both keys, press Shift-S"] }
+      "steps": [
+        "Add a Transform after MediaIn1",
+        "Keyframe Size at 1",
+        "Ten frames later, set Size to 1.3",
+        "In the Spline Editor, select both keys, press Shift-S"
+      ]
+    }
   ]
 }

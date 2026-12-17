@@ -29,6 +29,8 @@ async function touchDrag(page, sel, dx, dy) {
 }
 
 async function skillCheck(page, pick) {
+  await page.waitForSelector('#skip, .check [data-k]');
+  if (await page.locator('#skip').count()) await page.locator('#skip').tap();
   for (const q of qs) {
     const k = pick(q);
     await page.locator(`.check [data-k="${k}"]`).tap();
@@ -96,9 +98,10 @@ async function skillCheck(page, pick) {
     }
     if (type !== 'concept' && type !== 'home') {
       const fb = await page.locator(`${sel} .fb`).last().innerText().catch(() => '');
-      check(/Yes|Not quite|Got there/.test(fb), `${id} (${type}) gives feedback: ${fb.slice(0, 50)}`);
+      check(fb.length > 10, `${id} (${type}) gives feedback: ${fb.slice(0, 50)}`);
     }
   }
+  check(await page.locator('.card .where').first().innerText().then((t) => /\d+\/\d+/.test(t)), 'cards show unit progress');
   check(seenTypes.size === 6, `all 6 card types played: ${[...seenTypes].join(', ')}`);
   check(sideways === 0, 'no sideways scrolling at 390px');
   const again = await page.locator(`.card[data-id="${wrongDone}"] .again`).count();

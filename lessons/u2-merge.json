@@ -60,7 +60,12 @@
         "Effect Mask"
       ],
       "answer": 0,
-      "why": "Whatever feeds Background sets the Merge's output resolution."
+      "why": "Whatever feeds Background sets the Merge's output resolution.",
+      "anim": {
+        "kind": "merge",
+        "static": true,
+        "nolabels": true
+      }
     },
     {
       "id": "u2-04",
@@ -167,7 +172,12 @@
         "Effect Mask"
       ],
       "answer": 0,
-      "why": "First Background, then Foreground, then Effect Mask."
+      "why": "First Background, then Foreground, then Effect Mask.",
+      "anim": {
+        "kind": "merge",
+        "static": true,
+        "nolabels": true
+      }
     },
     {
       "id": "u2-10",

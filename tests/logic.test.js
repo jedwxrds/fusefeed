@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP } from '../logic.js';
+import { scoreSkillCheck, planUnits, buildQueue, fixRuns, insertReview, recordAnswer, touchStreak, addDays, REVIEW_GAP, migrate, countToday } from '../logic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../lessons/' + f, import.meta.url)));
 const units = read('units.json').units.map(read);
@@ -83,4 +83,25 @@ test('every unit has 12+ cards (except basics), unique ids, a source and a Resol
   }
   const types = new Set(units.flatMap((u) => u.cards.map((c) => c.type)));
   assert.deepEqual([...types].sort(), ['concept', 'home', 'puzzle', 'quiz', 'spot', 'tweak']);
+});
+
+test('an old Phase 1 save loads with nothing lost', () => {
+  const old = {
+    skill: { basics: { right: 2, total: 2, known: true }, nodes: { right: 1, total: 3, known: false } },
+    checkedOn: '2026-12-16', seen: { 'u1-01': true, 'u1-03': true }, mistakes: { 'u1-03': { step: 0, due: '2026-12-17' } },
+    right: { 'u1-01': true }, streak: { last: '2026-12-16', count: 3 }, saved: ['u1-14'], homeDone: { 'u1-14': true },
+  };
+  const m = migrate(structuredClone(old));
+  for (const [k, v] of Object.entries(old)) assert.deepEqual(m[k], v, k);
+  assert.deepEqual(migrate(null).seen, {});
+  const q = buildQueue(units.filter((u) => u.topic === 'nodes'), m, '2026-12-17');
+  assert.equal(q[0].id, 'u1-03', 'due review still comes first');
+  assert.ok(!q.some((c) => c.id === 'u1-01'), 'seen card stays seen');
+});
+
+test('daily goal counts today and resets tomorrow', () => {
+  let s = countToday({}, '2026-12-17');
+  s = countToday(s, '2026-12-17');
+  assert.equal(s.daily.count, 2);
+  assert.equal(countToday(s, '2026-12-18').daily.count, 1);
 });

@@ -31,7 +31,7 @@ export function planUnits(units, scores) {
   return plan.length ? plan : units.filter((u) => u.topic !== 'basics').slice(-1);
 }
 
-const textOf = (c) => [c.title, c.text, c.q, ...(c.choices ?? []), c.why, ...(c.steps ?? []), ...(c.slots ?? [])]
+const textOf = (c) => [c.title, c.text, c.q, ...(c.choices ?? []), c.why, ...(c.steps ?? []), ...(c.slots ?? []), ...(c.anim?.labels ?? [])]
   .filter((s) => typeof s === 'string');
 export const wordCount = (card) => textOf(card).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
@@ -87,4 +87,18 @@ export function touchStreak(state, day) {
   if (st.last === day) return state;
   const count = st.last === addDays(day, -1) ? st.count + 1 : 1;
   return { ...state, streak: { last: day, count } };
+}
+
+export const DAILY_GOAL = 10;
+
+// Old saves (Phase 1) only gain missing fields; nothing existing is renamed or dropped.
+export function migrate(saved) {
+  const s = saved && typeof saved === 'object' ? saved : {};
+  return { seen: {}, mistakes: {}, right: {}, saved: [], homeDone: {}, ...s };
+}
+
+// Cards finished today, for the daily goal.
+export function countToday(state, day) {
+  const d = state.daily?.day === day ? state.daily.count : 0;
+  return { ...state, daily: { day, count: d + 1 } };
 }

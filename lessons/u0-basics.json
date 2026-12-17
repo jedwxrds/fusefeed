@@ -4,40 +4,176 @@
   "topic": "basics",
   "resolveVersion": "DaVinci Resolve 20",
   "sources": [
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Introduction: Switching Among Pages", "facts": "Seven pages, buttons at the bottom, in workflow order" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Edit page: setting In and Out points while skimming", "facts": "I and O set In and Out points" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Edit page: JKL playback controls", "facts": "J backward, K stop, L forward; press L repeatedly to speed up" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Edit page: Splitting and Joining Clips", "facts": "Command-Backslash splits at playhead; Command = Control on Windows (Introduction: keyboard conventions)" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Inspector: Video panel, Transform group", "facts": "Zoom X and Y blow the image up or shrink it" },
-    { "doc": "DaVinci Resolve 20 Reference Manual", "section": "Fusion: Working on Single Clips in the Fusion Page", "page": 1264, "facts": "Only the topmost visible clip is taken into Fusion" }
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Introduction: Switching Among Pages",
+      "facts": "Seven pages, buttons at the bottom, in workflow order"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page: setting In and Out points while skimming",
+      "facts": "I and O set In and Out points"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page: JKL playback controls",
+      "facts": "J backward, K stop, L forward; press L repeatedly to speed up"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page: Splitting and Joining Clips",
+      "facts": "Command-Backslash splits at playhead; Command = Control on Windows (Introduction: keyboard conventions)"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Inspector: Video panel, Transform group",
+      "facts": "Zoom X and Y blow the image up or shrink it"
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion: Working on Single Clips in the Fusion Page",
+      "page": 1264,
+      "facts": "Only the topmost visible clip is taken into Fusion"
+    }
   ],
   "cards": [
-    { "id": "u0-01", "type": "concept", "title": "Seven pages",
+    {
+      "id": "u0-01",
+      "type": "concept",
+      "title": "Seven pages",
       "text": "Resolve is split into pages, with buttons along the bottom in workflow order: Media, Cut, Edit, Fusion, Color, Fairlight, Deliver. You'll mostly live in Edit and Fusion.",
-      "anim": { "kind": "pages" } },
-    { "id": "u0-02", "type": "quiz", "q": "Skimming a clip, you want to mark where your shot starts. Which key?",
-      "choices": ["I", "O", "K"], "answer": 0, "why": "I sets the In point, O sets the Out point." },
-    { "id": "u0-03", "type": "concept", "title": "J K L",
+      "anim": {
+        "kind": "pages"
+      }
+    },
+    {
+      "id": "u0-02",
+      "type": "quiz",
+      "q": "Skimming a clip, you want to mark where your shot starts. Which key?",
+      "choices": [
+        "I",
+        "O",
+        "K"
+      ],
+      "answer": 0,
+      "why": "I sets the In point, O sets the Out point.",
+      "anim": {
+        "kind": "skim"
+      }
+    },
+    {
+      "id": "u0-03",
+      "type": "concept",
+      "title": "J K L",
       "text": "J plays backwards. K stops. L plays forwards. Press L again to speed up. Great for finding the exact beat to cut on.",
-      "anim": { "kind": "keys", "keys": ["J", "K", "L"] } },
-    { "id": "u0-04", "type": "tweak", "title": "Punch in",
+      "anim": {
+        "kind": "keys",
+        "keys": [
+          "J",
+          "K",
+          "L"
+        ],
+        "labels": [
+          "Back",
+          "Stop",
+          "Forward"
+        ]
+      }
+    },
+    {
+      "id": "u0-04",
+      "type": "tweak",
+      "title": "Punch in",
       "text": "On the Edit page, Inspector → Video → Transform → Zoom blows a shot up. Match the target framing.",
-      "param": "zoom", "min": 1, "max": 2, "step": 0.05, "start": 1, "target": 1.5, "tol": 0.1 },
-    { "id": "u0-05", "type": "spot", "title": "Wrong clip in Fusion",
+      "param": "zoom",
+      "min": 1,
+      "max": 2,
+      "step": 0.05,
+      "start": 1,
+      "target": 1.5,
+      "tol": 0.1
+    },
+    {
+      "id": "u0-05",
+      "type": "spot",
+      "title": "Wrong clip in Fusion",
       "text": "You clicked Fusion to edit the skate clip, but the title opened instead. Tap the cause.",
-      "graph": { "nodes": [
-        { "id": "v2", "label": "V2: Title", "x": 40, "y": 40, "w": 220 },
-        { "id": "v1", "label": "V1: Skate clip", "x": 40, "y": 100, "w": 220 },
-        { "id": "ph", "label": "Playhead", "x": 120, "y": 160, "w": 120 } ], "links": [] },
-      "answer": "n:v2", "why": "Only the topmost visible clip goes into Fusion. Disable V2 first." },
-    { "id": "u0-06", "type": "quiz", "q": "Playhead on the cut point. Which shortcut splits the clip there?",
-      "choices": ["Cmd/Ctrl + \\", "Shift + S", "Cmd/Ctrl + B"], "answer": 0,
-      "why": "Command-Backslash on Mac, Control-Backslash on Windows." },
-    { "id": "u0-07", "type": "puzzle", "title": "Page order",
+      "graph": {
+        "nodes": [
+          {
+            "id": "v2",
+            "label": "V2: Title",
+            "x": 40,
+            "y": 40,
+            "w": 220
+          },
+          {
+            "id": "v1",
+            "label": "V1: Skate clip",
+            "x": 40,
+            "y": 100,
+            "w": 220
+          },
+          {
+            "id": "ph",
+            "label": "Playhead",
+            "x": 120,
+            "y": 160,
+            "w": 120
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:v2",
+      "why": "Only the topmost visible clip goes into Fusion. Disable V2 first."
+    },
+    {
+      "id": "u0-06",
+      "type": "quiz",
+      "q": "Playhead on the cut point. Which shortcut splits the clip there?",
+      "choices": [
+        "Cmd/Ctrl + \\",
+        "Shift + S",
+        "Cmd/Ctrl + B"
+      ],
+      "answer": 0,
+      "why": "Command-Backslash on Mac, Control-Backslash on Windows.",
+      "anim": {
+        "kind": "split"
+      }
+    },
+    {
+      "id": "u0-07",
+      "type": "puzzle",
+      "title": "Page order",
       "text": "Tap the pages in workflow order, first to last.",
-      "nodes": ["Color", "Edit", "Deliver", "Media", "Fusion"], "answer": ["Media", "Edit", "Fusion", "Color", "Deliver"], "preview": "steps" },
-    { "id": "u0-08", "type": "home", "title": "Mini edit",
+      "nodes": [
+        "Color",
+        "Edit",
+        "Deliver",
+        "Media",
+        "Fusion"
+      ],
+      "answer": [
+        "Media",
+        "Edit",
+        "Fusion",
+        "Color",
+        "Deliver"
+      ],
+      "preview": "steps"
+    },
+    {
+      "id": "u0-08",
+      "type": "home",
+      "title": "Mini edit",
       "text": "Three clips, one tiny edit.",
-      "steps": ["Mark In and Out with I and O", "Drop three clips on the timeline", "Split one with Cmd/Ctrl + \\", "Zoom one shot in the Inspector"] }
+      "steps": [
+        "Mark In and Out with I and O",
+        "Drop three clips on the timeline",
+        "Split one with Cmd/Ctrl + \\",
+        "Zoom one shot in the Inspector"
+      ]
+    }
   ]
 }
