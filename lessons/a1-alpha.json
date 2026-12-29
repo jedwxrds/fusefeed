@@ -1,0 +1,322 @@
+{
+  "id": "a1",
+  "title": "Clean edges: alpha and premultiply",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Understanding Premultiplication",
+      "lines": "71657-71690",
+      "facts": "Premultiplied: the RGB channels are multiplied by alpha, the alpha itself is unchanged. Straight: RGB unaltered by alpha."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "The Rules of Premultiplication; Premultiplication and the Merge Node",
+      "lines": "71736-71756",
+      "facts": "Merge expects a premultiplied foreground; an additive merge of a straight image gives a bright fringe; switch Merge to Subtractive to fix it. Never double premultiply."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Color Correcting Premultiplied RGBA Images; Double Premultiplied",
+      "lines": "71769-71795",
+      "facts": "Color correcting a premultiplied foreground brightens or darkens the whole background. Premultiplying twice gives a dark halo."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Alpha Channel Status in MediaIn",
+      "lines": "71815-71818",
+      "facts": "Clip Attributes has an Alpha Mode menu: ignored, premultiplied, inverted or straight."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Controlling Premultiplication",
+      "lines": "71820-71844, 90214-90215, 90787-90791",
+      "facts": "Pre-Divide/Post-Multiply is a checkbox in Brightness Contrast, and in the Options tab of the Color Corrector. Alpha Divide and Alpha Multiply bookend several operations in a row."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Merge node, Subtractive/Additive slider",
+      "lines": "92852-92871",
+      "facts": "The slider defaults to Additive and can blend between the two. Subtractive multiplies the foreground by its alpha first; on a premultiplied image it can darken edges."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Brightness Contrast, Lift",
+      "lines": "90169-90172",
+      "facts": "Lift affects lower values more than higher ones: black pixels rise, white pixels stay."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a1-01",
+      "type": "concept",
+      "title": "Why cut-outs look fake",
+      "text": "A bright rim around a logo or person often isn’t a bad mask. It’s an alpha mismatch, and one setting can remove it.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "fringe",
+          "fringe"
+        ],
+        "labels": [
+          "Mismatch",
+          "Fixed"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a1-02",
+      "type": "concept",
+      "title": "Premultiplied or straight",
+      "text": "Alpha stores opacity. Premultiplied means color was already multiplied by alpha, so clear areas turn black. Straight means color was left alone.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "straight",
+          "premult"
+        ],
+        "labels": [
+          "Straight",
+          "Premultiplied"
+        ]
+      }
+    },
+    {
+      "id": "a1-03",
+      "type": "quiz",
+      "q": "You view only the RGB of a premultiplied logo. What fills its transparent areas?",
+      "choices": [
+        "Black",
+        "The background clip",
+        "The logo’s own color"
+      ],
+      "answer": 0,
+      "why": "Any color multiplied by zero alpha is zero.",
+      "anim": {
+        "kind": "fx",
+        "fx": "fringe",
+        "v": 1
+      }
+    },
+    {
+      "id": "a1-04",
+      "type": "concept",
+      "title": "Merge expects premultiplied",
+      "text": "Merge defaults to Additive, which assumes a premultiplied foreground. Give it a straight image and color outside the edge gets added: a bright fringe.",
+      "anim": {
+        "kind": "fx",
+        "fx": "fringe",
+        "v": 0
+      }
+    },
+    {
+      "id": "a1-05",
+      "type": "tweak",
+      "title": "Kill the fringe",
+      "text": "This foreground is straight. Slide Merge from Additive toward Subtractive to match the target.",
+      "param": "fringe",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.8,
+      "tol": 0.05
+    },
+    {
+      "id": "a1-06",
+      "type": "concept",
+      "title": "The opposite mistake",
+      "text": "Subtractive multiplies by alpha for you. If the foreground is already premultiplied, that happens twice, and the edges turn dark.",
+      "anim": {
+        "kind": "fx",
+        "fx": "darkedge"
+      }
+    },
+    {
+      "id": "a1-07",
+      "type": "quiz",
+      "q": "Your premultiplied title has a dark halo over the clip. Which Merge setting do you suspect?",
+      "choices": [
+        "Subtractive",
+        "Additive",
+        "Blend at 1.0"
+      ],
+      "answer": 0,
+      "why": "It multiplies by alpha a second time.",
+      "anim": {
+        "kind": "fx",
+        "fx": "darkedge"
+      }
+    },
+    {
+      "id": "a1-08",
+      "type": "concept",
+      "title": "Grading can break it",
+      "text": "Raise Lift on a premultiplied logo and its black, see-through areas brighten too. After the Merge, haze covers the whole background.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "lift",
+          "lift"
+        ],
+        "labels": [
+          "Hazy",
+          "Correct"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a1-09",
+      "type": "concept",
+      "title": "One checkbox fixes it",
+      "text": "In the Color Corrector’s Options tab, turn on Pre-Divide/Post-Multiply. The node grades a straight version, then premultiplies it again for the Merge.",
+      "anim": {
+        "kind": "fx",
+        "fx": "lift",
+        "v": 1
+      }
+    },
+    {
+      "id": "a1-10",
+      "type": "quiz",
+      "q": "A premultiplied logo needs one Color Corrector. What keeps the background unchanged?",
+      "choices": [
+        "Pre-Divide/Post-Multiply",
+        "A second Merge",
+        "A lower Blend"
+      ],
+      "answer": 0,
+      "why": "It divides, grades, then multiplies again.",
+      "anim": {
+        "kind": "fx",
+        "fx": "lift",
+        "v": 0
+      }
+    },
+    {
+      "id": "a1-11",
+      "type": "puzzle",
+      "title": "Bookend a stack",
+      "text": "Several grades in a row? Divide once before them and multiply once after. Build the premultiplied logo’s path.",
+      "nodes": [
+        "Merge",
+        "Color Corrector",
+        "Alpha Multiply",
+        "Alpha Divide"
+      ],
+      "answer": [
+        "Alpha Divide",
+        "Color Corrector",
+        "Alpha Multiply",
+        "Merge"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "lift",
+          "lift"
+        ],
+        "labels": [
+          "Now",
+          "Goal"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a1-12",
+      "type": "spot",
+      "title": "One node missing",
+      "text": "The logo gets divided, graded and merged, yet its edge glows. Tap the wire that needs one more node.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 125,
+            "y": 20
+          },
+          {
+            "id": "div",
+            "label": "AlphaDivide1",
+            "x": 10,
+            "y": 140,
+            "w": 90
+          },
+          {
+            "id": "cc",
+            "label": "ColorCor1",
+            "x": 125,
+            "y": 140
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 240,
+            "y": 80
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "mrg",
+            "port": "bg"
+          },
+          {
+            "from": "div",
+            "to": "cc"
+          },
+          {
+            "from": "cc",
+            "to": "mrg",
+            "port": "fg"
+          }
+        ]
+      },
+      "answer": "l:2",
+      "why": "Alpha Multiply belongs before the Merge."
+    },
+    {
+      "id": "a1-13",
+      "type": "concept",
+      "title": "Wrong from the start",
+      "text": "Graphic looks bad before you touch it? Open its Clip Attributes and check Alpha Mode. Resolve may be reading straight alpha as premultiplied.",
+      "anim": {
+        "kind": "fx",
+        "fx": "fringe",
+        "v": 0
+      }
+    },
+    {
+      "id": "a1-14",
+      "type": "home",
+      "title": "Break it, then fix it",
+      "text": "Use any clip.",
+      "steps": [
+        "Open the Fusion page and merge Text+ over MediaIn1",
+        "Add Brightness Contrast after Text+ and raise Lift: haze",
+        "Turn on Pre-Divide/Post-Multiply: haze gone",
+        "Text+ to viewer 1, MediaOut1 to viewer 2"
+      ]
+    }
+  ]
+}

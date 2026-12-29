@@ -1,0 +1,273 @@
+{
+  "id": "a2",
+  "title": "Displace and Fast Noise",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Displace node",
+      "lines": "121349-121376",
+      "facts": "Displace uses a map image to displace or refract another image; good for heat distortion, glass, water. Orange input: image to displace. Green input: the map, required. Blue: effect mask. A Fast Noise map with a raised seethe rate gives heat distortion."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Displace Inspector",
+      "lines": "121385-121431",
+      "facts": "Type: Radial moves pixels toward or away from Center; X/Y controls each axis separately with two channels. Refraction Strength: higher is stronger."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fast Noise node",
+      "lines": "98017-98106",
+      "facts": "Fast Noise makes clouds, fog, smoke and is a noise source for heat shimmers. Scale goes from gentle variations over the image to a tighter texture. Seethe must be animated; Seethe Rate animates the noise by itself."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a2-01",
+      "type": "concept",
+      "title": "Bend the picture",
+      "text": "Heat shimmer, glass and water can all come from one node. Displace pushes pixels around, using a second image as its guide.",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 30
+      }
+    },
+    {
+      "id": "a2-02",
+      "type": "tweak",
+      "title": "Turn up the heat",
+      "text": "Raise Refraction Strength until the city bends like the target.",
+      "param": "displace",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "start": 0,
+      "target": 36,
+      "tol": 4
+    },
+    {
+      "id": "a2-03",
+      "type": "concept",
+      "title": "Two images in",
+      "text": "Orange input: the shot to bend. Green input: the map that bends it. The map’s brightness decides how far each pixel moves.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "noise",
+          "displace"
+        ],
+        "labels": [
+          "Map",
+          "Result"
+        ],
+        "vs": [
+          4,
+          36
+        ]
+      }
+    },
+    {
+      "id": "a2-04",
+      "type": "quiz",
+      "q": "Displace is on your clip but nothing bends. The orange input is connected. What do you check?",
+      "choices": [
+        "Green input: the map",
+        "Blue input: a mask",
+        "Merge’s Blend"
+      ],
+      "answer": 0,
+      "why": "Displace needs a map, and it goes into green.",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 0
+      }
+    },
+    {
+      "id": "a2-05",
+      "type": "concept",
+      "title": "Fast Noise makes maps",
+      "text": "No map? Generate one. Fast Noise draws cloudy gray patterns: fog and smoke on their own, or the hidden driver of a shimmer.",
+      "anim": {
+        "kind": "fx",
+        "fx": "noise",
+        "v": 4
+      }
+    },
+    {
+      "id": "a2-06",
+      "type": "tweak",
+      "title": "Size the ripples",
+      "text": "Fast Noise’s Scale runs from broad clouds to tight texture. Match the target map.",
+      "param": "noise",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "start": 2,
+      "target": 9,
+      "tol": 1
+    },
+    {
+      "id": "a2-07",
+      "type": "puzzle",
+      "title": "Build a heat shimmer",
+      "text": "Your clip should wobble by itself, with no keyframes. Order the build.",
+      "nodes": [
+        "Raise Seethe Rate",
+        "Noise into green input",
+        "Clip into orange input",
+        "Add Fast Noise"
+      ],
+      "answer": [
+        "Clip into orange input",
+        "Add Fast Noise",
+        "Noise into green input",
+        "Raise Seethe Rate"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 30
+      }
+    },
+    {
+      "id": "a2-08",
+      "type": "concept",
+      "title": "Noise that moves itself",
+      "text": "A still map gives a frozen ripple. Seethe Rate makes the noise keep changing on every frame, so the shimmer moves without a single keyframe.",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 30
+      }
+    },
+    {
+      "id": "a2-09",
+      "type": "spot",
+      "title": "Warped clouds",
+      "text": "You wanted a bent clip but the viewer shows bent noise. Tap a wrong wire.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 130
+          },
+          {
+            "id": "fn",
+            "label": "FastNoise1",
+            "x": 10,
+            "y": 30
+          },
+          {
+            "id": "dis",
+            "label": "Displace1",
+            "x": 190,
+            "y": 80
+          }
+        ],
+        "links": [
+          {
+            "from": "fn",
+            "to": "dis",
+            "port": "bg"
+          },
+          {
+            "from": "in",
+            "to": "dis",
+            "port": "fg"
+          }
+        ]
+      },
+      "answer": [
+        "l:0",
+        "l:1"
+      ],
+      "why": "The inputs are swapped. Clip goes to orange, noise to green."
+    },
+    {
+      "id": "a2-10",
+      "type": "quiz",
+      "q": "The shimmer looks right on one frame but never moves. What do you change?",
+      "choices": [
+        "Seethe Rate",
+        "Refraction Strength",
+        "Noise Contrast"
+      ],
+      "answer": 0,
+      "why": "It changes the map over time. The others only change its look.",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 24
+      }
+    },
+    {
+      "id": "a2-11",
+      "type": "concept",
+      "title": "Radial or X/Y",
+      "text": "Displace has two types. Radial pushes pixels toward or away from a center point. X/Y moves each axis separately.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "radial",
+          "xy"
+        ],
+        "labels": [
+          "Radial",
+          "X/Y"
+        ]
+      }
+    },
+    {
+      "id": "a2-12",
+      "type": "quiz",
+      "q": "A shockwave should push the picture outward from an impact point. Which Displace type?",
+      "choices": [
+        "Radial",
+        "X/Y",
+        "Either, with Angle"
+      ],
+      "answer": 0,
+      "why": "Radial works from a Center you place on the impact.",
+      "anim": {
+        "kind": "fx",
+        "fx": "radial"
+      }
+    },
+    {
+      "id": "a2-13",
+      "type": "concept",
+      "title": "Keep it above the road",
+      "text": "Real heat rises from hot ground, not the whole frame. Put a soft-edged mask on Displace’s blue input to limit where the shimmer shows.",
+      "anim": {
+        "kind": "fx",
+        "fx": "displace",
+        "v": 18
+      }
+    },
+    {
+      "id": "a2-14",
+      "type": "home",
+      "title": "Make heat haze",
+      "text": "Pick a street clip.",
+      "steps": [
+        "Open the Fusion page and add Displace after MediaIn1",
+        "Connect Fast Noise to its green input",
+        "Raise Seethe Rate, then nudge Refraction Strength",
+        "Fast Noise to viewer 1, Displace to viewer 2"
+      ]
+    }
+  ]
+}

@@ -130,7 +130,7 @@ main { height: calc(100dvh - var(--top) - var(--nav) - env(safe-area-inset-botto
 .link path, .flow > path { fill: none; stroke: var(--mute); stroke-width: 3; }
 .link.bg path { stroke: var(--bg-in); } .link.fg path { stroke: var(--fg-in); } .link.mask path { stroke: var(--mask-in); }
 .port { stroke: #0006; stroke-width: 2; } .port.bg { fill: var(--bg-in); } .port.fg { fill: var(--fg-in); } .port.mask { fill: var(--mask-in); }
-.port.empty { fill: var(--ink); stroke-width: 3; } .port.empty.bg { stroke: var(--bg-in); }
+.port.empty { fill: var(--ink); stroke-width: 3; } .port.empty.bg { stroke: var(--bg-in); } .port.empty.fg { stroke: var(--fg-in); } .port.empty.mask { stroke: var(--mask-in); }
 .hit { fill: transparent; stroke: transparent; cursor: pointer; }
 svg .link path.hit { stroke: transparent; stroke-width: 40; fill: none; }
 rect.hit.right, circle.hit.right { fill: color-mix(in srgb, var(--fg-in) 30%, transparent); }
@@ -1253,3 +1253,12 @@ button.wrong::after { content: ' ✗'; font-weight: 900; }
   from { transform: scale(.7); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* ---------- Advanced units (card picture heights live in index.html) ---------- */
+.card.t-spot > .visual > .tapnote { margin-block: 4px; }
+.fxpair { display: grid; gap: var(--s2); }
+.fxpair figure { margin: 0; }
+.fxpair figcaption { margin-bottom: 4px; font-size: var(--t-sm); font-weight: 800; color: var(--soft); }
+.t-puzzle .fxpair { grid-template-columns: 1fr 1fr; }
+.card.t-concept:has(.fxpair) .bottom { flex-grow: 0; }
+.progress > #advanced { width: 100%; margin-top: var(--s3); }

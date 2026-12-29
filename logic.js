@@ -1,5 +1,5 @@
 // Pure logic shared by the app and the tests. No DOM here.
-export const TOPICS = ['basics', 'nodes', 'keyframes', 'masks', 'tracking', 'expressions'];
+export const TOPICS = ['basics', 'nodes', 'keyframes', 'masks', 'tracking', 'expressions', 'advanced'];
 export const REVIEW_DAYS = [1, 3, 7]; // wait before each later-day review
 export const REVIEW_GAP = 7; // a wrong card comes back this many cards later
 
@@ -48,8 +48,9 @@ export function fixRuns(queue, from = 0) {
   return q;
 }
 
-// Weak units first, then the rest of the path, so the feed never dead-ends.
-export function feedUnits(units, scores) {
+// Weak units first, then the rest of the path, so the feed never dead-ends. Advanced only: just the advanced units.
+export function feedUnits(units, scores, advanced = false) {
+  if (advanced) return units.filter((u) => u.topic === 'advanced');
   const plan = planUnits(units, scores);
   return [...plan, ...units.filter((u) => !plan.includes(u))];
 }

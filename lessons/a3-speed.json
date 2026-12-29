@@ -1,0 +1,285 @@
+{
+  "id": "a3",
+  "title": "Speed ramps and slow motion",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page, Clip Retiming Controls and variable speed",
+      "lines": "47583-47592, 47649-47720",
+      "facts": "Clip > Retime Controls (Command-R). Add Speed Point from the Clip Speed pop-up; at least two speed points; Change Speed sets the segment’s speed; changes between segments are eased automatically."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page, Using Retime Curves",
+      "lines": "47804-47822",
+      "facts": "Retime Frame curve: vertical axis is source frames, horizontal is timeline playback. Steeper is faster, shallower is slower; left point higher than right plays backward."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Edit page, Speed Effect Processing",
+      "lines": "47884-47903",
+      "facts": "Retime Process: Nearest drops or duplicates frames, Frame Blend dissolves them, Optical Flow generates new ones. Elements crossing in different directions can cause artifacts; Frame Blend can look better then."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Time Speed node",
+      "lines": "107296-107345",
+      "facts": "Speed 2.0 is 200%, negative values play in reverse, and Speed cannot be animated."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Time Stretcher node",
+      "lines": "107424-107490, 107541-107589",
+      "facts": "Animates speed on the Source Time spline, including pause and reverse. The value of Source Time is the source frame shown at that time. Flow mode needs vectors from an Optical Flow node."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Optical Flow node",
+      "lines": "107793-107834",
+      "facts": "Outputs Vector and Back Vector channels used by Time Stretcher."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a3-01",
+      "type": "concept",
+      "title": "The ramp behind short edits",
+      "text": "Fast in, slow on the hit, fast out. One clip at three speeds makes a moment land harder than a cut can.",
+      "anim": {
+        "kind": "fx",
+        "fx": "ramp",
+        "v": 25
+      }
+    },
+    {
+      "id": "a3-02",
+      "type": "tweak",
+      "title": "Slow the hit",
+      "text": "Change the middle section’s speed to match the target. Lower is slower.",
+      "param": "ramp",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "start": 100,
+      "target": 30,
+      "tol": 5
+    },
+    {
+      "id": "a3-03",
+      "type": "concept",
+      "title": "Read the speed graph",
+      "text": "The Edit page’s Retime Frame curve plots source frames against timeline time. Steep is fast, shallow is slow, and downhill plays backward.",
+      "anim": {
+        "kind": "fx",
+        "fx": "stretch"
+      }
+    },
+    {
+      "id": "a3-04",
+      "type": "quiz",
+      "q": "One section of your Retime Frame curve slopes downhill. What will viewers see?",
+      "choices": [
+        "Reverse playback",
+        "Slow motion",
+        "A frozen frame"
+      ],
+      "answer": 0,
+      "why": "Source frames count down as the timeline moves on.",
+      "anim": {
+        "kind": "fx",
+        "fx": "speed",
+        "v": -1
+      }
+    },
+    {
+      "id": "a3-05",
+      "type": "concept",
+      "title": "Speed points",
+      "text": "On the Edit page, Clip > Retime Controls lets you add speed points. The section between two points gets its own speed, eased automatically.",
+      "anim": {
+        "kind": "fx",
+        "fx": "ramp",
+        "v": 40
+      }
+    },
+    {
+      "id": "a3-06",
+      "type": "puzzle",
+      "title": "Ramp a clip",
+      "text": "Only the punch should play in slow motion. Order the steps.",
+      "nodes": [
+        "Point after the punch",
+        "Slow that section",
+        "Open Retime Controls",
+        "Point before the punch"
+      ],
+      "answer": [
+        "Open Retime Controls",
+        "Point before the punch",
+        "Point after the punch",
+        "Slow that section"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "ramp",
+        "v": 25
+      }
+    },
+    {
+      "id": "a3-07",
+      "type": "concept",
+      "title": "Fusion has two speed nodes",
+      "text": "Time Speed holds one constant speed and can’t be animated. Time Stretcher animates Source Time, so it can ramp, pause and reverse.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "speed",
+          "stretch"
+        ],
+        "labels": [
+          "Time Speed",
+          "Time Stretcher"
+        ],
+        "vs": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "a3-08",
+      "type": "tweak",
+      "title": "Play it backward",
+      "text": "Set Time Speed’s Speed to match. Below zero runs in reverse.",
+      "param": "speed",
+      "min": -2,
+      "max": 2,
+      "step": 0.25,
+      "start": 1,
+      "target": -1,
+      "tol": 0.1
+    },
+    {
+      "id": "a3-09",
+      "type": "quiz",
+      "q": "You need a speed ramp inside a Fusion comp. Which node?",
+      "choices": [
+        "Time Stretcher",
+        "Time Speed",
+        "Transform"
+      ],
+      "answer": 0,
+      "why": "Its Source Time can be keyframed. Time Speed is constant.",
+      "anim": {
+        "kind": "fx",
+        "fx": "ramp",
+        "v": 30
+      }
+    },
+    {
+      "id": "a3-10",
+      "type": "spot",
+      "title": "Accidental rewind",
+      "text": "The clip should speed up, hold, then continue. It ends up running backward. Tap the wrong Source Time key.",
+      "graph": {
+        "panel": "Source Time",
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "Frame 0: 0",
+            "x": 10,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k2",
+            "label": "Frame 24: 48",
+            "x": 160,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k3",
+            "label": "Frame 48: 48",
+            "x": 10,
+            "y": 85,
+            "w": 125
+          },
+          {
+            "id": "k4",
+            "label": "Frame 72: 24",
+            "x": 160,
+            "y": 85,
+            "w": 125
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:k4",
+      "why": "It drops from 48 to 24."
+    },
+    {
+      "id": "a3-11",
+      "type": "concept",
+      "title": "Where do extra frames come from?",
+      "text": "Slow motion needs frames nobody filmed. Nearest repeats frames. Blend dissolves neighbors together. Flow builds new frames by studying motion.",
+      "anim": {
+        "kind": "fx",
+        "fx": "speed",
+        "v": 0.5
+      }
+    },
+    {
+      "id": "a3-12",
+      "type": "concept",
+      "title": "Flow needs a partner",
+      "text": "In Fusion, Flow mode needs an Optical Flow node before Time Stretcher to supply motion data. It looks smoothest, but subjects crossing paths can smear.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "MediaIn1",
+          "OpticalFlow1",
+          "TimeStretch1"
+        ]
+      }
+    },
+    {
+      "id": "a3-13",
+      "type": "quiz",
+      "q": "Two dancers cross and your Optical Flow slow motion smears. What’s worth trying?",
+      "choices": [
+        "Frame Blend",
+        "More speed points",
+        "A steeper curve"
+      ],
+      "answer": 0,
+      "why": "Blending can look cleaner when Flow leaves artifacts.",
+      "anim": {
+        "kind": "fx",
+        "fx": "ramp",
+        "v": 20
+      }
+    },
+    {
+      "id": "a3-14",
+      "type": "home",
+      "title": "Ramp it in Fusion",
+      "text": "Use a clip over three seconds.",
+      "steps": [
+        "Open the Fusion page at frame 0; add Time Stretcher",
+        "Frame 24: set Source Time to 72",
+        "Play: triple speed",
+        "MediaIn1 to viewer 1, Time Stretcher to viewer 2"
+      ]
+    }
+  ]
+}

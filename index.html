@@ -31,13 +31,17 @@
     .card > :is(.next, .check) { flex: none; min-height: 48px; margin: auto 0 0; --accent: var(--lime); }
     .card.t-tweak > .next { --button-fill: var(--lime); }
     .card:is(.t-quiz, .t-tweak, .t-puzzle, .t-spot) > .visual {
-      flex: 0 0 auto; min-height: 0; height: var(--preview-height, 148px); padding-top: 0;
+      flex: 0 1 auto; min-height: 0; height: var(--preview-height, 148px); padding-top: 0;
       justify-content: flex-start;
     }
-    .card.t-tweak > .visual { --preview-height: 168px; }
+    /* Pictures shrink before the Next button leaves the screen. Tweak cards hold two scenes that can't shrink. */
+    .card.t-tweak > .visual { --preview-height: 168px; flex-shrink: 0; }
+    .card.t-tweak:has(.curvebox) > .visual { --preview-height: 210px; }
     .card.t-quiz:not(:has(.visual > *)) > .visual { display: none; }
     .card.t-puzzle > .visual { --preview-height: 152px; }
-    .card.t-spot:has(.wire-choices) > .visual { --preview-height: 208px; }
+    .card.t-spot > .visual { --preview-height: 310px; }
+    .card.t-spot:has(.wire-choices) > .visual { --preview-height: 320px; }
+    @media (min-height: 800px) { .card:is(.t-quiz, .t-puzzle) > .visual { --preview-height: 200px; } }
     .card.t-spot:has(.wire-choices) .visual > .scene { height: 66px; width: 118px; flex: none; }
     .card .feedback-slot { box-sizing: border-box; scrollbar-gutter: stable; }
     .wire-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -55,10 +59,14 @@
     .reward-teaser > div { height: 42px; overflow: hidden; }
     .reward-teaser .scene { width: 72px; height: 42px; }
     @media (max-height: 730px) {
-      .card:is(.t-quiz, .t-spot) > .visual { --preview-height: 104px; }
-      .card.t-tweak > .visual { --preview-height: 152px; }
+      .card:is(.t-quiz, .t-tweak, .t-puzzle, .t-spot) { padding-block: 8px; }
+      .card.t-quiz > .visual { --preview-height: 104px; }
+      .card.t-spot > .visual { --preview-height: 215px; }
+      .card.t-tweak { gap: 2px; }
+      .card.t-tweak:has(.curvebox) > .visual { --preview-height: 188px; }
+      .t-tweak .pair .curve { max-height: 62px; }
       .card.t-puzzle > .visual { --preview-height: 133px; }
-      .card.t-spot:has(.wire-choices) > .visual { --preview-height: 160px; }
+      .card.t-spot:has(.wire-choices) > .visual { --preview-height: 290px; }
     }
   </style>
   <script type="module" src="app.js"></script>

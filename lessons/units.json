@@ -1,5 +1,5 @@
 {
-  "note": "Lesson path in order: basics + units 1-11.",
+  "note": "Lesson path in order: basics + units 1-11, then the advanced track.",
   "units": [
     "u0-basics.json",
     "u1-fusion-intro.json",
@@ -12,6 +12,10 @@
     "u8-tracking.json",
     "u9-expressions.json",
     "u10-particles-3d.json",
-    "u11-macros.json"
+    "u11-macros.json",
+    "a1-alpha.json",
+    "a2-displace.json",
+    "a3-speed.json",
+    "a4-magic-mask.json"
   ]
 }

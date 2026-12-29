@@ -149,6 +149,29 @@ async function skillCheck(page, pick) {
   if (shots) await page.screenshot({ path: `${shots}/card-concept-first.png` });
   await ctx.close();
 
+  // 6. Skip to advanced: from the intro, and back and forth from Progress with progress kept
+  ({ ctx, page } = await newPage(browser));
+  await page.goto(URL_);
+  await page.locator('#advanced').tap();
+  const first = () => page.locator('.feed > .card').first().getAttribute('data-id');
+  await page.waitForSelector('.feed .card');
+  check(await first() === 'a1-01', `Skip to advanced opens ${await first()}`);
+  const loaded = () => page.evaluate(() => JSON.parse(localStorage.getItem('fusefeed.v1')));
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('fusefeed.v1')); s.streak = { last: '2026-01-01', count: 5 }; s.saved = ['u1-14']; localStorage.setItem('fusefeed.v1', JSON.stringify(s)); });
+  await page.reload();
+  await page.waitForSelector('.feed .card');
+  await page.locator('[data-tab="progress"]').tap();
+  if (shots) await page.screenshot({ path: `${shots}/progress-advanced.png` });
+  await page.locator('#advanced').tap();
+  await page.waitForSelector('.feed .card');
+  const back = await first(), kept = await loaded();
+  check(back.startsWith('u1') && !kept.advanced && kept.saved.includes('u1-14') && kept.streak, `Back to the full path opens ${back}, saved cards and streak kept`);
+  await page.locator('[data-tab="progress"]').tap();
+  await page.locator('#advanced').tap();
+  await page.waitForSelector('.feed .card');
+  check((await first()).startsWith('a1') && (await loaded()).advanced, 'Progress button skips to advanced again');
+  await ctx.close();
+
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
 })();

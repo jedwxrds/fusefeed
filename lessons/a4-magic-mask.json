@@ -1,0 +1,292 @@
+{
+  "id": "a4",
+  "title": "Magic Mask and roto",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Magic Mask node, strokes",
+      "lines": "104053-104109",
+      "facts": "Strokes drawn in the viewer: blue adds, red removes. Position matters more than length. Start on a frame where the subject is fully visible. The Fusion node is based on Object mode; for people the Color page’s Magic Mask will likely do better."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Magic Mask node, tracking",
+      "lines": "104149-104211",
+      "facts": "Track Forward Then Reverse covers the whole clip. The Reference Time frame is where the first strokes are drawn; changing it destroys existing tracking."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Magic Mask node, Matte tab",
+      "lines": "104229-104262",
+      "facts": "View the alpha while refining. Erode/Dilate: below 0 shrinks the matte, above 0 grows it. Gamma changes only semitransparent areas; higher makes gray more opaque. Restore Fringe brings back clipped hair edges."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Magic Mask v2 availability",
+      "lines": "133620",
+      "facts": "Magic Mask needs DaVinci Resolve Studio."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Double polylines",
+      "lines": "74157-74214",
+      "facts": "Double Polyline adds an outer shape (green dashed line). The further it is from the inner shape, the softer that part of the edge; other parts can stay sharp. Useful with motion blur."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Understanding channels",
+      "lines": "71657-71690",
+      "facts": "White alpha is opaque, black is transparent, gray is semitransparent."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a4-01",
+      "type": "concept",
+      "title": "Titles behind people",
+      "text": "That look is three layers and one good cut-out. Magic Mask (Studio) builds the cut-out from a few strokes and follows it through the shot.",
+      "anim": {
+        "kind": "fx",
+        "fx": "behind"
+      }
+    },
+    {
+      "id": "a4-02",
+      "type": "puzzle",
+      "title": "Build the sandwich",
+      "text": "The title must pass behind the person but in front of the street. Stack from the bottom.",
+      "slots": [
+        "Bottom",
+        "Middle",
+        "Top"
+      ],
+      "nodes": [
+        "Cut-out",
+        "Text+",
+        "Full shot"
+      ],
+      "answer": [
+        "Full shot",
+        "Text+",
+        "Cut-out"
+      ],
+      "preview": "merge"
+    },
+    {
+      "id": "a4-03",
+      "type": "concept",
+      "title": "Mark it, don’t trace it",
+      "text": "Draw short strokes well inside the subject. Blue adds, red removes. Where a stroke sits matters more than how long it is.",
+      "anim": {
+        "kind": "fx",
+        "fx": "strokes"
+      }
+    },
+    {
+      "id": "a4-04",
+      "type": "quiz",
+      "q": "Magic Mask misses your subject’s sleeve. What do you draw?",
+      "choices": [
+        "A blue stroke on the sleeve",
+        "An outline around the body",
+        "A red stroke on the sleeve"
+      ],
+      "answer": 0,
+      "why": "Blue adds whatever the stroke touches.",
+      "anim": {
+        "kind": "fx",
+        "fx": "strokes"
+      }
+    },
+    {
+      "id": "a4-05",
+      "type": "concept",
+      "title": "Choose your frame first",
+      "text": "Draw on a frame where the whole subject is visible. It becomes the reference frame, and moving it later throws away your tracking.",
+      "anim": {
+        "kind": "fx",
+        "fx": "strokes"
+      }
+    },
+    {
+      "id": "a4-06",
+      "type": "puzzle",
+      "title": "Track the mask",
+      "text": "One clean mask for the whole clip. Order the steps.",
+      "nodes": [
+        "Refine in Matte tab",
+        "Find a clear frame",
+        "Track Forward Then Reverse",
+        "Draw the strokes"
+      ],
+      "answer": [
+        "Find a clear frame",
+        "Draw the strokes",
+        "Track Forward Then Reverse",
+        "Refine in Matte tab"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "strokes"
+      }
+    },
+    {
+      "id": "a4-07",
+      "type": "spot",
+      "title": "Too much in the mask",
+      "text": "A patch of wall appears in your cut-out. Tap the stroke that caused it.",
+      "graph": {
+        "panel": "Strokes on the frame",
+        "nodes": [
+          {
+            "id": "s1",
+            "label": "Blue: face",
+            "x": 10,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "s2",
+            "label": "Blue: jacket",
+            "x": 160,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "s3",
+            "label": "Blue: wall",
+            "x": 10,
+            "y": 85,
+            "w": 125
+          },
+          {
+            "id": "s4",
+            "label": "Red: chair",
+            "x": 160,
+            "y": 85,
+            "w": 125
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:s3",
+      "why": "Blue adds what it touches. Delete it or go over the wall in red."
+    },
+    {
+      "id": "a4-08",
+      "type": "concept",
+      "title": "Judge the matte, not the shot",
+      "text": "View the alpha channel while you refine. White stays, black goes, and gray is see-through. Holes and dirty edges show up at once.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "cutout",
+          "gamma"
+        ],
+        "labels": [
+          "Image",
+          "Alpha"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a4-09",
+      "type": "tweak",
+      "title": "Clean the edge",
+      "text": "A pale rim surrounds this cut-out. Lower Erode/Dilate below zero to match the target.",
+      "param": "erode",
+      "min": -8,
+      "max": 0,
+      "step": 0.5,
+      "start": 0,
+      "target": -5,
+      "tol": 0.5
+    },
+    {
+      "id": "a4-10",
+      "type": "concept",
+      "title": "Save the hair",
+      "text": "Erode trims fine hair too. Gamma changes only the gray parts of a matte: raise it and wispy strands become more solid.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "gamma",
+          "gamma"
+        ],
+        "labels": [
+          "Low Gamma",
+          "High Gamma"
+        ],
+        "vs": [
+          0.5,
+          3
+        ]
+      }
+    },
+    {
+      "id": "a4-11",
+      "type": "tweak",
+      "title": "Strengthen the strands",
+      "text": "Raise Gamma until the hair looks as solid as the target.",
+      "param": "gamma",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.25,
+      "start": 0.5,
+      "target": 2.5,
+      "tol": 0.5
+    },
+    {
+      "id": "a4-12",
+      "type": "quiz",
+      "q": "Hair looks too see-through but the body’s edge is perfect. Which Matte control?",
+      "choices": [
+        "Gamma",
+        "Erode/Dilate",
+        "Invert Matte"
+      ],
+      "answer": 0,
+      "why": "Only gray areas change. The solid body stays put.",
+      "anim": {
+        "kind": "fx",
+        "fx": "gamma",
+        "v": 1
+      }
+    },
+    {
+      "id": "a4-13",
+      "type": "concept",
+      "title": "When Magic Mask slips",
+      "text": "On people, try the Color page’s Magic Mask too. Or draw a Polygon and make it a Double Polyline: soft where motion blurs, sharp elsewhere.",
+      "anim": {
+        "kind": "fx",
+        "fx": "doublepoly"
+      }
+    },
+    {
+      "id": "a4-14",
+      "type": "home",
+      "title": "Title behind a person",
+      "text": "Magic Mask needs Studio.",
+      "steps": [
+        "Open the Fusion page, add Magic Mask after MediaIn1, stroke and track",
+        "Merge Text+ over MediaIn1",
+        "Merge Magic Mask over that result",
+        "MediaIn1 to viewer 1, Magic Mask to viewer 2"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ A unit is one JSON file in `lessons/`. Look at lessons/u1-fusion-intro.json, u2-
 {
   "id": "u4",
   "title": "Text+ and text animation",
-  "topic": "keyframes",            // one of: basics, nodes, keyframes, masks, tracking, expressions
+  "topic": "keyframes",            // one of: basics, nodes, keyframes, masks, tracking, expressions, advanced
   "resolveVersion": "DaVinci Resolve 20",
   "sources": [
     { "doc": "DaVinci Resolve 20 Reference Manual", "section": "<section name>", "lines": "<line numbers in r20.txt>", "facts": "<every Resolve fact this unit relies on, in short form>" }
@@ -33,6 +33,11 @@ A unit is one JSON file in `lessons/`. Look at lessons/u1-fusion-intro.json, u2-
 - For masks, distinguish a transparency preview from an Effect Mask on an existing shot. Describe which pixels remain visible and which change.
 - In home cards, name the control to adjust, give an example value where it helps, and say what the learner should see on playback.
 
+## Advanced units (a1, a2, ...)
+- File `lessons/aN-*.json`, ids "a1-01"..., `"topic": "advanced"`. That topic is not in the skill check, so it always follows the learner's weak units, and "Skip to advanced" shows only these units.
+- Assume the learner knows Merge, keyframes, masks and Motion Blur. Don't re-teach them. Prefer questions about why something broke over naming a control.
+- Every rule above still applies, including the 40-word limit and manual line numbers.
+
 ## Card types
 
 concept: { "id", "type": "concept", "title", "text", "anim": {...} }
@@ -47,6 +52,7 @@ puzzle (tap items in order). Two kinds:
 
 tweak (drag a slider to match a target): { "type": "tweak", "title", "text", "param": P, "min", "max", "step", "start", "target", "tol", "subject": "title" (optional: applies the param to a FUSE title instead of the clip) }
   P is one of: zoom, blur, size, angle, centerx, ease, glow (0..1 glow strength on the title), opacity (0..1).
+  Advanced live previews (fx.js): displace, noise, fringe (0 additive..1 subtractive), erode (-8..0, clean edge at -5), gamma, ramp (middle speed %), speed (-2..2).
   Use the real control name from the manual in "text". The value range may be simplified but say "Match the target".
 
 spot: { "type": "spot", "title", "text", "graph": { "nodes": [{"id","label","x","y","w"(opt)}], "links": [{"from","to","port":"bg|fg|mask"(opt)}], "ports": [{"node","port","id"}] (opt, empty input dots), "panel": "Timeline" (opt, frames link-less items as a labelled panel) }, "answer": "n:<nodeId>" | "l:<linkIndex>" | "p:<portId>" | [..several..], "why" }
@@ -67,6 +73,7 @@ home: { "type": "home", "title", "text", "steps": [4 short steps] } — a 5-minu
 - slider: { "kind": "slider" }
 - viewers: { "kind": "viewers" }
 - NEW: glow: { "kind": "glow" } (title glowing) · textanim: { "kind": "textanim" } (title writes on letter by letter) · mask: { "kind": "mask", "shape": "circle|rect" } (clip revealed through a shape) · shake: { "kind": "shake" } (camera shake on the clip) · particles: { "kind": "particles" } (sparks emitting) · cube: { "kind": "cube" } (a 3D box turning) · macro: { "kind": "macro" } (several nodes collapsing into one)
+- fx: { "kind": "fx", "fx": "<name in fx.js>", "v": <value> } or a labelled pair { "kind": "fx", "fx": ["a","b"], "labels": ["..",".."], "vs": [0, 1] }. New picture? Add one entry to `FX` in fx.js; it works in concept, quiz, step-puzzle and tweak cards.
 
 ## Check before you finish
 From the repo root, run `node tools/check-words.js` and `node --test tests/*.test.js`.

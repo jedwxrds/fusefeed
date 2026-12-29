@@ -1,11 +1,13 @@
 import { scoreSkillCheck, planUnits, feedUnits, resumeQueue, dueMistakeIds, fixRuns, insertReview, recordAnswer, touchStreak, countToday, migrate, today, addDays, TOPICS, DAILY_GOAL } from './logic.js';
+import { FX, cutoutLayer } from './fx.js';
 
 const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
 // A quiz with no picture of its own borrows its unit's topic picture, so the card has no dead space.
-const TOPIC_ANIM = { u4: { kind: 'textanim' }, u5: { kind: 'mask' }, u6: { kind: 'glow' }, u7: { kind: 'shake' }, u8: { kind: 'track' }, u9: { kind: 'slider' }, u10: { kind: 'cube' }, u11: { kind: 'macro' } };
+const TOPIC_ANIM = { u4: { kind: 'textanim' }, u5: { kind: 'mask' }, u6: { kind: 'glow' }, u7: { kind: 'shake' }, u8: { kind: 'track' }, u9: { kind: 'slider' }, u10: { kind: 'cube' }, u11: { kind: 'macro' },
+  a1: { kind: 'fx', fx: 'fringe', v: 0 }, a2: { kind: 'fx', fx: 'displace', v: 22 }, a3: { kind: 'fx', fx: 'ramp', v: 30 }, a4: { kind: 'fx', fx: 'behind' } };
 const TYPE_LABEL = { concept: 'Concept', puzzle: 'Node puzzle', tweak: 'Tweak it', spot: 'Spot the mistake', quiz: 'Quick quiz', home: 'Try it at home' };
-const TOPIC_LABEL = { basics: 'Resolve basics', nodes: 'Nodes & Merge', keyframes: 'Keyframes', masks: 'Masks', tracking: 'Tracking', expressions: 'Expressions' };
+const TOPIC_LABEL = { basics: 'Resolve basics', nodes: 'Nodes & Merge', keyframes: 'Keyframes', masks: 'Masks', tracking: 'Tracking', expressions: 'Expressions', advanced: 'Advanced' };
 const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
 const simplified = (c) => c.id.startsWith('u0') ? '<p class="simple">Simplified preview, not real Resolve</p>' : SIMPLIFIED;
 const CHEERS = ['Nailed it.', 'Yes!', 'Spot on.', 'Perfect.', 'Exactly.'];
@@ -55,7 +57,7 @@ function show(tab) {
   drawFeed();
 }
 
-const unitName = (u) => u.id === 'u0' ? 'Basics' : u.id === 'review' ? 'Review' : `Unit ${u.id.slice(1)}`;
+const unitName = (u) => u.id === 'u0' ? 'Basics' : u.id === 'review' ? 'Review' : `${u.id[0] === 'a' ? 'Advanced' : 'Unit'} ${u.id.slice(1)}`;
 const go = (el) => el?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 
 function toast(html, sticky = false) {
@@ -111,7 +113,7 @@ function scene(o = {}) {
   const clip = o.clip !== false ? clipDiv(o) : '';
   return `<div class="scene ${o.cls ?? ''}">${o.clip === false ? '<div class="checker"></div>' : ''}${clip}${o.bar ? '<div class="bar"></div>' : ''}${o.title ? titleDiv(o.titleX, o.titleScale, o.glow, o.opacity) : ''}${o.extra ?? ''}${o.badge ?? ''}</div>`;
 }
-const LAYER = { MediaIn: (v) => clipDiv({ v }), Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
+const LAYER = { MediaIn: (v) => clipDiv({ v }), 'Full shot': (v) => clipDiv({ v }) + cutoutLayer, 'Cut-out': () => cutoutLayer, Background: () => '<div class="bar"></div>', 'Text+': () => titleDiv() };
 
 function node(label, x, y, w = 84, cls = '', style = '') {
   return `<g class="node ${cls}" transform="translate(${x},${y})" style="${style}"><rect width="${w}" height="40" rx="10"/><text x="${w / 2}" y="25"${label.length * 7 > w - 12 ? ` textLength="${w - 12}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(label)}</text></g>`;
@@ -241,6 +243,10 @@ function anim(a, v = 0) {
     case 'particles': return `<div class="anim">${particleScene(true)}</div>`;
     case 'cube': return `<div class="anim"><div class="scene stage3d"><div class="cube">${'<i></i>'.repeat(6)}</div></div></div>`;
     case 'macro': return `<div class="anim"><div class="macro"><span>Blur1</span><span>Glow1</span><span>Merge1</span><b>MyMacro</b></div></div>`;
+    case 'fx': {
+      if (Array.isArray(a.fx)) return `<div class="anim fxpair">${a.fx.map((name, i) => `<figure><figcaption>${esc(a.labels[i])}</figcaption>${FX[name](a.vs?.[i], false)}</figure>`).join('')}</div>`;
+      return `<div class="anim">${FX[a.fx](a.v, !reduced())}</div>`;
+    }
     case 'slider': return `<div class="anim"><div class="insp big"><span>Size</span><i class="fake"><b></b></i><span class="kbtn"></span></div></div>`;
   }
   return '';
@@ -256,8 +262,18 @@ function skipTest() {
   show('feed');
 }
 
+// On: only the advanced units feed the queue. Off: the full path again. Streak, history and saved cards are never touched.
+function setAdvanced(on) {
+  if (on) state.advanced = true; else delete state.advanced;
+  delete state.resume;
+  focus = null;
+  if (!state.skill) return skipTest();
+  save();
+  show('feed');
+}
+
 function orderedUnits() {
-  const order = feedUnits(units, state.skill);
+  const order = feedUnits(units, state.skill, state.advanced);
   return state.skippedTest ? [...order.filter((u) => u.id !== 'u0'), ...order.filter((u) => u.id === 'u0')] : order;
 }
 
@@ -268,7 +284,7 @@ function drawIntro() {
     <div class="slider"><label for="first-size">Drag Size to 1.30 <output>1.00</output></label>
     <input id="first-size" type="range" min="1" max="1.3" step=".01" value="1"></div>
     <div class="choices"><button class="ghost" id="replay" disabled>Replay punch-in</button><button class="go" id="skip">Start learning</button>
-    <button class="ghost" id="next">Find my starting point</button></div>${SIMPLIFIED}</section>`;
+    <button class="ghost" id="next">Find my starting point</button><button class="ghost" id="advanced">Skip to advanced</button></div>${SIMPLIFIED}</section>`;
   const clip = view.querySelector('.art .clip');
   const size = view.querySelector('#first-size');
   const output = view.querySelector('output');
@@ -285,6 +301,7 @@ function drawIntro() {
   };
   document.getElementById('next').onclick = () => { state.introDone = true; save(); drawSkillCheck(); };
   document.getElementById('skip').onclick = skipTest;
+  document.getElementById('advanced').onclick = () => setAdvanced(true);
 }
 
 /* ---------- Skill check ---------- */
@@ -824,8 +841,10 @@ function freshTarget(c) {
   const ok = [...Array(steps + 1).keys()].map(at).filter((v) => Math.abs(v - c.target) > c.tol * 2 && Math.abs(v - c.start) > c.tol * 2 && v > c.min && v < c.max);
   return ok.length ? ok[Math.floor(Math.random() * ok.length)] : c.target;
 }
-const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth', glow: 'Glow', opacity: 'Opacity' };
-const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.' };
+const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth', glow: 'Glow', opacity: 'Opacity',
+  displace: 'Refraction Strength', noise: 'Scale', fringe: 'Additive → Subtractive', erode: 'Erode/Dilate', gamma: 'Gamma', ramp: 'Middle speed (%)', speed: 'Speed' };
+const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.',
+  fringe: 'Subtractive multiplies the foreground by its alpha first.', speed: 'Below zero plays backward.', erode: 'Too far eats into the subject.' };
 
 const TWEAK_LABEL = { 'u8-10': 'X Offset', 'u9-06': 'Center X', 'u10-06': 'Particle Size' };
 
@@ -863,6 +882,7 @@ function tweakDiagram(c, v) {
 function tweakView(c, v) {
   const diagram = tweakDiagram(c, v);
   if (diagram) return `<div class="scene"><svg viewBox="0 0 240 100" width="100%" height="100%" aria-hidden="true">${diagram}</svg></div>`;
+  if (FX[c.param]) return FX[c.param](v, false);
   if (c.param === 'glow') return glowScene(v);
   if (c.param === 'ease') return curveSVG('smooth', v, true);
   const t = c.subject === 'title';
@@ -885,7 +905,7 @@ const PREVIEW = {
   },
   merge(c, picks, v, rejected) {
     // Layers stack in slot order: first slot is the bottom.
-    return `<div class="scene"><div class="checker"></div>${(rejected ? picks.filter((p) => p !== 'Text+') : picks).map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${rejected ? 'Title hidden' : picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Add Background'}</span></div>`;
+    return `<div class="scene"><div class="checker"></div>${(rejected ? picks.filter((p) => p !== 'Text+') : picks).map((p) => LAYER[p]?.(v) ?? '').join('')}<span class="badge ${picks.length === c.answer.length ? 'on' : ''}">${rejected ? (c.nodes.includes('Cut-out') ? 'Wrong layer' : 'Title hidden') : picks.length ? (picks.length === c.answer.length ? 'Composite done' : `${picks.at(-1)} added`) : 'Add Background'}</span></div>`;
   },
   chain(c, picks, v, rejected) {
     if (c.id === 'u10-04') {
@@ -920,7 +940,7 @@ function drawProgress() {
   // "Up next" is the unit the feed will actually serve next.
   const nextCard = resumeQueue(order, state, today())[0];
   const current = nextCard && unitOf.get(nextCard.id).u;
-  const unitRows = units.map((u) => {
+  const unitRows = [...units].sort((x, y) => state.advanced ? (y.topic === 'advanced') - (x.topic === 'advanced') : 0).map((u) => {
     const n = seenIn(u), all = u.cards.length;
     const action = 'Open';
     return `<li class="${u === current ? 'current' : ''}"><div><b>${esc(unitName(u))}</b><span>${esc(u.title)}</span><i class="meter"><b style="width:${(100 * n) / all}%"></b></i><small>${n}/${all} cards</small></div>
@@ -935,6 +955,7 @@ function drawProgress() {
     <div class="stat"><b>${Math.min(t, DAILY_GOAL)}/${DAILY_GOAL}</b><span>cards today${t > DAILY_GOAL ? ` · +${t - DAILY_GOAL} extra` : ''}</span></div>
     <div class="stat"><b>${reviews.length}</b><span>to practise</span></div></div>
     ${reviews.length ? `<button class="go review" id="review">Practise ${reviews.length} card${reviews.length > 1 ? 's' : ''} now</button>` : ''}
+    <button class="ghost" id="advanced">${state.advanced ? 'Back to the full path' : 'Skip to advanced'}</button>
     <h3>Units</h3><ul class="units">${unitRows}</ul>
     <h3>Skill map</h3><ul class="skillmap">${rows}</ul>
     <h3>Try it at home</h3>
@@ -943,6 +964,7 @@ function drawProgress() {
     <div class="actions"><button id="exp">Export progress</button><button id="imp">Import progress</button><button id="retake">Retake skill check</button></div>
     <input type="file" id="file" accept="application/json,.json" hidden>
     <p class="fine">Saved on this phone only. Each full week of streak banks a rest day (up to 2) that covers a missed day. Lessons checked against the DaVinci Resolve 20 Reference Manual.</p></section>`;
+  document.getElementById('advanced').onclick = () => setAdvanced(!state.advanced);
   view.querySelectorAll('[data-unit]').forEach((b) => b.onclick = () => {
     const u = units.find((x) => x.id === b.dataset.unit);
     if (u === current) { focus = null; return show('feed'); }
@@ -959,7 +981,7 @@ function drawProgress() {
   const file = document.getElementById('file');
   document.getElementById('imp').onclick = () => file.click();
   file.onchange = () => file.files[0] && importProgress(file.files[0]);
-  document.getElementById('retake').onclick = () => { delete state.skill; delete state.resume; focus = null; save(); show('feed'); };
+  document.getElementById('retake').onclick = () => { delete state.skill; delete state.advanced; delete state.resume; focus = null; save(); show('feed'); };
 }
 
 function exportProgress() {
