@@ -5,7 +5,8 @@ const KEY = 'fusefeed.v1';
 const view = document.getElementById('view');
 // A quiz with no picture of its own borrows its unit's topic picture, so the card has no dead space.
 const TOPIC_ANIM = { u4: { kind: 'textanim' }, u5: { kind: 'mask' }, u6: { kind: 'glow' }, u7: { kind: 'shake' }, u8: { kind: 'track' }, u9: { kind: 'slider' }, u10: { kind: 'cube' }, u11: { kind: 'macro' },
-  a1: { kind: 'fx', fx: 'fringe', v: 0 }, a2: { kind: 'fx', fx: 'displace', v: 22 }, a3: { kind: 'fx', fx: 'ramp', v: 30 }, a4: { kind: 'fx', fx: 'behind' } };
+  a1: { kind: 'fx', fx: 'fringe', v: 0 }, a2: { kind: 'fx', fx: 'displace', v: 22 }, a3: { kind: 'fx', fx: 'ramp', v: 30 }, a4: { kind: 'fx', fx: 'behind' },
+  a5: { kind: 'fx', fx: 'keyed', v: 1 }, a6: { kind: 'fx', fx: 'board', v: 1 }, a7: { kind: 'fx', fx: 'pulse', v: 12 }, a8: { kind: 'fx', fx: 'stagger', v: 3 }, a9: { kind: 'fx', fx: 'lightx', v: -3 }, a10: { kind: 'fx', fx: 'locked', v: 1 } };
 const TYPE_LABEL = { concept: 'Concept', puzzle: 'Node puzzle', tweak: 'Tweak it', spot: 'Spot the mistake', quiz: 'Quick quiz', home: 'Try it at home' };
 const TOPIC_LABEL = { basics: 'Resolve basics', nodes: 'Nodes & Merge', keyframes: 'Keyframes', masks: 'Masks', tracking: 'Tracking', expressions: 'Expressions', advanced: 'Advanced' };
 const SIMPLIFIED = '<p class="simple">Simplified preview, not real Fusion</p>';
@@ -842,9 +843,12 @@ function freshTarget(c) {
   return ok.length ? ok[Math.floor(Math.random() * ok.length)] : c.target;
 }
 const PARAM_LABEL = { zoom: 'Zoom', blur: 'Blur Size', size: 'Size', angle: 'Angle', centerx: 'Center X', ease: 'Linear → Smooth', glow: 'Glow', opacity: 'Opacity',
-  displace: 'Refraction Strength', noise: 'Scale', fringe: 'Additive → Subtractive', erode: 'Erode/Dilate', gamma: 'Gamma', ramp: 'Middle speed (%)', speed: 'Speed' };
+  displace: 'Refraction Strength', noise: 'Scale', fringe: 'Additive → Subtractive', erode: 'Erode/Dilate', gamma: 'Gamma', ramp: 'Middle speed (%)', speed: 'Speed',
+  threshold: 'Lower Threshold', spill: 'Spill Suppression', pin: 'Top right corner Y', pulse: 'Divide time by', delay: 'Frames behind', outline: 'Thickness', stagger: 'Delay',
+  lightx: 'Light X', extrude: 'Extrusion Depth', gloss: 'Specular Exponent', turb: 'Strength', bounce: 'Elasticity' };
 const PARAM_TIP = { ease: 'Smoother curves feel calmer.', angle: 'Positive turns counter-clockwise.',
-  fringe: 'Subtractive multiplies the foreground by its alpha first.', speed: 'Below zero plays backward.', erode: 'Too far eats into the subject.' };
+  fringe: 'Subtractive multiplies the foreground by its alpha first.', speed: 'Below zero plays backward.', erode: 'Too far eats into the subject.',
+  threshold: 'Too high and the hair goes too.', pulse: 'A smaller number pulses faster.', lightx: 'Shadows fall away from the light.', gloss: 'Higher is smaller and glossier.', bounce: '1 would keep all its speed.' };
 
 const TWEAK_LABEL = { 'u8-10': 'X Offset', 'u9-06': 'Center X', 'u10-06': 'Particle Size' };
 

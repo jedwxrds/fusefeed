@@ -16,6 +16,12 @@
     "a1-alpha.json",
     "a2-displace.json",
     "a3-speed.json",
-    "a4-magic-mask.json"
+    "a4-magic-mask.json",
+    "a5-green-screen.json",
+    "a6-screens.json",
+    "a7-expressions.json",
+    "a8-titles.json",
+    "a9-lit-3d.json",
+    "a10-camera-track.json"
   ]
 }

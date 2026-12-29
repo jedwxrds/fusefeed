@@ -1,0 +1,304 @@
+{
+  "id": "a10",
+  "title": "Camera tracking and particles",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "How Camera Tracking Works; workflow",
+      "lines": "79147-79181",
+      "facts": "Follows fixed features, then the solver builds an animated camera and a point cloud. Moving cars and people cause poor tracks, so mask them. Tabs: Track, Camera, Solve, Export, Options."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Clips that don’t work well",
+      "lines": "79191-79210",
+      "facts": "Needs parallax. Locked-off shots and tripod pans can’t be solved."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Solving and when to stop",
+      "lines": "79430-79458",
+      "facts": "Solve, delete poor tracks, solve again. Average Solve Error is in pixels: below 1.0 is good for HD, below 0.5 is the goal for 4K."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Judging and deleting tracks",
+      "lines": "79511-79532, 79551-79600",
+      "facts": "After solving, green is good and red is no confidence. Fewer than eight tracks on a frame can’t be solved. Delete small groups, then solve again."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Ground plane and Export",
+      "lines": "79641-79746",
+      "facts": "Set 3D Scene Transform to Unaligned, select ground points, Set from Selection, back to Aligned, then Export. Export adds a camera, point cloud, ground plane, Merge 3D and a renderer; connect 3D elements to that Merge 3D."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Camera Tracker inputs and Auto Track",
+      "lines": "115152-115175",
+      "facts": "White occlusion mask input: white areas are not tracked. Auto Track starts the tracking."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Particle forces",
+      "lines": "109500-109525, 110760-110797, 109089-109133",
+      "facts": "Forces go between pEmitter and pRender. pDirectionalForce pulls down by default, like gravity. pTurbulence adds chaotic motion with Strength. pBounce needs a region; Elasticity 1.0 keeps all velocity, 0.1 loses 90%."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a10-01",
+      "type": "concept",
+      "title": "3D that lives in your shot",
+      "text": "Camera Tracker works out how your real camera moved and builds a matching virtual one. 3D objects then stay planted in the scene.",
+      "anim": {
+        "kind": "fx",
+        "fx": "locked",
+        "v": 1
+      }
+    },
+    {
+      "id": "a10-02",
+      "type": "quiz",
+      "q": "Which of these shots can Camera Tracker solve?",
+      "choices": [
+        "Walking past buildings",
+        "A locked-off interview",
+        "A pan from a tripod"
+      ],
+      "answer": 0,
+      "why": "It needs near and far things to shift against each other.",
+      "anim": {
+        "kind": "fx",
+        "fx": "tracks",
+        "v": 1
+      }
+    },
+    {
+      "id": "a10-03",
+      "type": "concept",
+      "title": "Track, then solve",
+      "text": "First it follows small details through the clip. Then the solver turns them into a moving camera and a cloud of 3D points.",
+      "anim": {
+        "kind": "fx",
+        "fx": "cloud"
+      }
+    },
+    {
+      "id": "a10-04",
+      "type": "puzzle",
+      "title": "Get a good solve",
+      "text": "Expect to solve more than once. Order the steps.",
+      "nodes": [
+        "Solve again",
+        "Delete red tracks",
+        "Run Auto Track",
+        "Solve"
+      ],
+      "answer": [
+        "Run Auto Track",
+        "Solve",
+        "Delete red tracks",
+        "Solve again"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "tracks",
+        "v": 0
+      }
+    },
+    {
+      "id": "a10-05",
+      "type": "concept",
+      "title": "Read the score",
+      "text": "Average Solve Error says how far off the tracks are, in pixels. Aim below 1.0 for HD and below 0.5 for 4K.",
+      "anim": {
+        "kind": "fx",
+        "fx": "tracks",
+        "v": 1
+      }
+    },
+    {
+      "id": "a10-06",
+      "type": "spot",
+      "title": "Bad witness",
+      "text": "Your solve error is 2.4. Tap the group of tracks to delete first.",
+      "graph": {
+        "panel": "Tracks after solving",
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "Building: green",
+            "x": 10,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k2",
+            "label": "Road: green",
+            "x": 160,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k3",
+            "label": "Car: red",
+            "x": 10,
+            "y": 85,
+            "w": 125
+          },
+          {
+            "id": "k4",
+            "label": "Shop sign: yellow",
+            "x": 160,
+            "y": 85,
+            "w": 125
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:k3",
+      "why": "The car moves by itself, so it says nothing about the camera."
+    },
+    {
+      "id": "a10-07",
+      "type": "concept",
+      "title": "Find the floor",
+      "text": "The solver can’t tell which way is up. In Export, choose Unaligned, select ground points, click Set from Selection, then switch back to Aligned.",
+      "anim": {
+        "kind": "fx",
+        "fx": "cloud"
+      }
+    },
+    {
+      "id": "a10-08",
+      "type": "quiz",
+      "q": "A bus drives through the whole shot. What do you do before tracking?",
+      "choices": [
+        "Mask the bus",
+        "Lower Detection Threshold",
+        "Zoom in on the bus"
+      ],
+      "answer": 0,
+      "why": "Put the mask in the white occlusion input, and it gets ignored.",
+      "anim": {
+        "kind": "fx",
+        "fx": "tracks",
+        "v": 0
+      }
+    },
+    {
+      "id": "a10-09",
+      "type": "concept",
+      "title": "Export and build",
+      "text": "Export adds a camera, point cloud, ground plane, Merge 3D and renderer. Connect your 3D to that Merge 3D and place it on the points.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "locked",
+          "locked"
+        ],
+        "labels": [
+          "Guessed",
+          "On the points"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a10-10",
+      "type": "concept",
+      "title": "Give particles physics",
+      "text": "Forces sit between pEmitter and pRender. pDirectionalForce pulls down like gravity. pTurbulence makes paths messy and natural.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "gravity",
+          "turb"
+        ],
+        "labels": [
+          "Directional",
+          "Turbulence"
+        ],
+        "vs": [
+          0.6,
+          0.6
+        ]
+      }
+    },
+    {
+      "id": "a10-11",
+      "type": "tweak",
+      "title": "Stir the sparks",
+      "text": "Raise pTurbulence’s Strength until the paths are as wild as the target.",
+      "param": "turb",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.6,
+      "tol": 0.05
+    },
+    {
+      "id": "a10-12",
+      "type": "puzzle",
+      "title": "Sparks that hit the road",
+      "text": "Particles fall first, then bounce. Order the nodes.",
+      "nodes": [
+        "pBounce",
+        "pRender",
+        "pEmitter",
+        "pDirectionalForce"
+      ],
+      "answer": [
+        "pEmitter",
+        "pDirectionalForce",
+        "pBounce",
+        "pRender"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "bounce",
+        "v": 0.7
+      }
+    },
+    {
+      "id": "a10-13",
+      "type": "tweak",
+      "title": "Set the bounce",
+      "text": "pBounce needs a surface, like a Shape 3D. Elasticity is the speed left after a hit. Match the target.",
+      "param": "bounce",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05,
+      "start": 0.2,
+      "target": 0.7,
+      "tol": 0.05
+    },
+    {
+      "id": "a10-14",
+      "type": "home",
+      "title": "Plant a 3D word",
+      "text": "Film while walking.",
+      "steps": [
+        "Open the Fusion page, add Camera Tracker after MediaIn1, Auto Track, Solve",
+        "Delete red tracks, re-solve",
+        "Export; connect Text 3D to Merge 3D",
+        "Merge 3D to viewer 1, renderer to viewer 2"
+      ]
+    }
+  ]
+}

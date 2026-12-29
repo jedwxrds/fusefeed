@@ -195,7 +195,7 @@ test('resume keeps an early review and safely ignores an obsolete card ID', () =
 
 test('advanced only: the feed holds just the advanced units; otherwise they come after the weak ones', () => {
   const none = scoreSkillCheck(questions, {});
-  assert.deepEqual(feedUnits(units, none, true).map((u) => u.id), ['a1', 'a2', 'a3', 'a4']);
+  assert.deepEqual(feedUnits(units, none, true).map((u) => u.id), ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10']);
   assert.equal(feedUnits(units, none).length, units.length);
   // A beginner card left half way must not leak into the advanced feed.
   const q = resumeQueue(feedUnits(units, none, true), { resume: { id: 'u2-03' }, mistakes: { 'u1-03': { step: 0, due: '2026-01-01' } } }, '2026-12-29');

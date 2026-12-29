@@ -52,7 +52,7 @@ puzzle (tap items in order). Two kinds:
 
 tweak (drag a slider to match a target): { "type": "tweak", "title", "text", "param": P, "min", "max", "step", "start", "target", "tol", "subject": "title" (optional: applies the param to a FUSE title instead of the clip) }
   P is one of: zoom, blur, size, angle, centerx, ease, glow (0..1 glow strength on the title), opacity (0..1).
-  Advanced live previews (fx.js): displace, noise, fringe (0 additive..1 subtractive), erode (-8..0, clean edge at -5), gamma, ramp (middle speed %), speed (-2..2).
+  Advanced live previews (fx.js): displace, noise, fringe (0 additive..1 subtractive), erode (-8..0, clean edge at -5), gamma, ramp (middle speed %), speed (-2..2), threshold (0..0.6), spill (0..1), pin (corner Y, fits at 0.83), pulse (4..30), delay (frames), outline (0..0.2), stagger (frames per letter), lightx (-5..5), extrude (0..1), gloss (5..60), turb (0..1), bounce (0..1).
   Use the real control name from the manual in "text". The value range may be simplified but say "Match the target".
 
 spot: { "type": "spot", "title", "text", "graph": { "nodes": [{"id","label","x","y","w"(opt)}], "links": [{"from","to","port":"bg|fg|mask"(opt)}], "ports": [{"node","port","id"}] (opt, empty input dots), "panel": "Timeline" (opt, frames link-less items as a labelled panel) }, "answer": "n:<nodeId>" | "l:<linkIndex>" | "p:<portId>" | [..several..], "why" }

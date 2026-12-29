@@ -1,0 +1,323 @@
+{
+  "id": "a6",
+  "title": "Screen and sign replacement",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Planar Tracker modes",
+      "lines": "76648-76659",
+      "facts": "Four modes: Track, Steady, Corner Pin, Stabilize."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Planar Tracker, match move workflow",
+      "lines": "76708-76790",
+      "facts": "Set a reference frame where the surface is largest and uncovered, outline a pattern on it, Track To End. The outline can be another part of the same wall that people don’t cross. Create Planar Transform carries the track to another layer such as Paint."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Tips for choosing good planes",
+      "lines": "76818-76838",
+      "facts": "More pixels in the pattern give a better track: large, in frame, unoccluded, facing the camera."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Lens distortion",
+      "lines": "76673-76680",
+      "facts": "Lens distortion makes the track slide and wobble. Put Lens Distort between the image and the Planar Tracker."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Planar Tracker inputs",
+      "lines": "115945-115957",
+      "facts": "Orange: background. Green: corner pin 1. White: occlusion mask, where white areas are not tracked. Blue: effect mask, limits the output."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Create Planar Transform; Steady Mode",
+      "lines": "116200-116220",
+      "facts": "Use Planar Transform unless the foreground is a full frame. Steady mode shows leftover motion where the track failed; a good track keeps the pattern still while the rest of the frame distorts."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Corner Pin Mode",
+      "lines": "116245-116272",
+      "facts": "Track, switch Operation Mode to Corner Pin, connect the texture to Corner Pin 1, drag the corners, review."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a6-01",
+      "type": "concept",
+      "title": "Change what’s on the wall",
+      "text": "Billboards, phones, TVs: put your own picture on a flat surface and it sticks while the camera moves.",
+      "anim": {
+        "kind": "fx",
+        "fx": "board",
+        "v": 1
+      }
+    },
+    {
+      "id": "a6-02",
+      "type": "concept",
+      "title": "Four jobs, one node",
+      "text": "Planar Tracker has four modes. Track studies a surface. Corner Pin attaches a picture. Steady tests the track. Stabilize smooths a shaky camera.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "board",
+          "board"
+        ],
+        "labels": [
+          "Track",
+          "Corner Pin"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a6-03",
+      "type": "tweak",
+      "title": "Pin the corner",
+      "text": "Corner Pin gives you four corners to drag. Raise the top right one until the poster fits.",
+      "param": "pin",
+      "min": 0.5,
+      "max": 0.95,
+      "step": 0.01,
+      "start": 0.55,
+      "target": 0.83,
+      "tol": 0.015
+    },
+    {
+      "id": "a6-04",
+      "type": "puzzle",
+      "title": "Replace a billboard",
+      "text": "Order the job, start to finish.",
+      "nodes": [
+        "Connect the poster",
+        "Track the surface",
+        "Drag the four corners",
+        "Switch to Corner Pin"
+      ],
+      "answer": [
+        "Track the surface",
+        "Switch to Corner Pin",
+        "Connect the poster",
+        "Drag the four corners"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "board",
+        "v": 1
+      }
+    },
+    {
+      "id": "a6-05",
+      "type": "concept",
+      "title": "Outline a strong pattern",
+      "text": "Set the reference on a frame where the surface is large, facing you and uncovered. More pixels inside the outline mean a steadier track.",
+      "anim": {
+        "kind": "fx",
+        "fx": "board",
+        "v": 0
+      }
+    },
+    {
+      "id": "a6-06",
+      "type": "quiz",
+      "q": "An actor crosses the billboard during the shot. What’s the smart thing to outline?",
+      "choices": [
+        "Clear wall beside it",
+        "The actor",
+        "The covered billboard"
+      ],
+      "answer": 0,
+      "why": "Same flat wall, same movement, and nobody walks through it.",
+      "anim": {
+        "kind": "fx",
+        "fx": "pattern",
+        "v": 0
+      }
+    },
+    {
+      "id": "a6-07",
+      "type": "concept",
+      "title": "Tell it what to ignore",
+      "text": "No clear wall? Draw a rough mask around the actor and connect it to the white occlusion mask input. White areas aren’t tracked.",
+      "anim": {
+        "kind": "fx",
+        "fx": "pattern",
+        "v": 0
+      }
+    },
+    {
+      "id": "a6-08",
+      "type": "spot",
+      "title": "The mask does nothing",
+      "text": "You masked the actor so the tracker would ignore them, but the track still jumps. Tap the wrong wire.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 60
+          },
+          {
+            "id": "pt",
+            "label": "PlanarTracker1",
+            "x": 160,
+            "y": 60,
+            "w": 120
+          },
+          {
+            "id": "poly",
+            "label": "Polygon1",
+            "x": 60,
+            "y": 140
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "pt",
+            "port": "bg"
+          },
+          {
+            "from": "poly",
+            "to": "pt",
+            "port": "mask"
+          }
+        ]
+      },
+      "answer": "l:1",
+      "why": "Blue is the effect mask. Occlusion masks go to the white input."
+    },
+    {
+      "id": "a6-09",
+      "type": "concept",
+      "title": "Test before you pin",
+      "text": "Switch to Steady and scrub. A good track holds the surface still while the rest of the frame warps around it.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "steady",
+          "steady"
+        ],
+        "labels": [
+          "Track",
+          "Steady"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a6-10",
+      "type": "quiz",
+      "q": "In Steady mode the billboard slowly drifts left. What have you learned?",
+      "choices": [
+        "The track is slipping",
+        "The camera moved left",
+        "Corner Pin is still on"
+      ],
+      "answer": 0,
+      "why": "A good track leaves no movement on the surface.",
+      "anim": {
+        "kind": "fx",
+        "fx": "steady",
+        "v": 1
+      }
+    },
+    {
+      "id": "a6-11",
+      "type": "concept",
+      "title": "When it isn’t a full picture",
+      "text": "For paint, a logo or a small title, press Create Planar Transform. The new node carries the track, and any layer you feed it follows.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "Paint1",
+          "PlanarTransform1",
+          "Merge1"
+        ]
+      }
+    },
+    {
+      "id": "a6-12",
+      "type": "puzzle",
+      "title": "Graffiti that sticks",
+      "text": "Your painted tag should move with the wall. Order the steps.",
+      "nodes": [
+        "Put it after Paint",
+        "Merge over the clip",
+        "Track the wall",
+        "Create Planar Transform"
+      ],
+      "answer": [
+        "Track the wall",
+        "Create Planar Transform",
+        "Put it after Paint",
+        "Merge over the clip"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "slip",
+          "board"
+        ],
+        "labels": [
+          "Now",
+          "Goal"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a6-13",
+      "type": "quiz",
+      "q": "Your track wobbles, and straight walls look curved in the clip. What goes before Planar Tracker?",
+      "choices": [
+        "Lens Distort",
+        "Sharpen",
+        "A second Planar Tracker"
+      ],
+      "answer": 0,
+      "why": "Curved lens distortion makes tracks slide. Remove it first.",
+      "anim": {
+        "kind": "fx",
+        "fx": "slip"
+      }
+    },
+    {
+      "id": "a6-14",
+      "type": "home",
+      "title": "Replace a sign",
+      "text": "Film a sign while moving.",
+      "steps": [
+        "Open the Fusion page, add Planar Tracker after MediaIn1",
+        "Set the reference, outline it, Track To End",
+        "Corner Pin: picture into green",
+        "MediaIn1 to viewer 1, Planar Tracker to viewer 2"
+      ]
+    }
+  ]
+}

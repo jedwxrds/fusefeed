@@ -1,0 +1,283 @@
+{
+  "id": "a8",
+  "title": "Pro titles and templates",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text+ Shading tab",
+      "lines": "98611-98690",
+      "facts": "Eight shading elements; element 1 is the fill and is on by default. Sort By priority: 1 is topmost, 8 bottommost. Appearance: Text Fill, Text Outline, Border Fill, Border Outline. Outline has Thickness. Border Fill can surround the text, line, word or character and can be extended and rounded."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Follower, Timing tab",
+      "lines": "98934-98980",
+      "facts": "Order: left to right, right to left, inside out, outside in, random. Delay Type: Between Each Character grows with length; Between First and Last Character always finishes in the set time."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text Scramble",
+      "lines": "98995-99035",
+      "facts": "Right-click Styled Text to add it. Randomness 0 changes no characters, 1 changes all; it can be animated."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Keyframe Stretcher",
+      "lines": "106952-107019, 61837-61842",
+      "facts": "Placed just before MediaOut. Source Start/End match the full animation. Example: keys at 10 and 40 in a 50-frame animation, stretch 11 to 39, so the intro and exit keep their speed when the title is trimmed."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a8-01",
+      "type": "concept",
+      "title": "Why some titles look cheap",
+      "text": "One flat color, everything moving at once. Good titles stack layers, stagger the letters and survive a change of length.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "layers",
+          "layers"
+        ],
+        "labels": [
+          "Flat",
+          "Layered"
+        ],
+        "vs": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "a8-02",
+      "type": "concept",
+      "title": "Eight layers in one node",
+      "text": "Text+’s Shading tab holds eight elements. Element 1 is the fill. Turn on more for outlines, shadows and boxes, without adding a single node.",
+      "anim": {
+        "kind": "fx",
+        "fx": "layers",
+        "v": 3
+      }
+    },
+    {
+      "id": "a8-03",
+      "type": "tweak",
+      "title": "Make it readable",
+      "text": "Turn on a Text Outline element, then raise Thickness until it matches the target.",
+      "param": "outline",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.01,
+      "start": 0,
+      "target": 0.12,
+      "tol": 0.01
+    },
+    {
+      "id": "a8-04",
+      "type": "quiz",
+      "q": "Guest names range from Ana to Alexandria. Each needs a snug box behind it. What do you use?",
+      "choices": [
+        "Border Fill",
+        "A Rectangle mask",
+        "A second Text+"
+      ],
+      "answer": 0,
+      "why": "It draws around the text, so it resizes with every name.",
+      "anim": {
+        "kind": "fx",
+        "fx": "box",
+        "v": 1
+      }
+    },
+    {
+      "id": "a8-05",
+      "type": "concept",
+      "title": "Who sits in front?",
+      "text": "Elements stack by number. Element 1 is in front and 8 is at the back, so words get low numbers and boxes get high ones.",
+      "anim": {
+        "kind": "fx",
+        "fx": "layers",
+        "v": 3
+      }
+    },
+    {
+      "id": "a8-06",
+      "type": "spot",
+      "title": "The words disappeared",
+      "text": "You added a box and now it covers the title. Tap the element that needs a higher number.",
+      "graph": {
+        "panel": "Shading elements",
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "1: Border Fill",
+            "x": 10,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k2",
+            "label": "2: Text Fill",
+            "x": 160,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k3",
+            "label": "3: Text Outline",
+            "x": 10,
+            "y": 85,
+            "w": 125
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:k1",
+      "why": "Element 1 draws in front of everything."
+    },
+    {
+      "id": "a8-07",
+      "type": "concept",
+      "title": "Change the ripple",
+      "text": "Follower’s Timing tab has an Order menu. Left to right reads calmly. Inside out bursts from the middle. Random orders feel restless.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "order",
+          "order"
+        ],
+        "labels": [
+          "Left to right",
+          "Inside out"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a8-08",
+      "type": "tweak",
+      "title": "Time the letters",
+      "text": "Set Follower’s Delay, in frames per letter, to match the target.",
+      "param": "stagger",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "start": 0,
+      "target": 3,
+      "tol": 0.5
+    },
+    {
+      "id": "a8-09",
+      "type": "quiz",
+      "q": "Titles run from 5 to 30 letters, but must always finish on the same beat. Which Delay Type?",
+      "choices": [
+        "Between First and Last Character",
+        "Between Each Character",
+        "Manual Curve"
+      ],
+      "answer": 0,
+      "why": "Total time stays fixed, however long the text.",
+      "anim": {
+        "kind": "fx",
+        "fx": "stagger",
+        "v": 2
+      }
+    },
+    {
+      "id": "a8-10",
+      "type": "concept",
+      "title": "The template trap",
+      "text": "Make a title longer and its exit plays too early. Keyframe Stretcher, placed just before MediaOut, stretches only the hold.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "trim",
+          "trim"
+        ],
+        "labels": [
+          "Plain",
+          "With Stretcher"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a8-11",
+      "type": "puzzle",
+      "title": "Protect the intro and exit",
+      "text": "Set up Keyframe Stretcher, working from start to end.",
+      "nodes": [
+        "Stretch End: before the exit",
+        "Set the full Source range",
+        "Place it before MediaOut",
+        "Stretch Start: after the intro"
+      ],
+      "answer": [
+        "Place it before MediaOut",
+        "Set the full Source range",
+        "Stretch Start: after the intro",
+        "Stretch End: before the exit"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "trim",
+        "v": 1
+      }
+    },
+    {
+      "id": "a8-12",
+      "type": "quiz",
+      "q": "The intro ends at frame 10 and the exit starts at frame 40. Which frames should stretch?",
+      "choices": [
+        "11 to 39",
+        "0 to 50",
+        "0 to 10"
+      ],
+      "answer": 0,
+      "why": "Only the hold grows. Both moves keep their speed.",
+      "anim": {
+        "kind": "fx",
+        "fx": "trim",
+        "v": 2
+      }
+    },
+    {
+      "id": "a8-13",
+      "type": "concept",
+      "title": "Decode the words",
+      "text": "Right-click Styled Text and add Text Scramble. Animate Randomness from 1 to 0 and random characters settle into your title.",
+      "anim": {
+        "kind": "fx",
+        "fx": "scramble"
+      }
+    },
+    {
+      "id": "a8-14",
+      "type": "home",
+      "title": "Build a layered title",
+      "text": "Use any clip.",
+      "steps": [
+        "Open the Fusion page; merge Text+ over MediaIn1",
+        "Shading: turn on element 2 as Text Outline",
+        "Add Text Scramble; animate Randomness 1 to 0",
+        "Text1 to viewer 1, MediaOut1 to viewer 2"
+      ]
+    }
+  ]
+}

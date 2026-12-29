@@ -1,0 +1,340 @@
+{
+  "id": "a5",
+  "title": "Green screen that holds up",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Delta Keyer introduction, inputs and setup",
+      "lines": "103346-103388",
+      "facts": "Drag the background color eyedropper into the viewer to pick the screen color. Garbage matte input (gray): covered areas become transparent. Solid matte input (white): covered areas become opaque. Clean Plate input takes the Clean Plate node. A single keyer rarely gives perfect results."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Delta Keyer, Matte tab",
+      "lines": "103503-103527",
+      "facts": "View the alpha here. Below the lower Threshold becomes transparent, above the upper becomes opaque, between keeps relative values. Restore Fringe brings back clipped hair edges while keeping the matte solid."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Delta Keyer, Fringe tab",
+      "lines": "103545-103563",
+      "facts": "Spill suppression removes screen color from the matte’s fringe. Medium works best for green screens; Well Done and Burnt for blue, Burnt only for very troublesome shots. Spill Suppression 0 does nothing."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Clean Plate node",
+      "lines": "103166-103255",
+      "facts": "Smooths out screen lighting differences. Drag over screen areas, Erode, then Grow Edges to fill holes. The same clip feeds Clean Plate and Delta Keyer; Clean Plate’s output goes to the magenta clean plate input, Delta Keyer becomes the Merge foreground."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Garbage and Solid Matte inputs",
+      "lines": "73753-73784",
+      "facts": "Garbage mattes remove light stands and booms. Solid mattes fill holes, often from a second, harder key that is eroded smaller, leaving soft hair edges alone."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a5-01",
+      "type": "concept",
+      "title": "The easy part is one click",
+      "text": "Picking the green takes a second. Hair, holes and green edges are what make a key look fake, and each has its own fix.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "plate",
+          "keyed"
+        ],
+        "labels": [
+          "Shot",
+          "Keyed"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a5-02",
+      "type": "concept",
+      "title": "Meet Delta Keyer",
+      "text": "Drag its Background Color eyedropper onto the green in the viewer. That color becomes transparent, ready to merge over a new background.",
+      "anim": {
+        "kind": "fx",
+        "fx": "keyed",
+        "v": 1
+      }
+    },
+    {
+      "id": "a5-03",
+      "type": "tweak",
+      "title": "Clean the black",
+      "text": "You’re viewing the alpha. Raise the lower Threshold handle until the gray dirt turns black, like the target.",
+      "param": "threshold",
+      "min": 0,
+      "max": 0.6,
+      "step": 0.02,
+      "start": 0,
+      "target": 0.3,
+      "tol": 0.04
+    },
+    {
+      "id": "a5-04",
+      "type": "quiz",
+      "q": "The background is clean black, but fine hair vanished with it. Which Matte control helps?",
+      "choices": [
+        "Restore Fringe",
+        "A higher Threshold",
+        "Clean Background"
+      ],
+      "answer": 0,
+      "why": "It brings back edge detail and keeps the matte solid.",
+      "anim": {
+        "kind": "fx",
+        "fx": "threshold",
+        "v": 0.6
+      }
+    },
+    {
+      "id": "a5-05",
+      "type": "concept",
+      "title": "One screen, many greens",
+      "text": "Shadows and hot spots make a screen uneven. The Clean Plate node builds a smooth, empty version of it, so the keyer can hold finer detail.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "plate",
+          "plate"
+        ],
+        "labels": [
+          "Your clip",
+          "Clean plate"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a5-06",
+      "type": "puzzle",
+      "title": "Build the clean plate",
+      "text": "You want nothing but smooth green. Order the steps.",
+      "nodes": [
+        "Raise Grow Edges to fill",
+        "Connect it to Delta Keyer",
+        "Drag boxes over the green",
+        "Erode leftover pixels"
+      ],
+      "answer": [
+        "Drag boxes over the green",
+        "Erode leftover pixels",
+        "Raise Grow Edges to fill",
+        "Connect it to Delta Keyer"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "plate",
+        "v": 1
+      }
+    },
+    {
+      "id": "a5-07",
+      "type": "spot",
+      "title": "A plain green background",
+      "text": "Your actor stands in front of smooth green instead of a city. Tap the wire going to the wrong node.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "in",
+            "label": "MediaIn1",
+            "x": 10,
+            "y": 80
+          },
+          {
+            "id": "cp",
+            "label": "CleanPlate1",
+            "x": 118,
+            "y": 20,
+            "w": 94
+          },
+          {
+            "id": "dk",
+            "label": "DeltaKeyer1",
+            "x": 118,
+            "y": 140,
+            "w": 94
+          },
+          {
+            "id": "mrg",
+            "label": "Merge1",
+            "x": 240,
+            "y": 80
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "cp"
+          },
+          {
+            "from": "in",
+            "to": "dk"
+          },
+          {
+            "from": "cp",
+            "to": "mrg",
+            "port": "bg"
+          },
+          {
+            "from": "dk",
+            "to": "mrg",
+            "port": "fg"
+          }
+        ]
+      },
+      "answer": "l:2",
+      "why": "Clean Plate feeds Delta Keyer’s magenta input, not Merge."
+    },
+    {
+      "id": "a5-08",
+      "type": "concept",
+      "title": "Things that aren’t green",
+      "text": "No keyer removes a light stand. Draw a rough shape over it and connect that to Delta Keyer’s gray garbage matte input.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "keyed",
+          "keyed"
+        ],
+        "labels": [
+          "Stand left in",
+          "Garbage matte"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a5-09",
+      "type": "concept",
+      "title": "Holes in your actor",
+      "text": "A gentle key saves hair but can punch holes in faces. Fill them through the white solid matte input: use a shape or a harder, eroded second key.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "holes",
+          "core"
+        ],
+        "labels": [
+          "Soft key",
+          "Solid matte"
+        ],
+        "vs": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "a5-10",
+      "type": "quiz",
+      "q": "Your actor’s green tie went see-through. The hair is perfect. What do you do?",
+      "choices": [
+        "Solid matte over the tie",
+        "Garbage matte over the tie",
+        "Raise lower Threshold"
+      ],
+      "answer": 0,
+      "why": "It forces that area opaque and leaves the hair alone.",
+      "anim": {
+        "kind": "fx",
+        "fx": "holes",
+        "v": 0
+      }
+    },
+    {
+      "id": "a5-11",
+      "type": "tweak",
+      "title": "Lose the green glow",
+      "text": "Green light bounces onto skin and hair. In the Fringe tab, raise Spill Suppression to match the target.",
+      "param": "spill",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.8,
+      "tol": 0.05
+    },
+    {
+      "id": "a5-12",
+      "type": "concept",
+      "title": "Pick a Spill Method",
+      "text": "Medium suits green screens. Well Done and Burnt suit blue ones, and Burnt is only for very stubborn shots.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "spill",
+          "spill"
+        ],
+        "labels": [
+          "None",
+          "Medium"
+        ],
+        "vs": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a5-13",
+      "type": "puzzle",
+      "title": "Key in the right order",
+      "text": "Follow Delta Keyer’s tabs from left to right, then place the result.",
+      "nodes": [
+        "Suppress the spill",
+        "Merge over the city",
+        "Pick the green",
+        "Clean the matte"
+      ],
+      "answer": [
+        "Pick the green",
+        "Clean the matte",
+        "Suppress the spill",
+        "Merge over the city"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "keyed",
+        "v": 1
+      }
+    },
+    {
+      "id": "a5-14",
+      "type": "home",
+      "title": "Pull a real key",
+      "text": "Use any green-screen clip.",
+      "steps": [
+        "Open the Fusion page, add Delta Keyer after MediaIn1, pick the green",
+        "View alpha; raise lower Threshold",
+        "Fringe tab: raise Spill Suppression",
+        "MediaIn1 to viewer 1, Delta Keyer to viewer 2"
+      ]
+    }
+  ]
+}

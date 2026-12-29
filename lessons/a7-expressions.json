@@ -1,0 +1,251 @@
+{
+  "id": "a7",
+  "title": "Expressions that animate for you",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Using SimpleExpressions",
+      "lines": "67898-67920",
+      "facts": "Type an equals sign in a number field and press Return. A field appears below. Expressions can link two parameters. Dividing time slows a pulse; multiplying speeds it up."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "SimpleExpression examples",
+      "lines": "67925-68030",
+      "facts": "Merge1.Blend; Merge1:GetValue(\"Blend\", time-5) samples five frames earlier; sin(time/20)/2+.5 swings between 0 and 1; iif(Merge1.Blend == 0, 0, 1); Text1.Center - Point(0,.1) returns a Point below Text1; Text(\"...\") returns text, joined with two dots; os.date(\"%H:%M\") gives the time."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Pick whipping",
+      "lines": "68049-68055",
+      "facts": "The + button left of an open expression field drags onto another control to link them, and the expression can be edited afterwards."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Checking and removing",
+      "lines": "68038-68063",
+      "facts": "View the result in the Spline Editor. Right-click the parameter name and choose Remove Expression."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Auto Controls for Selected",
+      "lines": "63957-63958, 63976",
+      "facts": "Selecting several nodes opens them all in the Inspector."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a7-01",
+      "type": "concept",
+      "title": "Motion without keyframes",
+      "text": "Type = into a number field and press Return. A formula box opens below it, and from then on the formula sets the value.",
+      "anim": {
+        "kind": "fx",
+        "fx": "pulse",
+        "v": 12
+      }
+    },
+    {
+      "id": "a7-02",
+      "type": "tweak",
+      "title": "Set the heartbeat",
+      "text": "sin(time/20)/2+.5 swings between 0 and 1. Change the 20 to match the target.",
+      "param": "pulse",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "start": 20,
+      "target": 9,
+      "tol": 1
+    },
+    {
+      "id": "a7-03",
+      "type": "concept",
+      "title": "Read any other node",
+      "text": "Node name, dot, control name: Merge1.Blend. Put that in another control and it copies Merge1’s Blend on every frame.",
+      "anim": {
+        "kind": "fx",
+        "fx": "link",
+        "v": 1
+      }
+    },
+    {
+      "id": "a7-04",
+      "type": "quiz",
+      "q": "Text2 should always be half of Text1’s size. What goes in Text2’s Size?",
+      "choices": [
+        "Text1.Size / 2",
+        "Text2.Size / 2",
+        "Text1 / 2"
+      ],
+      "answer": 0,
+      "why": "Name the other node, then its control, then do the math.",
+      "anim": {
+        "kind": "fx",
+        "fx": "link",
+        "v": 0.5
+      }
+    },
+    {
+      "id": "a7-05",
+      "type": "concept",
+      "title": "Drag instead of typing",
+      "text": "Not sure of a control’s name? Drag the + beside the formula box onto that control. Fusion writes the link, and you can still edit it.",
+      "anim": {
+        "kind": "fx",
+        "fx": "link",
+        "v": 0.5
+      }
+    },
+    {
+      "id": "a7-06",
+      "type": "puzzle",
+      "title": "Link two titles",
+      "text": "Text2 follows Text1 at half size. Order the steps.",
+      "nodes": [
+        "Drag + onto Text1’s Size",
+        "Add / 2 at the end",
+        "Select both nodes",
+        "Type = in Text2’s Size"
+      ],
+      "answer": [
+        "Select both nodes",
+        "Type = in Text2’s Size",
+        "Drag + onto Text1’s Size",
+        "Add / 2 at the end"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "link",
+        "v": 0.5
+      }
+    },
+    {
+      "id": "a7-07",
+      "type": "concept",
+      "title": "Copy the past",
+      "text": "Merge1:GetValue(\"Blend\", time-5) reads Blend as it was five frames ago. Use it to make one layer trail another.",
+      "anim": {
+        "kind": "fx",
+        "fx": "delay",
+        "v": 5
+      }
+    },
+    {
+      "id": "a7-08",
+      "type": "tweak",
+      "title": "Trail behind",
+      "text": "Set how many frames Text2 lags so its curve matches the target.",
+      "param": "delay",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "start": 0,
+      "target": 12,
+      "tol": 1
+    },
+    {
+      "id": "a7-09",
+      "type": "spot",
+      "title": "One echo is early",
+      "text": "Three titles should trail Text1. One moves before it. Tap that one.",
+      "graph": {
+        "panel": "What each title reads",
+        "nodes": [
+          {
+            "id": "k1",
+            "label": "Text2: time-5",
+            "x": 10,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k2",
+            "label": "Text3: time+10",
+            "x": 160,
+            "y": 20,
+            "w": 125
+          },
+          {
+            "id": "k3",
+            "label": "Text4: time-15",
+            "x": 10,
+            "y": 85,
+            "w": 125
+          }
+        ],
+        "links": []
+      },
+      "answer": "n:k2",
+      "why": "Plus looks ahead. Minus looks back."
+    },
+    {
+      "id": "a7-10",
+      "type": "concept",
+      "title": "If this, then that",
+      "text": "iif picks between two answers. Give it a test, then the value if true, then the value if false. Use two equals signs to compare.",
+      "anim": {
+        "kind": "fx",
+        "fx": "iif"
+      }
+    },
+    {
+      "id": "a7-11",
+      "type": "quiz",
+      "q": "Blend is 0.4. What does iif(Merge1.Blend == 0, 0, 1) give you?",
+      "choices": [
+        "1",
+        "0",
+        "0.4"
+      ],
+      "answer": 0,
+      "why": "0.4 isn’t 0, so you get the last value.",
+      "anim": {
+        "kind": "fx",
+        "fx": "iif"
+      }
+    },
+    {
+      "id": "a7-12",
+      "type": "concept",
+      "title": "Positions need two numbers",
+      "text": "Center has X and Y, so its formula must return a Point. Text1.Center - Point(0, .1) keeps a caption just below Text1.",
+      "anim": {
+        "kind": "fx",
+        "fx": "caption",
+        "v": 0.1
+      }
+    },
+    {
+      "id": "a7-13",
+      "type": "concept",
+      "title": "Words can be formulas",
+      "text": "Text(\"Made at \"..os.date(\"%H:%M\")) writes the current time into a title. The two dots join the pieces.",
+      "anim": {
+        "kind": "fx",
+        "fx": "readout"
+      }
+    },
+    {
+      "id": "a7-14",
+      "type": "home",
+      "title": "Two titles, one pulse",
+      "text": "Merge two Text+ nodes over a clip.",
+      "steps": [
+        "Open the Fusion page. Text1 Size: =, then sin(time/20)/20+.1",
+        "Text2 Size: =, then Text1.Size / 2",
+        "Play: both pulse",
+        "Text1 to viewer 1, MediaOut1 to viewer 2"
+      ]
+    }
+  ]
+}

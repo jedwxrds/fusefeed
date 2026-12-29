@@ -1,0 +1,328 @@
+{
+  "id": "a9",
+  "title": "3D with real light",
+  "topic": "advanced",
+  "resolveVersion": "DaVinci Resolve 20",
+  "sources": [
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Lighting and Shadows",
+      "lines": "77922-77942",
+      "facts": "Lighting isn’t rendered until Enable Lighting and/or Shadows are checked on Renderer3D; without it, the image looks lit by 100% ambient light. In the viewer: right-click, 3D Options > Lighting or Shadows."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Renderer 3D, Lighting",
+      "lines": "83257-83261",
+      "facts": "With Enable Lighting on and no lights present, all objects are black."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Lighting types; Lighting Hierarchies",
+      "lines": "77962-77999",
+      "facts": "Ambient is uniform and casts no shadows. Directional is like the sun. Point is like a bulb. Spotlight is a cone. Lights don’t pass through a Merge3D because Pass Through Lights is off by default."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Shadows",
+      "lines": "78024-78031, 78063-78085",
+      "facts": "Spotlights cast shadows in either renderer. Point and directional lights need the Hardware Renderer. Softness: None is crisp, Constant is uniform, Variable gets softer with distance."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Text 3D",
+      "lines": "84305-84323, 84336-84339, 84419-84421",
+      "facts": "No material input: follow it with Replace Material 3D, before Merge 3D. Extrusion Depth 0 is flat; above 0 gives depth."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Blinn, Specular",
+      "lines": "86362-86377, 78189-78204",
+      "facts": "Specular Exponent controls highlight falloff: higher is sharper, smaller and glossier."
+    },
+    {
+      "doc": "DaVinci Resolve 20 Reference Manual",
+      "section": "Fusion page viewers and opening a clip",
+      "lines": "see the same entry in lessons/u6-glow.json",
+      "facts": "Open the Fusion page over a clip. A clip opens as MediaIn1 connected to MediaOut1. Select a node and press 1 for the left viewer or 2 for the right."
+    }
+  ],
+  "cards": [
+    {
+      "id": "a9-01",
+      "type": "concept",
+      "title": "Your lights are being ignored",
+      "text": "Fusion doesn’t render lights until you ask. Until then, everything gets the same flat brightness and no shadows.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "unlit",
+          "lightx"
+        ],
+        "labels": [
+          "Default",
+          "Lit"
+        ],
+        "vs": [
+          0,
+          -3
+        ]
+      }
+    },
+    {
+      "id": "a9-02",
+      "type": "concept",
+      "title": "Two boxes on Renderer 3D",
+      "text": "Turn on Enable Lighting and Enable Shadows. To see them while you work, right-click the 3D viewer and open 3D Options.",
+      "anim": {
+        "kind": "fx",
+        "fx": "lightx",
+        "v": -3
+      }
+    },
+    {
+      "id": "a9-03",
+      "type": "quiz",
+      "q": "You turn on Enable Lighting and the whole render goes black. What’s missing?",
+      "choices": [
+        "A light",
+        "A camera",
+        "A material"
+      ],
+      "answer": 0,
+      "why": "With lighting on and no lights in the scene, everything is black.",
+      "anim": {
+        "kind": "fx",
+        "fx": "nolight"
+      }
+    },
+    {
+      "id": "a9-04",
+      "type": "concept",
+      "title": "Pick the right light",
+      "text": "Ambient lifts everything evenly. Directional works like the sun. Point is a bare bulb. Spot throws a cone you can aim.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "penumbra",
+          "penumbra"
+        ],
+        "labels": [
+          "Hard spot",
+          "Soft spot"
+        ],
+        "vs": [
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "id": "a9-05",
+      "type": "tweak",
+      "title": "Place the light",
+      "text": "Move the light along X until the shading and shadow match the target.",
+      "param": "lightx",
+      "min": -5,
+      "max": 5,
+      "step": 0.5,
+      "start": -4,
+      "target": 3,
+      "tol": 0.5
+    },
+    {
+      "id": "a9-06",
+      "type": "concept",
+      "title": "Lights stop at Merge 3D",
+      "text": "By default, a light only reaches what’s in its own Merge 3D. Pass Through Lights lets it carry on into the next one.",
+      "anim": {
+        "kind": "flow",
+        "nodes": [
+          "Merge3D1",
+          "Merge3D2",
+          "Renderer3D1"
+        ]
+      }
+    },
+    {
+      "id": "a9-07",
+      "type": "spot",
+      "title": "The dark floor",
+      "text": "The text is lit, the floor isn’t. Tap the node that needs Pass Through Lights.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "txt",
+            "label": "Text3D1",
+            "x": 10,
+            "y": 20
+          },
+          {
+            "id": "spot",
+            "label": "SpotLight1",
+            "x": 10,
+            "y": 80
+          },
+          {
+            "id": "m1",
+            "label": "Merge3D1",
+            "x": 125,
+            "y": 50
+          },
+          {
+            "id": "floor",
+            "label": "Floor",
+            "x": 125,
+            "y": 140
+          },
+          {
+            "id": "m2",
+            "label": "Merge3D2",
+            "x": 240,
+            "y": 95
+          }
+        ],
+        "links": [
+          {
+            "from": "txt",
+            "to": "m1"
+          },
+          {
+            "from": "spot",
+            "to": "m1"
+          },
+          {
+            "from": "m1",
+            "to": "m2"
+          },
+          {
+            "from": "floor",
+            "to": "m2"
+          }
+        ]
+      },
+      "answer": "n:m1",
+      "why": "The spotlight is stuck inside the first Merge 3D."
+    },
+    {
+      "id": "a9-08",
+      "type": "tweak",
+      "title": "Give letters thickness",
+      "text": "Text 3D starts out paper thin. Raise Extrusion Depth to match the target.",
+      "param": "extrude",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "start": 0,
+      "target": 0.5,
+      "tol": 0.05
+    },
+    {
+      "id": "a9-09",
+      "type": "concept",
+      "title": "Soften the shadow",
+      "text": "A spotlight’s shadow is razor sharp at None and evenly blurred at Constant. Variable gets softer further from the object, which looks most natural.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "shadow",
+          "shadow"
+        ],
+        "labels": [
+          "None",
+          "Variable"
+        ],
+        "vs": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "a9-10",
+      "type": "quiz",
+      "q": "Shadows are on, but your point light casts none. What do you change on Renderer 3D?",
+      "choices": [
+        "Use the Hardware Renderer",
+        "Use the Software Renderer",
+        "Turn off Enable Lighting"
+      ],
+      "answer": 0,
+      "why": "Point and directional shadows need it. Spotlights work in both.",
+      "anim": {
+        "kind": "fx",
+        "fx": "noshadow"
+      }
+    },
+    {
+      "id": "a9-11",
+      "type": "concept",
+      "title": "Chalk or chrome",
+      "text": "A material decides how a surface reflects light. In Blinn, a high Specular Exponent gives a small, glossy highlight. Low is broad and soft.",
+      "anim": {
+        "kind": "fx",
+        "fx": [
+          "gloss",
+          "gloss"
+        ],
+        "labels": [
+          "Low",
+          "High"
+        ],
+        "vs": [
+          5,
+          60
+        ]
+      }
+    },
+    {
+      "id": "a9-12",
+      "type": "puzzle",
+      "title": "Shiny 3D title",
+      "text": "Text 3D has no material input, so a second node swaps the material. Order the path to a picture.",
+      "nodes": [
+        "Merge 3D",
+        "Renderer 3D",
+        "Text 3D",
+        "Replace Material 3D"
+      ],
+      "answer": [
+        "Text 3D",
+        "Replace Material 3D",
+        "Merge 3D",
+        "Renderer 3D"
+      ],
+      "preview": "steps",
+      "anim": {
+        "kind": "fx",
+        "fx": "extrude",
+        "v": 0.5
+      }
+    },
+    {
+      "id": "a9-13",
+      "type": "tweak",
+      "title": "Match the shine",
+      "text": "Raise Specular Exponent until the highlight is as tight as the target.",
+      "param": "gloss",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "start": 5,
+      "target": 35,
+      "tol": 5
+    },
+    {
+      "id": "a9-14",
+      "type": "home",
+      "title": "Light a title",
+      "text": "A blank comp is fine.",
+      "steps": [
+        "Open the Fusion page: Text 3D and Spot Light into Merge 3D, then Renderer 3D",
+        "Raise Extrusion Depth",
+        "Renderer 3D: Enable Lighting",
+        "Merge 3D to viewer 1, Renderer 3D to viewer 2"
+      ]
+    }
+  ]
+}
